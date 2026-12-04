@@ -23,7 +23,7 @@
     "estado": "remitida",
     "estado_texto": "Remisión documentada",
     "contaduria": {
-     "texto": "Cuenta publicada en el portal de Contaduría el 31/05/2023",
+     "texto": "Cuenta publicada; fecha informada por el portal de Contaduría: 31/05/2023",
      "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/Cuenta_Inversion_2022.pdf"
     },
     "tribunal": {
@@ -43,7 +43,7 @@
     "estado": "sin_constancia",
     "estado_texto": "Sin constancia pública de remisión",
     "contaduria": {
-     "texto": "Cuenta publicada en el portal de Contaduría el 10/01/2025",
+     "texto": "Cuenta publicada; fecha informada por el portal de Contaduría: 10/01/2025",
      "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/Cuenta%20de%20Inversi%C3%B3n%202023.pdf"
     },
     "tribunal": {
@@ -62,7 +62,7 @@
     "estado": "sin_constancia",
     "estado_texto": "Sin constancia pública de remisión",
     "contaduria": {
-     "texto": "Cuenta publicada en el portal de Contaduría el 01/10/2025",
+     "texto": "Cuenta publicada; fecha informada por el portal de Contaduría: 01/10/2025",
      "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/Cuenta%20Inversion%202024.pdf"
     },
     "tribunal": {
@@ -82,7 +82,7 @@
     "estado": "sin_constancia",
     "estado_texto": "Sin constancia pública de remisión",
     "contaduria": {
-     "texto": "Presentada ante el Tribunal de Cuentas (nota del 08/05/2026). Cuenta publicada en el portal el 20/08/2026",
+     "texto": "Presentada ante el Tribunal de Cuentas (nota del 08/05/2026). Cuenta publicada; fecha informada por el portal: 20/08/2026",
      "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/doc_portal_1787232342376.pdf",
      "extra": {
       "titulo": "Nota de presentación",
@@ -100,7 +100,7 @@
    }
   ],
  "alcance": {
-  "texto": "La ausencia de constancia se refiere a los registros públicos consultados al 4 de diciembre de 2026: 248 documentos de la Cámara de Diputados (versiones taquigráficas y órdenes del día publicadas en 2024, 2025 y 2026, incluido el período extraordinario hasta la sesión del 9/12/2026) y del Senado (versiones taquigráficas e informes de órdenes del día de 2024 a 2026), además del listado de documentos de la Contaduría General. La única remisión de una Cuenta por el Poder Ejecutivo que aparece en esos registros es la del ejercicio 2022.",
+  "texto": "La ausencia de constancia se refiere a los registros públicos consultados al 4 de diciembre de 2026: 248 documentos de la Cámara de Diputados (versiones taquigráficas y órdenes del día publicadas en 2024, 2025 y 2026, incluidas las órdenes del día del período extraordinario, hasta la de la sesión convocada para el 9/12/2026) y del Senado (versiones taquigráficas e informes de órdenes del día de 2024 a 2026), además del listado de documentos de la Contaduría General. La única remisión de una Cuenta por el Poder Ejecutivo que aparece en esos registros es la del ejercicio 2022.",
   "pendiente": "La versión taquigráfica del Senado del 26/11/2026 no estaba publicada en esa fecha. Para afirmar la falta de remisión como hecho definitivo hace falta una constancia de Mesa de Entradas, de la Comisión Parlamentaria Mixta Revisora de Cuentas o de Secretaría Legislativa sobre el ingreso, la fecha y el número de expediente de cada ejercicio.",
   "registros": [
     {"titulo": "Versiones taquigráficas de Diputados", "url": "https://hcdcorrientes.gov.ar/sesiones/versiones-taquigraficas/"},
@@ -121,7 +121,7 @@
  },
  "cronologia": [
    {"fecha": "2023-05-31", "texto": "Tribunal de Cuentas: Acordada 659/2023 sobre la Cuenta 2022.", "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/Dictamen_HTC_Cta_de_Inversion_2022.pdf", "tipo": "tribunal"},
-   {"fecha": "2024-03-07", "texto": "Senado: ingresa el expediente 7919/23, por el que el Poder Ejecutivo remite la Cuenta General de Inversión 2022. Pasa a la Comisión Parlamentaria Mixta Revisora de Cuentas.", "url": "https://senadoctes.gov.ar/taquigraficas/2024/07-03-2024.pdf#page=6", "tipo": "remision"},
+   {"fecha": "2024-03-07", "texto": "Senado: en la sesión se lee el expediente 7919/23, por el que el Poder Ejecutivo remite la Cuenta General de Inversión 2022, y se gira a la Comisión Parlamentaria Mixta Revisora de Cuentas.", "url": "https://senadoctes.gov.ar/taquigraficas/2024/07-03-2024.pdf#page=6", "tipo": "remision"},
    {"fecha": "2024-05-30", "texto": "Tribunal de Cuentas: Acordada 714/2024 sobre la Cuenta 2023.", "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/Acordada%20%28HTC%29%20N%C2%BA%20714-2024%20Cta.%20Inv.%202023.pdf", "tipo": "tribunal"},
    {"fecha": "2024-05-31", "texto": "Vence el plazo constitucional para remitir la Cuenta 2023.", "tipo": "plazo"},
    {"fecha": "2025-05-08", "texto": "Senado: expediente 8188/25, pedido de remisión de la Cuenta 2023.", "url": "https://senadoctes.gov.ar/taquigraficas/2025/08-05-2025.pdf#page=26", "tipo": "pedido"},

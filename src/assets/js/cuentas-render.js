@@ -290,7 +290,7 @@
       h += '<aside class="cc-dos" aria-label="Dos resultados para ' + d2.anio + '">';
       h += '<h4>Dos cuadros oficiales, dos resultados ' + d2.anio + '</h4>';
       h += '<div class="cc-dos__grid">';
-      h += '<div><p class="cc-dos__fuente">Nación · ejecución APNF</p><p class="cc-dos__valor cc-tono--' + (d2.apnf.charAt(0) === '+' ? 'pos' : 'neg') + '">' + esc(d2.apnf) + '</p><p>Resultado financiero (IX = VI − VII). Ingresos percibidos y gastos devengados según la metodología de la Dirección Nacional de Asuntos Provinciales. Ingresos ' + esc(d2.apnfIng) + ' · gastos ' + esc(d2.apnfGas) + '.</p><a href="' + esc(d2.urlApnf) + '" rel="noopener" target="_blank">Planilla XLS · hoja «' + esc(d2.hoja) + '» · celda F53</a></div>';
+      h += '<div><p class="cc-dos__fuente">Nación · ejecución APNF</p><p class="cc-dos__valor cc-tono--' + (d2.apnf.charAt(0) === '+' ? 'pos' : 'neg') + '">' + esc(d2.apnf) + '</p><p>Resultado financiero (IX = VI − VII). Ingresos percibidos y gastos devengados, con la metodología de la planilla nacional (DNAP). Ingresos ' + esc(d2.apnfIng) + ' · gastos ' + esc(d2.apnfGas) + '.</p><a href="' + esc(d2.urlApnf) + '" rel="noopener" target="_blank">Planilla XLS · hoja «' + esc(d2.hoja) + '» · celda F53</a></div>';
       h += '<div><p class="cc-dos__fuente">Contaduría · cuadro AIF</p><p class="cc-dos__valor cc-tono--' + (d2.aifXIII.charAt(0) === '+' ? 'pos' : 'neg') + '">' + esc(d2.aifXIII) + '</p><p>Resultado financiero publicado en la fila XIII (IX + X − XI); antes de los movimientos figurativos, la fila IX da ' + esc(d2.aifIX) + '. Ingresos ' + esc(d2.aifIng) + ' · gastos ' + esc(d2.aifGas) + '.</p><a href="' + esc(d2.urlAif) + '" rel="noopener" target="_blank">Descargar PDF · pág. ' + d2.paginaAif + ' · columna total</a></div>';
       h += '</div>';
       if (d2.nota) h += '<p class="cc-dos__nota">Nación advierte en la planilla: «' + esc(d2.nota) + '» Esta página no concilia las dos cifras: muestra cada una con su fuente y su definición.</p>';
@@ -301,7 +301,7 @@
         '<a href="' + esc(p.url) + '" rel="noopener" target="_blank">Planilla ' + esc(p.formato) + ' · hoja «' + esc(p.hoja) + '» · columna F</a></p>';
     } else {
       h += '<p class="cc-ficha__fuente">Fuente: Contaduría General de la Provincia, Cuenta Ahorro–Inversión–Financiamiento, consolidado de la Administración Pública No Financiera, columna total. ' + esc(p.corte) + ', en millones de pesos corrientes' +
-        (p.publicado ? '. Publicado en el portal el ' + p.publicado.split('-').reverse().join('/') : '') + '. ' +
+        (p.publicado ? '. Fecha de publicación informada por el portal: ' + p.publicado.split('-').reverse().join('/') : '') + '. ' +
         '<a href="' + esc(p.url) + '" rel="noopener" target="_blank">Descargar PDF · resultado en la pág. ' + p.pag + ' · columna total</a></p>';
     }
     return h;

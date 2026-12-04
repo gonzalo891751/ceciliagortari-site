@@ -31,8 +31,8 @@
 }
 
 .cc-page :where(a, button, summary, input):focus-visible {
-  outline: none;
-  box-shadow: var(--cc-focus);
+  outline: 3px solid #1C5CFF;
+  outline-offset: 3px;
   border-radius: 8px;
 }
 
@@ -1373,3 +1373,17 @@ details[open] > summary.cc-nodo__fila::before { transform: rotate(90deg); }
   .cc-tabla-flujos__parcial th span { display: inline-block; margin: 0.15rem 0 0; }
 }
 .cc-bib__ayuda--nota { margin-top: -0.5rem; font-size: 0.8rem; }
+
+/* Foco visible también en los controles seleccionados (su sombra no reemplaza el anillo) */
+.cc-page .cc-barra:focus-visible,
+.cc-page .cc-corte:focus-visible,
+.cc-page .cc-seg__btn:focus-visible,
+.cc-page .cc-nodo__fila:focus-visible,
+.cc-page summary:focus-visible {
+  outline: 3px solid #1C5CFF;
+  outline-offset: 2px;
+}
+.cc-page .cc-hero a:focus-visible,
+.cc-page .cc-criterios a:focus-visible,
+.cc-page .cc-planteo a:focus-visible { outline-color: #FFFFFF; }
+.cc-page .cc-hero .cc-resumen a:focus-visible { outline-color: #1C5CFF; }

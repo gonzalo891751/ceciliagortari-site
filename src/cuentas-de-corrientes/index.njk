@@ -58,7 +58,7 @@ eleventyComputed:
                     </dl>
 
                     <dl class="cc-fechas">
-                        <div><dt>Último período publicado</dt><dd>{{ P.corte.texto | capitalize }}{% if P.publicado %} · publicado por Contaduría el {{ P.publicado }}{% endif %}</dd></div>
+                        <div><dt>Último período publicado</dt><dd>{{ P.corte.texto | capitalize }}{% if P.publicado %} · fecha de publicación informada por el portal de Contaduría: {{ P.publicado }}{% endif %}</dd></div>
                         <div><dt>Actualización de esta página</dt><dd><time datetime="{{ c.revisado.iso }}">{{ c.revisado.texto }}</time></dd></div>
                     </dl>
                 </div>
