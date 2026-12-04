@@ -3281,3 +3281,37 @@ html {
 @media (max-width: 640px) {
     .footer-v2 .footer-v2__logo { height: 48px; }
 }
+
+/* ==========================================================================
+   MENÚ: «Cuentas de Corrientes» y estado activo en el menú móvil (dic. 2026)
+   ========================================================================== */
+@media (min-width: 1280px) and (max-width: 1365px) {
+    /* Para que entre «Cuentas de Corrientes», «Escuela de Emprendedores» se acorta a «Escuela» */
+    .navbar__link-extra { display: none; }
+}
+
+@media (min-width: 1024px) and (max-width: 1179px) {
+    /* En escritorio angosto el menú muestra «Cuentas»; el nombre completo queda en el enlace accesible */
+    .navbar__link-cuentas {
+        position: absolute;
+        width: 1px; height: 1px;
+        margin: -1px; padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+}
+
+.navbar__mobile-menu a[aria-current="page"] {
+    position: relative;
+    color: #7A3F82;
+    font-weight: 700;
+    background: #F6EEF7;
+    box-shadow: inset 4px 0 0 #9F57A7;
+}
+
+.navbar__mobile-menu a.navbar__mobile-destacado[aria-current="page"] {
+    color: #FFFFFF;
+    background: linear-gradient(120deg, #9F57A7, #1C5CFF);
+    box-shadow: 0 0 0 2px #FFFFFF inset;
+}

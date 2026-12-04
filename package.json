@@ -5,7 +5,8 @@
     "scripts": {
         "dev": "eleventy --serve",
         "build": "eleventy",
-        "deploy:pages": "wrangler pages deploy dist"
+        "deploy:pages": "wrangler pages deploy dist",
+        "cuentas:verificar": "node -e \"const c=require('./src/_data/cuentas.js')(); console.log('Cuentas de Corrientes: datos verificados. Portada:', c.portada.titular)\""
     },
     "keywords": [],
     "author": "",

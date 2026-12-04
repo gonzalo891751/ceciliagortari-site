@@ -1,0 +1,69 @@
+{
+ "titulo": "Deuda flotante de cierre y stock de deuda provincial",
+ "unidad": "millones de pesos corrientes de cada cierre (no ajustados por inflación)",
+ "definicion": {
+  "flotante": "Ley 5571, art. 39: las erogaciones devengadas y no pagadas al 31 de diciembre de cada año constituyen la deuda del Tesoro o deuda flotante al cierre del ejercicio. Se cancelan durante el año siguiente con las disponibilidades de caja y bancos.",
+  "publica": "Ley 5571, art. 53: el endeudamiento que resulta de las operaciones de crédito público se denomina deuda pública (títulos, letras que superan el ejercicio, préstamos, contratos con pago diferido más allá del ejercicio).",
+  "url_art39": "https://hcdcorrientes.gov.ar/leyes-diputados/Ley5571.pdf#page=13",
+  "url_art53": "https://hcdcorrientes.gov.ar/leyes-diputados/Ley5571.pdf#page=16"
+ },
+ "fuente_stock": "Cuenta de Inversión de cada año, punto 4 «Situación de la deuda provincial» del breve análisis de la situación financiera",
+ "stocks": [
+   {"anio": 2022, "al": "2022-12-31", "consolidada": 17709.03, "flotante": 10277.73, "otras_largo_plazo": 11.36, "total": 27998.13, "flotante_pesos": "10.277.734.887,19", "documento": "cuenta-2022", "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/Cuenta_Inversion_2022.pdf#page=20", "pagina": 20},
+   {"anio": 2023, "al": "2023-12-31", "consolidada": 45085.1, "flotante": 17040.13, "otras_largo_plazo": 11.36, "total": 62136.59, "flotante_pesos": "17.040.128.667,79", "documento": "cuenta-2023", "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/Cuenta%20de%20Inversi%C3%B3n%202023.pdf#page=19", "pagina": 19},
+   {"anio": 2024, "al": "2024-12-31", "consolidada": 65975.02, "flotante": 69505.11, "otras_largo_plazo": 3749.51, "total": 139229.64, "flotante_pesos": "69.505.109.363,50", "documento": "cuenta-2024", "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/Cuenta%20Inversion%202024.pdf#page=20", "pagina": 20},
+   {"anio": 2025, "al": "2025-12-31", "consolidada": 77715.78, "flotante": 161283.32, "otras_largo_plazo": 3664.65, "total": 242663.75, "flotante_pesos": "161.283.324.246,35", "documento": "cuenta-2025", "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/doc_portal_1787232342376.pdf#page=20", "pagina": 20}
+  ],
+ "composicion": {
+  "anio": 2025,
+  "documento": "cuenta-2025",
+  "paginas": [160, 161],
+  "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/doc_portal_1787232342376.pdf#page=160",
+  "cuadro": "Estado de la Deuda Flotante, Ejercicio 2025 (cuadro del art. 89 inc. b de la Ley 5571)",
+  "ambito": "Administración Central – Tesorería General",
+  "nota": "Saldo inicial = saldo al 31/12/2024; saldo final = saldo al 31/12/2025. El cuadro también publica los créditos y débitos del año de cada cuenta.",
+  "cuentas": [
+    {"codigo": "2111.1.1", "cuenta": "CUENTAS A PAGAR COMERCIALES A C.P.", "saldo_inicial": 27528.36, "saldo_final": 24197.45, "saldo_final_pesos": "24.197.445.712,94", "pagina": 160},
+    {"codigo": "2111.1.2", "cuenta": "CONTRATISTAS A C.P.", "saldo_inicial": 10450.18, "saldo_final": 11507.84, "saldo_final_pesos": "11.507.836.632,99", "pagina": 160},
+    {"codigo": "2111.1.3", "cuenta": "OTRAS CUENTAS A PAGAR A C.P.", "saldo_inicial": 2671.76, "saldo_final": 5560.28, "saldo_final_pesos": "5.560.282.880,78", "pagina": 160},
+    {"codigo": "2111.1.4", "cuenta": "ALQUILERES A PAGAR", "saldo_inicial": 169.48, "saldo_final": 628.81, "saldo_final_pesos": "628.806.903,94", "pagina": 160},
+    {"codigo": "2111.1.12", "cuenta": "FONDO UNIFICADO", "saldo_inicial": 0.0, "saldo_final": 10000.0, "saldo_final_pesos": "10.000.000.000,00", "pagina": 160},
+    {"codigo": "2111.2.1", "cuenta": "PRESTACIONES MEDICAS A PAGAR", "saldo_inicial": 17.04, "saldo_final": 499.66, "saldo_final_pesos": "499.660.697,60", "pagina": 160},
+    {"codigo": "2111.2.6", "cuenta": "PRESTACIONES FARMACEUTICAS A PAGAR", "saldo_inicial": 7.28, "saldo_final": 220.48, "saldo_final_pesos": "220.479.572,68", "pagina": 160},
+    {"codigo": "2111.2.7", "cuenta": "EFECTORES PUBLICOS A PAGAR", "saldo_inicial": 84.69, "saldo_final": 191.33, "saldo_final_pesos": "191.334.670,66", "pagina": 160},
+    {"codigo": "2111.2.8", "cuenta": "TRASLADOS A PAGAR", "saldo_inicial": 0.0, "saldo_final": 77.84, "saldo_final_pesos": "77.843.525,76", "pagina": 160},
+    {"codigo": "2111.2.11", "cuenta": "DESCARTABLES A PAGAR", "saldo_inicial": 20.44, "saldo_final": 1.28, "saldo_final_pesos": "1.276.564,71", "pagina": 160},
+    {"codigo": "2111.2.12", "cuenta": "OTROS NO ESPECIFICADOS A PAGAR", "saldo_inicial": 0.0, "saldo_final": 0.0, "saldo_final_pesos": "0,00", "pagina": 160},
+    {"codigo": "2113.1.1", "cuenta": "APORTES DE CAPITAL A PAGAR A C.P.", "saldo_inicial": 1196.07, "saldo_final": 502.87, "saldo_final_pesos": "502.871.721,90", "pagina": 160},
+    {"codigo": "2113.1.4", "cuenta": "AMORTIZACION DEUDA INTERNA VENCIDA A C.P.", "saldo_inicial": 9.53, "saldo_final": 0.0, "saldo_final_pesos": "0,00", "pagina": 160},
+    {"codigo": "2113.1.7", "cuenta": "ANTICIPOS A PAGAR", "saldo_inicial": 0.57, "saldo_final": 58000.57, "saldo_final_pesos": "58.000.565.600,00", "pagina": 160},
+    {"codigo": "2113.1.10", "cuenta": "OTRAS CUENTAS POR CLASIFICAR A C.P.", "saldo_inicial": 0.0, "saldo_final": 103.18, "saldo_final_pesos": "103.176.520,68", "pagina": 160},
+    {"codigo": "2113.1.14", "cuenta": "ANTICIPO DE COPARTICIPACION A PAGAR", "saldo_inicial": 8.51, "saldo_final": 58.08, "saldo_final_pesos": "58.075.797,00", "pagina": 160},
+    {"codigo": "2113.1.18", "cuenta": "DEVOLUCION RECURSOS EJERCICIOS ANTERIORES", "saldo_inicial": 2.05, "saldo_final": 3.75, "saldo_final_pesos": "3.754.789,81", "pagina": 160},
+    {"codigo": "2113.2.6", "cuenta": "FONDO DE TERC.A PAGAR ORG.DESCENT.", "saldo_inicial": 14.89, "saldo_final": 14.89, "saldo_final_pesos": "14.892.550,53", "pagina": 160},
+    {"codigo": "2113.2.9", "cuenta": "OTROS FONDOS DE TERCEROS A PAGAR", "saldo_inicial": 0.22, "saldo_final": 0.22, "saldo_final_pesos": "221.562,54", "pagina": 160},
+    {"codigo": "2121.1.5", "cuenta": "GASTOS EN PERSONAL DE EJERCICIOS ANTERIORES", "saldo_inicial": 0.59, "saldo_final": 0.59, "saldo_final_pesos": "585.459,08", "pagina": 160},
+    {"codigo": "2122.1.1", "cuenta": "PRESTACIONES DE LA SEGURIDAD SOCIAL A PAGAR", "saldo_inicial": 0.16, "saldo_final": 0.16, "saldo_final_pesos": "161.397,00", "pagina": 160},
+    {"codigo": "2122.1.2", "cuenta": "RETENCIONES A PAGAR", "saldo_inicial": 5932.64, "saldo_final": 6965.35, "saldo_final_pesos": "6.965.351.247,69", "pagina": 160},
+    {"codigo": "2122.1.3", "cuenta": "TRANSFERENCIAS A PAGAR", "saldo_inicial": 8547.61, "saldo_final": 15229.15, "saldo_final_pesos": "15.229.147.094,70", "pagina": 160},
+    {"codigo": "2122.1.5", "cuenta": "RETENCIONES A PAGAR DE EJERCICIOS ANTERIORES", "saldo_inicial": 0.99, "saldo_final": 0.99, "saldo_final_pesos": "985.133,16", "pagina": 160},
+    {"codigo": "2122.1.6", "cuenta": "CONTRIBUCIONES A PAGAR", "saldo_inicial": 1043.73, "saldo_final": 3007.69, "saldo_final_pesos": "3.007.691.362,76", "pagina": 160},
+    {"codigo": "2122.1.8", "cuenta": "TRANSF. A PAGAR F.G.D.S Y ANTICICLICO", "saldo_inicial": 500.0, "saldo_final": 500.0, "saldo_final_pesos": "500.000.000,00", "pagina": 160},
+    {"codigo": "2122.1.9", "cuenta": "TRANSF. REGALIAS YACIRETA A PAGAR", "saldo_inicial": 1358.28, "saldo_final": 3397.28, "saldo_final_pesos": "3.397.282.267,22", "pagina": 160},
+    {"codigo": "2131.1.1", "cuenta": "IMPUESTOS DIRECTOS A PAGAR", "saldo_inicial": 0.0, "saldo_final": 3.71, "saldo_final_pesos": "3.708.271,23", "pagina": 160},
+    {"codigo": "2131.1.2", "cuenta": "IMPUESTOS INDIRECTOS A PAGAR", "saldo_inicial": 107.61, "saldo_final": 74.81, "saldo_final_pesos": "74.808.706,20", "pagina": 160},
+    {"codigo": "2131.1.3", "cuenta": "DERECHOS Y TASAS A PAGAR", "saldo_inicial": 22.72, "saldo_final": 83.49, "saldo_final_pesos": "83.493.161,38", "pagina": 160},
+    {"codigo": "2131.1.9", "cuenta": "OTROS POR CLASIFICAR", "saldo_inicial": 1.91, "saldo_final": 0.0, "saldo_final_pesos": "0,00", "pagina": 160},
+    {"codigo": "2131.2.1", "cuenta": "CAPITAL DE JUICIOS A PAGAR", "saldo_inicial": 21.24, "saldo_final": 1.22, "saldo_final_pesos": "1.220.019,61", "pagina": 160},
+    {"codigo": "2131.2.2", "cuenta": "INTERESES Y GASTOS DE JUICIOS A PAGAR", "saldo_inicial": 5.01, "saldo_final": 4.95, "saldo_final_pesos": "4.954.868,62", "pagina": 160},
+    {"codigo": "2151.1.1", "cuenta": "IMPUESTOS A COPARTICIPAR", "saldo_inicial": 5.41, "saldo_final": 5.41, "saldo_final_pesos": "5.409.490,17", "pagina": 160},
+    {"codigo": "4112.1.1", "cuenta": "FONDOS PERMANENTES Y ESPECIALES A PAGAR", "saldo_inicial": 4.14, "saldo_final": 3.24, "saldo_final_pesos": "3.240.176,05", "pagina": 161},
+    {"codigo": "4112.1.7", "cuenta": "FONDOS P/SUELDOS A PAGAR", "saldo_inicial": 9772.0, "saldo_final": 20436.76, "saldo_final_pesos": "20.436.759.886,96", "pagina": 161}
+   ]
+ },
+ "flujos": {
+  "descripcion": "Movimientos de deuda flotante informados por la Contaduría como financiamiento del período, debajo del resultado, en el cuadro Ahorro–Inversión–Financiamiento (consolidado APNF). Son flujos: no se suman al saldo de cierre, que tiene otro ámbito (Administración Central – Tesorería General).",
+  "filas_fuente": "XIV. Fuentes financieras › Aumento de deuda flotante",
+  "filas_aplicacion": "XV. Aplicaciones financieras › Disminución de deuda flotante"
+ }
+}
