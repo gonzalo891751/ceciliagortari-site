@@ -80,3 +80,8 @@
 - Pendientes:
   - [ ] Ejecutar `npm run deploy:pages` (requiere login).
   - [ ] Validar en producción.
+
+## CHECKPOINT (CUENTAS DE CORRIENTES · 2026-12-04)
+- Objetivo: sección pública `/cuentas-de-corrientes/` con resultado fiscal, control constitucional de las Cuentas de Inversión, serie 2017–2025, deuda flotante y biblioteca de originales.
+- Archivos: `src/cuentas-de-corrientes/` (página y `datos.json`), `src/_data/cuentas.js` (carga y verificación), `datos/cuentas-de-corrientes/` (datos versionados), `src/assets/css/cuentas.css`, `src/assets/js/cuentas.js`, `src/assets/js/cuentas-render.js`, entrada en `src/index.njk`, menús en `navbar.njk`, sitemap.
+- Cómo actualizar: `docs/CUENTAS_DE_CORRIENTES.md`. Verificación rápida: `npm run cuentas:verificar`.

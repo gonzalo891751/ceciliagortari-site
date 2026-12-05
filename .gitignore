@@ -3,3 +3,7 @@ dist/
 # Artefactos locales de wrangler / miniflare
 .wrangler/
 node_modules/.mf/
+
+# Caché de Python de los extractores
+__pycache__/
+*.pyc

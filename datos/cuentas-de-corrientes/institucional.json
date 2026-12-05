@@ -1,0 +1,138 @@
+{
+ "titulo": "Sin constancia pública de remisión de las Cuentas de Inversión desde el ejercicio 2023",
+ "bajada": "El artículo 118, inciso 8, de la Constitución de Corrientes establece que el Poder Ejecutivo debe remitir a la Legislatura las cuentas del año anterior durante mayo.",
+ "cita": {
+  "texto": "Corresponde al Poder Legislativo: […] 8) aprobar, observar o desechar anualmente las cuentas de inversión que le remitirá el Poder Ejecutivo en todo el mes de mayo de cada año, abrazando el movimiento administrativo hasta el treinta y uno (31) de diciembre próximo anterior.",
+  "fuente": "Constitución de la Provincia de Corrientes, art. 118, inc. 8",
+  "url": "https://hcdcorrientes.gov.ar/wp-content/uploads/2026/04/Constitucion-Pcia-Ctes-A5-mar2026_web.pdf#page=40",
+  "alternativa": {
+   "titulo": "Texto navegable del Senado",
+   "url": "https://senadoctes.gov.ar/constitucion.php"
+  }
+ },
+ "revisado": "2026-12-04",
+ "instancias": [
+   {"clave": "contaduria", "titulo": "Contaduría General", "accion": "Formula la Cuenta y la remite al Tribunal de Cuentas antes del 30 de abril. También publica el PDF.", "norma": "Ley 5571, art. 88", "url": "https://hcdcorrientes.gov.ar/leyes-diputados/Ley5571.pdf#page=25"},
+   {"clave": "tribunal", "titulo": "Tribunal de Cuentas", "accion": "Examina la Cuenta e informa sus aspectos legales y contables. Su acordada se remite al Poder Ejecutivo.", "norma": "Constitución, art. 136", "url": "https://hcdcorrientes.gov.ar/wp-content/uploads/2026/04/Constitucion-Pcia-Ctes-A5-mar2026_web.pdf#page=49"},
+   {"clave": "legislatura", "titulo": "Remisión a la Legislatura", "accion": "El Poder Ejecutivo la remite en mayo. Una comisión mixta de 2 senadores y 3 diputados la examina y debe expedirse antes del 15 de septiembre.", "norma": "Constitución, art. 118 inc. 8 · Ley 5571, arts. 89 y 90", "url": "https://hcdcorrientes.gov.ar/leyes-diputados/Ley5571.pdf#page=25"}
+  ],
+ "ejercicios": [
+   {
+    "ejercicio": 2022,
+    "plazo": "mayo de 2023",
+    "estado": "remitida",
+    "estado_texto": "Remisión documentada",
+    "contaduria": {
+     "texto": "Cuenta publicada; fecha informada por el portal de Contaduría: 31/05/2023",
+     "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/Cuenta_Inversion_2022.pdf"
+    },
+    "tribunal": {
+     "texto": "Acordada 659/2023, del 31/05/2023",
+     "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/Dictamen_HTC_Cta_de_Inversion_2022.pdf"
+    },
+    "legislatura": {
+     "texto": "Senado, expediente 7919/23: «Poder Ejecutivo Provincial remite Cuenta General de Inversión correspondiente al Ejercicio 2022». Girado a la Comisión Parlamentaria Mixta Revisora de Cuentas en la sesión del 7/3/2024.",
+     "url": "https://senadoctes.gov.ar/taquigraficas/2024/07-03-2024.pdf#page=6",
+     "fuente": "Versión taquigráfica del Senado, 7/3/2024, folio 6"
+    },
+    "pedidos": []
+   },
+   {
+    "ejercicio": 2023,
+    "plazo": "mayo de 2024",
+    "estado": "sin_constancia",
+    "estado_texto": "Sin constancia pública de remisión",
+    "contaduria": {
+     "texto": "Cuenta publicada; fecha informada por el portal de Contaduría: 10/01/2025",
+     "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/Cuenta%20de%20Inversi%C3%B3n%202023.pdf"
+    },
+    "tribunal": {
+     "texto": "Acordada 714/2024, del 30/05/2024",
+     "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/Acordada%20%28HTC%29%20N%C2%BA%20714-2024%20Cta.%20Inv.%202023.pdf"
+    },
+    "legislatura": null,
+    "pedidos": [
+      {"fecha": "2025-05-08", "texto": "Senado, expediente 8188/25: proyecto que exige al Poder Ejecutivo la remisión de la Cuenta 2023.", "url": "https://senadoctes.gov.ar/taquigraficas/2025/08-05-2025.pdf#page=26", "fuente": "Versión taquigráfica del Senado, 8/5/2025, pág. 26"},
+      {"fecha": "2026-03-11", "texto": "Diputados, expediente 19.658: pedido de inmediata remisión de las Cuentas 2023 y 2024. Se rechazó el tratamiento sobre tablas y pasó a la Comisión de Peticiones, Reglamento y Poderes.", "url": "https://hcdcorrientes.gov.ar/wp-content/uploads/2026/03/VERSION-DEL-11.3.2026.pdf#page=15", "fuente": "Versión taquigráfica de Diputados, 11/3/2026, págs. 15–16"}
+     ]
+   },
+   {
+    "ejercicio": 2024,
+    "plazo": "mayo de 2025",
+    "estado": "sin_constancia",
+    "estado_texto": "Sin constancia pública de remisión",
+    "contaduria": {
+     "texto": "Cuenta publicada; fecha informada por el portal de Contaduría: 01/10/2025",
+     "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/Cuenta%20Inversion%202024.pdf"
+    },
+    "tribunal": {
+     "texto": "Acordada 766/2025, del 29/05/2025",
+     "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/Acordada%20%28HTC%29%20N%C2%BA%20776-2025%20Cta.%20de%20Inv.%202024.pdf",
+     "nota": "El nombre del archivo oficial dice 776-2025; el documento dice Acordada N.º 766/2025."
+    },
+    "legislatura": null,
+    "pedidos": [
+      {"fecha": "2026-03-11", "texto": "Diputados, expediente 19.658: pedido de inmediata remisión de las Cuentas 2023 y 2024.", "url": "https://hcdcorrientes.gov.ar/wp-content/uploads/2026/03/VERSION-DEL-11.3.2026.pdf#page=15", "fuente": "Versión taquigráfica de Diputados, 11/3/2026, págs. 15–16"},
+      {"fecha": "2026-05-04", "texto": "Diputados, expediente 19.929: sus fundamentos consignan que las Cuentas 2023 y 2024 «aún no han sido remitidas».", "url": "https://hcdcorrientes.gov.ar/wp-content/uploads/2026/05/Expte-19929.pdf#page=2", "fuente": "Expediente 19.929, pág. 2"}
+     ]
+   },
+   {
+    "ejercicio": 2025,
+    "plazo": "mayo de 2026",
+    "estado": "sin_constancia",
+    "estado_texto": "Sin constancia pública de remisión",
+    "contaduria": {
+     "texto": "Presentada ante el Tribunal de Cuentas (nota del 08/05/2026). Cuenta publicada; fecha informada por el portal: 20/08/2026",
+     "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/doc_portal_1787232342376.pdf",
+     "extra": {
+      "titulo": "Nota de presentación",
+      "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/doc_portal_1778252563242.pdf"
+     }
+    },
+    "tribunal": {
+     "texto": "Acordada 828/2026, del 29/05/2026",
+     "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/doc_portal_1787233799583.pdf"
+    },
+    "legislatura": null,
+    "pedidos": [
+      {"fecha": "2026-05-06", "texto": "Diputados, expediente 19.929 (ingresado el 4/5/2026): pide la remisión de la Cuenta 2025 en el plazo constitucional. Se trató el 6/5/2026, durante el mes previsto, y pasó a comisión tras el rechazo de una moción de preferencia.", "url": "https://hcdcorrientes.gov.ar/wp-content/uploads/2026/05/VERSION-DEL-6.5.26-6a-R-6a-SO-1.pdf#page=9", "fuente": "Versión taquigráfica de Diputados, 6/5/2026, pág. 9"}
+     ]
+   }
+  ],
+ "alcance": {
+  "texto": "La ausencia de constancia se refiere a los registros públicos consultados al 4 de diciembre de 2026: 248 documentos de la Cámara de Diputados (versiones taquigráficas y órdenes del día publicadas en 2024, 2025 y 2026, incluidas las órdenes del día del período extraordinario, hasta la de la sesión convocada para el 9/12/2026) y del Senado (versiones taquigráficas e informes de órdenes del día de 2024 a 2026), además del listado de documentos de la Contaduría General. La única remisión de una Cuenta por el Poder Ejecutivo que aparece en esos registros es la del ejercicio 2022.",
+  "pendiente": "La versión taquigráfica del Senado del 26/11/2026 no estaba publicada en esa fecha. Para afirmar la falta de remisión como hecho definitivo hace falta una constancia de Mesa de Entradas, de la Comisión Parlamentaria Mixta Revisora de Cuentas o de Secretaría Legislativa sobre el ingreso, la fecha y el número de expediente de cada ejercicio.",
+  "registros": [
+    {"titulo": "Versiones taquigráficas de Diputados", "url": "https://hcdcorrientes.gov.ar/sesiones/versiones-taquigraficas/"},
+    {"titulo": "Órdenes del día de Diputados", "url": "https://hcdcorrientes.gov.ar/sesiones/orden-del-dia/"},
+    {"titulo": "Versiones taquigráficas del Senado", "url": "https://senadoctes.gov.ar/vt.php"},
+    {"titulo": "Informes de órdenes del día del Senado", "url": "https://senadoctes.gov.ar/informesordenes.php"},
+    {"titulo": "Portal de la Contaduría General", "url": "https://www.cgpcorrientes.gob.ar/informacion-component"}
+   ]
+ },
+ "planteo": {
+  "fecha": "2026-11-18",
+  "autora": "Cecilia Gortari",
+  "ambito": "Cámara de Diputados, 19.ª sesión ordinaria",
+  "cita": "Quiero […] invitar a toda la ciudadanía para que revisen y que lean las Acordadas del Tribunal de Cuentas de la Provincia de los últimos tres años. […] Todos están disponibles para leer en las acordadas del Tribunal de Cuentas de la Provincia, y quizás allí está la razón por la cual no se envían las Cuentas de Inversión a esta Legislatura.",
+  "url": "https://hcdcorrientes.gov.ar/wp-content/uploads/2026/12/VERSION-DEL-18.11.26-19-R-19-SO.pdf#page=14",
+  "fuente": "Versión taquigráfica oficial de Diputados, 18/11/2026, pág. 14",
+  "aclaracion": "Es un planteo en sesión. No reemplaza una constancia formal de Mesa de Entradas."
+ },
+ "cronologia": [
+   {"fecha": "2023-05-31", "texto": "Tribunal de Cuentas: Acordada 659/2023 sobre la Cuenta 2022.", "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/Dictamen_HTC_Cta_de_Inversion_2022.pdf", "tipo": "tribunal"},
+   {"fecha": "2024-03-07", "texto": "Senado: en la sesión se lee el expediente 7919/23, por el que el Poder Ejecutivo remite la Cuenta General de Inversión 2022, y se gira a la Comisión Parlamentaria Mixta Revisora de Cuentas.", "url": "https://senadoctes.gov.ar/taquigraficas/2024/07-03-2024.pdf#page=6", "tipo": "remision"},
+   {"fecha": "2024-05-30", "texto": "Tribunal de Cuentas: Acordada 714/2024 sobre la Cuenta 2023.", "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/Acordada%20%28HTC%29%20N%C2%BA%20714-2024%20Cta.%20Inv.%202023.pdf", "tipo": "tribunal"},
+   {"fecha": "2024-05-31", "texto": "Vence el plazo constitucional para remitir la Cuenta 2023.", "tipo": "plazo"},
+   {"fecha": "2025-05-08", "texto": "Senado: expediente 8188/25, pedido de remisión de la Cuenta 2023.", "url": "https://senadoctes.gov.ar/taquigraficas/2025/08-05-2025.pdf#page=26", "tipo": "pedido"},
+   {"fecha": "2025-05-29", "texto": "Tribunal de Cuentas: Acordada 766/2025 sobre la Cuenta 2024.", "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/Acordada%20%28HTC%29%20N%C2%BA%20776-2025%20Cta.%20de%20Inv.%202024.pdf", "tipo": "tribunal"},
+   {"fecha": "2025-05-31", "texto": "Vence el plazo constitucional para remitir la Cuenta 2024.", "tipo": "plazo"},
+   {"fecha": "2026-03-11", "texto": "Diputados: expediente 19.658, pedido de remisión de las Cuentas 2023 y 2024. Pasa a comisión.", "url": "https://hcdcorrientes.gov.ar/wp-content/uploads/2026/03/VERSION-DEL-11.3.2026.pdf#page=15", "tipo": "pedido"},
+   {"fecha": "2026-05-06", "texto": "Diputados: expediente 19.929, pedido de remisión de la Cuenta 2025 en plazo. Pasa a comisión.", "url": "https://hcdcorrientes.gov.ar/wp-content/uploads/2026/05/VERSION-DEL-6.5.26-6a-R-6a-SO-1.pdf#page=9", "tipo": "pedido"},
+   {"fecha": "2026-05-08", "texto": "Contaduría informa que presentó la Cuenta 2025 ante el Tribunal de Cuentas.", "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/doc_portal_1778252563242.pdf", "tipo": "contaduria"},
+   {"fecha": "2026-05-29", "texto": "Tribunal de Cuentas: Acordada 828/2026 sobre la Cuenta 2025.", "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/doc_portal_1787233799583.pdf", "tipo": "tribunal"},
+   {"fecha": "2026-05-31", "texto": "Vence el plazo constitucional para remitir la Cuenta 2025.", "tipo": "plazo"},
+   {"fecha": "2026-11-18", "texto": "Diputados: Cecilia Gortari plantea en sesión la falta de remisión de las Cuentas de Inversión.", "url": "https://hcdcorrientes.gov.ar/wp-content/uploads/2026/12/VERSION-DEL-18.11.26-19-R-19-SO.pdf#page=14", "tipo": "planteo"},
+   {"fecha": "2026-12-04", "texto": "Revisión de registros públicos: sin constancia de remisión de las Cuentas 2023, 2024 y 2025.", "tipo": "revision"}
+  ]
+}

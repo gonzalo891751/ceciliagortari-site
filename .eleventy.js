@@ -1,4 +1,7 @@
 module.exports = function (eleventyConfig) {
+  // Datos versionados de /cuentas-de-corrientes/ (se leen desde src/_data/cuentas.js)
+  eleventyConfig.addWatchTarget('./datos/');
+
   // Passthrough Copy for static assets
   eleventyConfig.addPassthroughCopy("src/assets");
   eleventyConfig.addPassthroughCopy("src/admin");
