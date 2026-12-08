@@ -222,4 +222,48 @@
       if (c) { ec.anio = Number(c.getAttribute('data-cp-comp-anio')); pintarComp(); }
     });
   }
+
+  // ---- Salario real docente ------------------------------------------------------
+  var sal = document.querySelector('[data-cp-salario]');
+  if (sal && D.salario) {
+    var es = { medida: 'bolsillo', anio: null };
+    var sCuerpo = sal.querySelector('[data-cp-sal-cuerpo]');
+    var sMedidas = todos('[data-cp-sal-medida]', sal);
+    var pintarSal = function () {
+      var sc = sCuerpo.querySelector('[data-cp-linea-scroll]');
+      var x = sc ? sc.scrollLeft : 0;
+      sCuerpo.innerHTML = R.renderSalario(D.salario, es);
+      var nuevo = sCuerpo.querySelector('[data-cp-linea-scroll]');
+      if (nuevo) nuevo.scrollLeft = x;
+    };
+    sMedidas.forEach(function (b) {
+      b.addEventListener('click', function () { es.medida = b.getAttribute('data-cp-sal-medida'); presionar(sMedidas, b); pintarSal(); });
+    });
+    sCuerpo.addEventListener('click', function (ev) {
+      var g = ev.target.closest('[data-cp-sal-anio]');
+      if (g) { es.anio = Number(g.getAttribute('data-cp-sal-anio')); pintarSal(); }
+    });
+    var ss0 = sCuerpo.querySelector('[data-cp-linea-scroll]');
+    if (ss0) ss0.scrollLeft = ss0.scrollWidth;
+  }
+
+  // ---- Obra pública ----------------------------------------------------------------
+  var obra = document.querySelector('[data-cp-obra]');
+  if (obra && D.obra) {
+    var eo = { vista: 'anual', medida: 'real', anio: null };
+    var oCuerpo = obra.querySelector('[data-cp-obra-cuerpo]');
+    var oVistas = todos('[data-cp-obra-vista]', obra);
+    var oMedidas = todos('[data-cp-obra-medida]', obra);
+    var pintarObra = function () { oCuerpo.innerHTML = R.renderObra(D.obra, eo); };
+    oVistas.forEach(function (b) {
+      b.addEventListener('click', function () { eo.vista = b.getAttribute('data-cp-obra-vista'); presionar(oVistas, b); pintarObra(); });
+    });
+    oMedidas.forEach(function (b) {
+      b.addEventListener('click', function () { eo.medida = b.getAttribute('data-cp-obra-medida'); presionar(oMedidas, b); pintarObra(); });
+    });
+    oCuerpo.addEventListener('click', function (ev) {
+      var c = ev.target.closest('[data-cp-obra-anio]');
+      if (c) { eo.anio = Number(c.getAttribute('data-cp-obra-anio')); pintarObra(); }
+    });
+  }
 }());

@@ -2,7 +2,7 @@
 layout: layouts/base.njk
 title: "Cuentas públicas de Corrientes | Cecilia Gortari"
 ogImage: "https://ceciliagortari.com.ar/assets/img/og-cuentas-publicas.jpg"
-extraCSS: "/assets/css/cp.css?v=202612091100"
+extraCSS: "/assets/css/cp.css?v=202612091200"
 bodyClass: "cp-page"
 eleventyComputed:
   description: "{{ cuentas.portada.descripcion }} Cómo cerró cada año desde 2017, en qué se gasta, la deuda y el Presupuesto 2027, con los documentos oficiales."
@@ -107,6 +107,8 @@ eleventyComputed:
                 <a href="#coparticipacion">Coparticipación</a>
                 <a href="#municipios">Municipios</a>
                 <a href="#composicion">Composición del gasto</a>
+                <a href="#salario-docente">Salario docente</a>
+                <a href="#obra-publica">Obra pública</a>
                 <a href="#deuda">Deudas</a>
                 <a href="#fuentes">Descargas</a>
             </nav>
@@ -391,12 +393,70 @@ eleventyComputed:
     </section>
 
     <!-- ======================================================================
-         7. DEUDAS Y OBLIGACIONES DEL TESORO
+         9. SALARIO REAL DOCENTE (Ministerio de Educación, maestro de grado)
+         ====================================================================== -->
+    {%- set SD = c.salario %}
+    <section class="cp-sec" id="salario-docente" aria-labelledby="cp-sal-titulo">
+        <div class="container">
+            <header class="cp-sec__cabeza">
+                <p class="cp-sec__num" aria-hidden="true">09</p>
+                <p class="cp-eyebrow">Ajustado por inflación · {{ SD.desde }}–{{ SD.hasta }}</p>
+                <h2 class="cp-sec__titulo" id="cp-sal-titulo">Salario real docente</h2>
+                <p class="cp-sec__lead">Sueldo mensual de un maestro de grado de Corrientes (jornada simple, 10 años de antigüedad), llevado a precios de {{ SD.baseTxt }}. Los cargos docentes son el {{ SD.planta.pctTxt }} de la planta provincial ocupada.</p>
+            </header>
+            <div class="cp-hist cp-sal" data-cp-salario>
+                <div class="cp-seg" role="group" aria-label="Medida">
+                    <button type="button" class="cp-seg__btn" data-cp-sal-medida="bolsillo" aria-pressed="true">De bolsillo</button>
+                    <button type="button" class="cp-seg__btn" data-cp-sal-medida="bruto" aria-pressed="false">Bruto</button>
+                </div>
+                <div class="cp-hist__cuerpo" data-cp-sal-cuerpo>{{ c.salarioInicial | safe }}</div>
+                <p class="cp-hist__ayuda">Tocá un año para ver sus cifras. En el celular, deslizá el gráfico hacia los costados para recorrer los años.</p>
+                <p class="cp-nota">Fuente: Ministerio de Educación, Coordinación de Evaluación de Costos Educativos, <a href="{{ SD.pagina }}" rel="noopener" target="_blank">series del salario docente</a> (<a href="{{ SD.archivos.bolsillo }}" rel="noopener" target="_blank">de bolsillo</a>, <a href="{{ SD.archivos.bruto }}" rel="noopener" target="_blank">bruto</a> y <a href="{{ SD.archivos.sumas }}" rel="noopener" target="_blank">sumas extraordinarias</a>); datos provisorios. Incluye los fondos nacionales que recibe el cargo. Valores de marzo, junio, septiembre y diciembre de cada año, sin las sumas extraordinarias (bonos). Variación de cada año: promedio del año contra el promedio del anterior; en {{ SD.hasta }}, contra los mismos meses de {{ SD.hasta - 1 }}. Último dato publicado: {{ SD.hastaTxt }}. Ajustado por inflación: IPC del INDEC; hasta 2016, IPC del Gran Buenos Aires encadenado con la serie de inflación mensual del BCRA. Cargos docentes: Contaduría General de la Provincia, <a href="{{ SD.planta.url }}" rel="noopener" target="_blank">planta de personal ocupada a {{ SD.planta.corteTxt }}</a> ({{ cuentas.fmt.num(SD.planta.docentes, 0) }} de {{ cuentas.fmt.num(SD.planta.total, 0) }} cargos; las horas cátedra se cuentan como cargos).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         10. OBRA PÚBLICA (inversión real directa)
+         ====================================================================== -->
+    {%- set OB = c.obra %}
+    <section class="cp-sec cp-sec--claro" id="obra-publica" aria-labelledby="cp-obra-titulo">
+        <div class="container">
+            <header class="cp-sec__cabeza">
+                <p class="cp-sec__num" aria-hidden="true">10</p>
+                <p class="cp-eyebrow">Ajustado por inflación · {{ OB.anual[0].anio }}–{{ (OB.periodo.anios | last).anio if OB.periodo else (OB.anual | last).anio }}</p>
+                <h2 class="cp-sec__titulo" id="cp-obra-titulo">Obra pública</h2>
+                <p class="cp-sec__lead">Inversión real directa de la Provincia: obras, maquinaria y equipamiento, ajustada por inflación.</p>
+            </header>
+            <div class="cp-obra" data-cp-obra>
+                <div class="cp-obra__controles">
+                    <div class="cp-seg" role="group" aria-label="Período">
+                        <button type="button" class="cp-seg__btn" data-cp-obra-vista="anual" aria-pressed="true">Año completo</button>
+                        {%- if OB.periodo %}
+                        <button type="button" class="cp-seg__btn" data-cp-obra-vista="periodo" aria-pressed="false">{{ OB.periodo.texto }}</button>
+                        {%- endif %}
+                    </div>
+                    <div class="cp-seg" role="group" aria-label="Medida">
+                        <button type="button" class="cp-seg__btn" data-cp-obra-medida="real" aria-pressed="true">Ajustado por inflación</button>
+                        <button type="button" class="cp-seg__btn" data-cp-obra-medida="pct" aria-pressed="false">% del gasto total</button>
+                    </div>
+                </div>
+                <div class="cp-obra__cuerpo" data-cp-obra-cuerpo>{{ c.obraInicial | safe }}</div>
+                {%- if OB.ultimo %}
+                <p class="cp-obra__ultimo cp-obra__ultimo--{{ 'pos' if OB.ultimo.real >= 0 else 'neg' }}"><span>Último dato de la Contaduría</span>De {{ OB.ultimo.largo }}: {{ OB.ultimo.bTxt }}, <b>{{ OB.ultimo.realTxt }}</b> contra el mismo período de {{ OB.ultimo.anioA }}, ajustado por inflación.</p>
+                {%- endif %}
+                <p class="cp-nota">Fuente: Secretaría de Hacienda de la Nación, <a href="{{ OB.url }}" rel="noopener" target="_blank">ejecución presupuestaria de Corrientes {{ OB.anual[0].anio }}–{{ (OB.anual | last).anio }}</a>{% if OB.periodo %} y planillas trimestrales ({{ OB.periodo.texto | lower }} de cada año, desde {{ OB.periodo.anios[0].anio }}; <a href="{{ OB.periodo.url }}" rel="noopener" target="_blank">última planilla</a>){% endif %}: inversión real directa de la Administración Pública No Financiera.{% if OB.ultimo %} Último dato: Contaduría General de la Provincia, cuadros Ahorro–Inversión–Financiamiento (<a href="{{ OB.ultimo.urlA }}" rel="noopener" target="_blank">{{ OB.ultimo.anioA }}</a> y <a href="{{ OB.ultimo.url }}" rel="noopener" target="_blank">{{ OB.ultimo.anioB }}</a>); sus cifras pueden diferir de las de Nación.{% endif %} Ajustado por inflación: IPC del INDEC, a precios de {{ OB.baseTxt }} (promedio de los meses de cada período).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         11. DEUDAS Y OBLIGACIONES DEL TESORO
          ====================================================================== -->
     <section class="cp-sec" id="deuda" aria-labelledby="cp-deuda-titulo">
         <div class="container">
             <header class="cp-sec__cabeza">
-                <p class="cp-sec__num" aria-hidden="true">09</p>
+                <p class="cp-sec__num" aria-hidden="true">11</p>
                 <p class="cp-eyebrow">Saldo al 31 de diciembre de cada año</p>
                 <h2 class="cp-sec__titulo" id="cp-deuda-titulo">Deudas y obligaciones del Tesoro</h2>
                 <p class="cp-sec__lead">Al cierre de {{ Dd.ultimo.anio }} la Provincia debía <strong>{{ Dd.ultimoTotalCorto }}</strong>. De eso, {{ Dd.ultimoFlotanteCorto }} es deuda flotante: sueldos, facturas y obras ya registrados que todavía no se pagaron.</p>
@@ -462,7 +522,7 @@ eleventyComputed:
     <section class="cp-sec cp-sec--claro" id="fuentes" aria-labelledby="cp-fuentes-titulo">
         <div class="container">
             <header class="cp-sec__cabeza">
-                <p class="cp-sec__num" aria-hidden="true">10</p>
+                <p class="cp-sec__num" aria-hidden="true">12</p>
                 <p class="cp-eyebrow">Documentos oficiales</p>
                 <h2 class="cp-sec__titulo" id="cp-fuentes-titulo">Descargas</h2>
             </header>
@@ -544,5 +604,5 @@ eleventyComputed:
     </main>
 
     <script type="application/json" id="cp-datos">{{ c.clienteJson | safe }}</script>
-    <script defer src="/assets/js/cp-render.js?v=202612091100"></script>
-    <script defer src="/assets/js/cp.js?v=202612082300"></script>
+    <script defer src="/assets/js/cp-render.js?v=202612091200"></script>
+    <script defer src="/assets/js/cp.js?v=202612091200"></script>

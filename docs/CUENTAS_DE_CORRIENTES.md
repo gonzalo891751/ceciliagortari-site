@@ -19,6 +19,8 @@ El diseño no se toca para actualizar. Todo sale de los archivos de `datos/cuent
 | `serie-mecon/finalidad-funcion.json` | Serie anual 2005–AAAA de Nación del gasto por finalidad y función. Gráfico «¿En qué se gasta la plata?». |
 | `coparticipacion-mensual.json` | Coparticipación federal mes a mes (DNAP, desde 2005): «Mes a mes» de la sección 06. |
 | `ipc-indec.json` | IPC nacional mensual del INDEC (base dic-2016). Pasa todo a «pesos de hoy». |
+| `salario-docente.json` | Salario de un maestro de grado de Corrientes (jornada simple, 10 años de antigüedad), bruto, de bolsillo y sumas extraordinarias, trimestre por trimestre desde 2003 (Ministerio de Educación). Sección **09 Salario real docente**. |
+| `planta-personal.json` | Cargos ocupados de la planta provincial (Contaduría, Anexo III de la Ley 25.917): docentes, no docentes y total. Da el «% de la planta» de la sección 09. |
 | `../presupuestos/AAAA.json` | Un presupuesto por año, con cada cifra y su página de las planillas. Genera `/cuentas-publicas/presupuesto-AAAA/`. |
 
 `src/_data/cuentas.js` y `src/_data/presupuestos.js` leen esos archivos y **frenan el build** si algo no cierra: identidades de la planilla nacional (VI = I + IV, IX = VI − VII, etc.), identidades del cuadro AIF (VI = I + IV, VII = II + V, IX = VI − VII, XIII = IX + X − XI), sumas de rubros, totales de deuda, documentos faltantes en el catálogo, que la serie anual del MECON coincida con las planillas trimestrales, que los grupos de funciones sumen el total y, en el presupuesto, el esquema AIF, la suma de finalidades y funciones y los componentes de Hacienda. La portada usa automáticamente el último corte de Contaduría, el mismo corte del año anterior y el cierre del año anterior.
@@ -34,6 +36,7 @@ Las planillas y los PDF no se copian al repositorio: se enlazan los originales o
 - `scripts/cuentas/extraer_aif.py`: toma la columna total del PDF por su posición, exige las 5 columnas y avisa si no se cumplen las identidades.
 - `scripts/cuentas/extraer_series_mecon.py`: lee las series anuales 2005–AAAA del MECON (hoja «Corrientes»).
 - `scripts/cuentas/extraer_ipc.py`: lee el IPC del INDEC (`serie_ipc_divisiones.csv`).
+- `scripts/cuentas/extraer_salario_docente.py`: lee las tres planillas del salario docente (bruto, de bolsillo y sumas adicionales) y toma la fila de Corrientes.
 
 ## Nuevo trimestre de Nación (planilla APNF)
 
@@ -69,6 +72,24 @@ Las planillas y los PDF no se copian al repositorio: se enlazan los originales o
 1. Agregar en `documentos.json` el registro `cuenta-AAAA` (y `dictamen-AAAA` cuando el Tribunal de Cuentas publique su acordada), con `paginas_clave` para «Situación de la deuda provincial» y «Estado de la deuda flotante».
 2. En `deuda.json`, sumar el stock al 31/12 (punto 4 del breve análisis: consolidada, flotante, otras a largo plazo y total) y, si corresponde, reemplazar la `composicion` con el Estado de la Deuda Flotante del año (el build comprueba que la composición sume el saldo y que el saldo inicial sea el cierre anterior).
 3. En `institucional.json`, actualizar el ejercicio: publicación de Contaduría, acordada del Tribunal y, cuando exista, la remisión a la Legislatura.
+
+## Salario real docente (cada trimestre)
+
+1. Bajar las tres planillas de [Series - Salario Docente](https://www.argentina.gob.ar/educacion/evaluacion-e-informacion-educativa/series-salario-docente): «Salario Bruto», «Salario de Bolsillo» y «Sumas adicionales» (copiar las URL de los `.xlsx`, que cambian de nombre al republicarse).
+2. Extraer:
+   ```
+   python scripts/cuentas/extraer_salario_docente.py bruto.xlsx bolsillo.xlsx sumas.xlsx --url-bruto URL --url-bolsillo URL --url-sumas URL > datos/cuentas-de-corrientes/salario-docente.json
+   ```
+   El script falla si cambió el formato o si las planillas no tienen los mismos trimestres.
+3. El gráfico muestra el salario sin las sumas extraordinarias (los bonos de fin de año), ajustado con el IPC del INDEC al mes de cada trimestre. Un trimestre posterior al último IPC cargado se omite hasta que se actualice la inflación.
+4. Con cada nueva «Planta de Personal Ocupada Anexo III» de la Contaduría (Responsabilidad Fiscal), agregar el corte en `planta-personal.json`: total docente (columna «TOTAL DOCENTE»), subtotal no docente y total. El build comprueba que sumen.
+
+## Obra pública
+
+No lleva archivos propios. La sección **10 Obra pública** usa la inversión real directa:
+- **Año completo:** la serie anual del MECON (`serie-mecon/clasificacion-economica.json`). Si se carga el cuarto trimestre de un año que la serie todavía no tiene, se suma solo.
+- **Mismo período:** si la última planilla trimestral de Nación no es un cuarto trimestre, aparece el botón «Enero–junio» o «Enero–septiembre» con ese período de cada año desde 2017 (celda F44 de cada planilla).
+- **Último dato de la Contaduría:** el último cuadro AIF contra el mismo período del año anterior (la misma fila «Obra pública y equipamiento» de la sección 01).
 
 ## Inflación (cada mes, o al menos con cada actualización)
 
