@@ -582,12 +582,38 @@
     };
     var actual = [], previo = [];
     for (var m = 0; m < 12; m++) { actual.push(dato(anio, m)); previo.push(ant ? dato(ant, m) : null); }
+    // Promedio de cada mes en los años anteriores (por defecto, los últimos cinco), ajustado por inflación.
+    // En pesos corrientes no se calcula: los pesos de 2005 y los de hoy no se pueden promediar.
+    // Con todos los años desde 2005 casi todo queda «por encima» (la coparticipación real creció unas seis veces),
+    // por eso el corte por defecto es de cinco años.
+    var promModo = ['5', '10', 'todos', 'no'].indexOf(String(estado.prom)) >= 0 ? String(estado.prom) : '5';
+    var promN = promModo === 'todos' ? 999 : promModo === '10' ? 10 : 5;
+    var promH = null, promDesde = null, promHasta = null;
+    var hayAnteriores = M.anios[0] < anio;
+    if (modo === 'real' && promModo !== 'no') {
+      promH = [];
+      for (var mh = 0; mh < 12; mh++) {
+        var sh = 0, nh = 0;
+        M.anios.forEach(function (y) {
+          if (y >= anio || y < anio - promN || !M.v[y]) return;
+          var xv = M.v[y][mh], fv = M.f[y][mh];
+          if (xv === null || xv === undefined || !fv) return;
+          sh += xv * fv; nh++;
+          if (promDesde === null || y < promDesde) promDesde = y;
+          if (promHasta === null || y > promHasta) promHasta = y;
+        });
+        promH.push(nh ? sh / nh : null);
+      }
+      if (!promH.some(function (x) { return x !== null; })) promH = null;
+    }
+    var promVer = promH !== null;
+    var promRango = promH ? (promDesde === promHasta ? String(promDesde) : promDesde + '–' + promHasta) : '';
     var hayNom = M.v[anio].map(function (x) { return x !== null && x !== undefined; });
     var ultimoMes = hayNom.lastIndexOf(true);
     var ultimoReal = actual.map(function (x) { return x !== null; }).lastIndexOf(true);
     var porDefecto = modo === 'real' && ultimoReal >= 0 ? ultimoReal : ultimoMes;
     var sel = estado.mes !== undefined && estado.mes !== null && hayNom[estado.mes] ? estado.mes : porDefecto;
-    var mx = Math.max.apply(null, actual.concat(previo).filter(function (x) { return x !== null; }));
+    var mx = Math.max.apply(null, actual.concat(previo, promH || []).filter(function (x) { return x !== null; }));
     var paso = pasoLindo(mx / 3);
     var tope = Math.ceil(mx * 1.04 / paso) * paso;
     var varDe = function (k) {
@@ -615,7 +641,12 @@
     h += '<p class="cp-copa-mes__medida cp-copa-mes__medida--' + modo + '">' + (modo === 'real'
       ? '<b>Ajustado por inflación:</b> cada mes está llevado a precios de ' + esc(M.baseTxt) + ' con el IPC del INDEC, para que se puedan comparar meses y años entre sí.'
       : '<b>Pesos corrientes:</b> lo que se transfirió cada mes, tal cual, sin descontar la inflación.') + '</p>';
-    h += '<ul class="cp-leyenda cp-copa-mes__ley"><li><i class="cp-copa-mes__i-act"></i>' + anio + '</li>' + (ant ? '<li><i class="cp-copa-mes__i-ant"></i>' + ant + ', de referencia</li>' : '') + '</ul>';
+    h += '<ul class="cp-leyenda cp-copa-mes__ley"><li><i class="cp-copa-mes__i-act"></i>' + anio + '</li>' + (ant ? '<li><i class="cp-copa-mes__i-ant"></i>' + ant + ', de referencia</li>' : '') +
+      (modo === 'real' && hayAnteriores ? '<li class="cp-copa-mes__prom-grupo" role="group" aria-label="Promedio de cada mes en los años anteriores"><span class="cp-copa-mes__prom-etq"><i class="cp-copa-mes__i-prom" aria-hidden="true"></i>Promedio' + (promVer ? ' ' + promRango : '') + ':</span>' +
+        [['5', '5 años'], ['10', '10 años'], ['todos', 'Desde ' + M.anios[0]], ['no', 'Ocultar']].map(function (o) {
+          return '<button type="button" class="cp-copa-mes__prom-btn" data-cp-copa-mes-prom="' + o[0] + '" aria-pressed="' + (promModo === o[0]) + '">' + o[1] + '</button>';
+        }).join('') + '</li>'
+        : modo === 'nom' && hayAnteriores ? '<li class="cp-copa-mes__prom-nota">El promedio de años anteriores se ve en «Ajustado por inflación»</li>' : '') + '</ul>';
     h += '<div class="cp-copa-mes__graf" role="group" aria-label="Coparticipación mensual ' + anio + (ant ? ' contra ' + ant : '') + '. Tocá un mes para ver su detalle.">';
     h += '<div class="cp-copa-mes__plano" aria-hidden="true">';
     // La etiqueta de cada línea guía va a la izquierda; si ahí la tapa un punto, a la derecha; si no entra en ningún lado, se omite
@@ -631,10 +662,10 @@
     h += '<svg class="cp-copa-mes__svg" viewBox="0 0 1200 1000" preserveAspectRatio="none" focusable="false">' +
       '<defs><linearGradient id="cp-copa-mes-relleno" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1FA36A" stop-opacity=".42"/><stop offset="1" stop-color="#1FA36A" stop-opacity=".06"/></linearGradient></defs>';
     if (ant) tramos(previo).forEach(function (t) { h += '<path class="cp-copa-mes__ant" d="' + linea(t) + '" vector-effect="non-scaling-stroke"/>'; });
-    tramos(actual).forEach(function (t) {
-      h += '<path class="cp-copa-mes__area" d="' + linea(t) + 'L' + t[t.length - 1][0].toFixed(1) + ' 1000L' + t[0][0].toFixed(1) + ' 1000Z"/>';
-      h += '<path class="cp-copa-mes__linea" d="' + linea(t) + '" vector-effect="non-scaling-stroke"/>';
-    });
+    var tAct = tramos(actual);
+    tAct.forEach(function (t) { h += '<path class="cp-copa-mes__area" d="' + linea(t) + 'L' + t[t.length - 1][0].toFixed(1) + ' 1000L' + t[0][0].toFixed(1) + ' 1000Z"/>'; });
+    if (promVer) tramos(promH).forEach(function (t) { h += '<path class="cp-copa-mes__prom" d="' + linea(t) + '" vector-effect="non-scaling-stroke"/>'; });
+    tAct.forEach(function (t) { h += '<path class="cp-copa-mes__linea" d="' + linea(t) + '" vector-effect="non-scaling-stroke"/>'; });
     h += '</svg>';
     if (actual[sel] !== null) h += '<span class="cp-copa-mes__guia" style="left:' + ((sel + 0.5) / 12 * 100).toFixed(3) + '%;height:' + (actual[sel] / tope * 100).toFixed(2) + '%"></span>';
     for (var d = 0; d < 12; d++) {
@@ -667,8 +698,14 @@
     h += '<p class="cp-copa__lectura-anio">' + MES_N[sel].charAt(0).toUpperCase() + MES_N[sel].slice(1) + ' ' + anio + '</p>';
     h += '<p class="cp-copa__lectura-valor">' + (a1 !== null ? corto(a1) : corto(M.v[anio][sel])) + '</p>';
     h += '<p class="cp-copa__lectura-sub">' + (modo === 'real' && a1 !== null ? 'Ajustado por inflación, a precios de ' + esc(M.baseTxt) : 'Pesos corrientes') + (modo === 'real' && a1 === null ? ' · el IPC de ese mes todavía no se publicó' : '') + '</p>';
-    if (ant) {
+    var vsP = promH && promH[sel] && a1 !== null ? a1 / promH[sel] - 1 : null;
+    if (ant || vsP !== null) {
       h += '<dl class="cp-copa__comp">';
+      if (vsP !== null) {
+        h += '<div class="cp-copa-mes__vsprom"><dt><i class="cp-copa-mes__i-prom" aria-hidden="true"></i>Contra el promedio de ' + MES_N[sel] + ' ' + promRango + '</dt><dd class="' + (vsP >= 0 ? 'cp-tono--pos' : 'cp-tono--neg') + '">' + pct(vsP) + '</dd></div>';
+      }
+    }
+    if (ant) {
       h += '<div><dt>' + MES_N[sel].charAt(0).toUpperCase() + MES_N[sel].slice(1) + ' ' + ant + '</dt><dd>' + (b1 !== null ? corto(b1, { abrev: true }) : corto(M.v[ant][sel], { abrev: true })) + '</dd></div>';
       var vReal = M.f[anio][sel] && M.f[ant][sel] && M.v[ant][sel] ? (M.v[anio][sel] * M.f[anio][sel]) / (M.v[ant][sel] * M.f[ant][sel]) - 1 : null;
       h += '<div><dt>Variación ajustada por inflación</dt><dd class="' + (vReal === null ? '' : vReal >= 0 ? 'cp-tono--pos' : 'cp-tono--neg') + '">' + (vReal === null ? 'IPC pendiente' : pct(vReal)) + '</dd></div>';
@@ -676,8 +713,8 @@
       if (ok && hasta > 0) {
         h += '<div class="cp-copa-mes__acum"><dt>Acumulado enero–' + MES_N[hasta] + ' contra ' + ant + '</dt><dd class="' + (okR ? (acAR >= acBR ? 'cp-tono--pos' : 'cp-tono--neg') : '') + '">' + (okR ? pct(acAR / acBR - 1) + ' <small>ajustado</small>' : pct(acA / acB - 1) + ' <small>en pesos</small>') + '</dd></div>';
       }
-      h += '</dl>';
     }
+    if (ant || vsP !== null) h += '</dl>';
     h += '</div>';
     return { html: h, anio: anio };
   }

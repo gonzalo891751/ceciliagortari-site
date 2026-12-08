@@ -2,7 +2,7 @@
 layout: layouts/base.njk
 title: "Cuentas públicas de Corrientes | Cecilia Gortari"
 ogImage: "https://ceciliagortari.com.ar/assets/img/og-cuentas-publicas.jpg"
-extraCSS: "/assets/css/cp.css?v=202612082000"
+extraCSS: "/assets/css/cp.css?v=202612082300"
 bodyClass: "cp-page"
 eleventyComputed:
   description: "{{ cuentas.portada.descripcion }} Cómo cerró cada año desde 2017, en qué se gasta, la deuda y el Presupuesto 2027, con los documentos oficiales."
@@ -322,7 +322,7 @@ eleventyComputed:
                     <div class="cp-copa-mes__cabeza">
                         <div>
                             <h3 class="cp-sub">Mes a mes</h3>
-                            <p class="cp-copa-mes__bajada">Lo que la Nación transfirió cada mes. La línea gris punteada es el año anterior, como referencia; el porcentaje de abajo compara cada mes con el mismo mes de ese año. Último dato: {{ CM.hastaTxt }}.</p>
+                            <p class="cp-copa-mes__bajada">Lo que la Nación transfirió cada mes. La línea violeta es el promedio de ese mismo mes en los años anteriores (los últimos cinco, o los que elijas), ajustado por inflación: donde el área verde queda por encima, ese mes se recibió más que el promedio. La línea gris punteada es el año anterior y el porcentaje de abajo compara cada mes con el mismo mes de ese año. Último dato: {{ CM.hastaTxt }}.</p>
                         </div>
                         <div class="cp-copa-mes__controles">
                             <label class="cp-select"><span>Año</span>
@@ -544,5 +544,5 @@ eleventyComputed:
     </main>
 
     <script type="application/json" id="cp-datos">{{ c.clienteJson | safe }}</script>
-    <script defer src="/assets/js/cp-render.js?v=202612082000"></script>
-    <script defer src="/assets/js/cp.js?v=202612082000"></script>
+    <script defer src="/assets/js/cp-render.js?v=202612082300"></script>
+    <script defer src="/assets/js/cp.js?v=202612082300"></script>
