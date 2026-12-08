@@ -58,6 +58,11 @@ Las planillas y los PDF no se copian al repositorio: se enlazan los originales o
 4. Cotejar con el PDF las filas VI, VII, IX, X, XI y XIII de la columna total.
 5. Actualizar en `documentos.json` el registro `aif-2026-t4`.
 6. Cambiar `revisado` en `meta.json`. La portada se actualiza sola: con un cuarto trimestre dice «AAAA cerró con…» y deja de mostrar «Dato parcial».
+7. La sección **07 Transferencias a municipios** sale del mismo cuadro, sin pasos extra. El build busca, dentro de «Municipios» de gastos corrientes y de gastos de capital, cuatro filas:
+   - por ley (Ley 6311): «Coparticipacion a Municipios» y «Ley 6311 - 1% A Municipios»;
+   - fuera del régimen automático: «Subsidios a Municipios» y «Subsidios a Municipios (F. F. Des. Rural y otros)».
+
+   Si falta una fila o no suman su «Municipios», el build se frena con el nombre del archivo. Si la Contaduría cambia un rótulo, ajustar `municipiosAif()` en `src/_data/cuentas.js`. La serie empieza en el primer cierre anual cargado (hoy 2022): para sumar años anteriores alcanza con cargar sus cuadros de diciembre.
 
 ## Nueva Cuenta de Inversión
 
@@ -129,3 +134,5 @@ Luego abrir `/cuentas-publicas/` y revisar portada, un año con déficit, un añ
 - No se calculan trimestres aislados: cada planilla nacional es provisoria e informa solo su acumulado.
 - No se concilian cuadros de distinto alcance; si difieren, se muestran los dos con su definición.
 - Las previsiones o declaraciones sobre el cierre no se mezclan con el resultado observado.
+- Municipios: el porcentaje «por ley» que se muestra es un cálculo propio (coparticipación a municipios ÷ distribución secundaria más impuestos provinciales, del mismo cuadro). Se presenta como aproximación, no como control de cumplimiento. Un período parcial se compara solo con el mismo período del año anterior, nunca con años completos.
+- Coparticipación mes a mes: gráfico de área con base cero; el año anterior va como línea gris de referencia. Un mes sin IPC publicado no se dibuja en «Ajustado por inflación».

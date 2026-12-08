@@ -2,7 +2,7 @@
 layout: layouts/base.njk
 title: "Cuentas públicas de Corrientes | Cecilia Gortari"
 ogImage: "https://ceciliagortari.com.ar/assets/img/og-cuentas-publicas.jpg"
-extraCSS: "/assets/css/cp.css?v=202612081400"
+extraCSS: "/assets/css/cp.css?v=202612081800"
 bodyClass: "cp-page"
 eleventyComputed:
   description: "{{ cuentas.portada.descripcion }} Cómo cerró cada año desde 2017, en qué se gasta, la deuda y el Presupuesto 2027, con los documentos oficiales."
@@ -105,6 +105,7 @@ eleventyComputed:
                 <a href="#finalidad-funcion">Finalidad y función</a>
                 <a href="#evolucion">Evolución</a>
                 <a href="#coparticipacion">Coparticipación</a>
+                <a href="#municipios">Municipios</a>
                 <a href="#composicion">Composición del gasto</a>
                 <a href="#deuda">Deudas</a>
                 <a href="#fuentes">Descargas</a>
@@ -321,7 +322,7 @@ eleventyComputed:
                     <div class="cp-copa-mes__cabeza">
                         <div>
                             <h3 class="cp-sub">Mes a mes</h3>
-                            <p class="cp-copa-mes__bajada">Lo que la Nación transfirió cada mes, contra el mismo mes del año anterior. Último dato: {{ CM.hastaTxt }}.</p>
+                            <p class="cp-copa-mes__bajada">Lo que la Nación transfirió cada mes. La línea gris punteada es el año anterior, como referencia; el porcentaje de abajo compara cada mes con el mismo mes de ese año. Último dato: {{ CM.hastaTxt }}.</p>
                         </div>
                         <label class="cp-select"><span>Año</span>
                             <select data-cp-copa-mes-anio>
@@ -337,10 +338,33 @@ eleventyComputed:
         </div>
     </section>
 
-    <section class="cp-sec" id="composicion" aria-labelledby="cp-comp-titulo">
+    <!-- ======================================================================
+         7. TRANSFERENCIAS A MUNICIPIOS: por ley (Ley 6311) y no automáticas
+         ====================================================================== -->
+    {%- set MU = c.municipios %}
+    <section class="cp-sec" id="municipios" aria-labelledby="cp-muni-titulo">
         <div class="container">
             <header class="cp-sec__cabeza">
                 <p class="cp-sec__num" aria-hidden="true">07</p>
+                <p class="cp-eyebrow">{{ MU.anios[0].anio }}–{{ MU.ultimo.anio }}</p>
+                <h2 class="cp-sec__titulo" id="cp-muni-titulo">Transferencias a municipios</h2>
+                <p class="cp-sec__lead">Lo que la Provincia giró a los municipios: primero, lo que les corresponde por ley; abajo, lo que se reparte por fuera de ese régimen automático.</p>
+            </header>
+            <div class="cp-muni" data-cp-municipios>
+                <div class="cp-seg" role="group" aria-label="Medida">
+                    <button type="button" class="cp-seg__btn" data-cp-muni-modo="real" aria-pressed="true">Ajustado por inflación</button>
+                    <button type="button" class="cp-seg__btn" data-cp-muni-modo="nom" aria-pressed="false">Pesos corrientes</button>
+                </div>
+                <div class="cp-muni__cuerpo" data-cp-muni-cuerpo>{{ c.municipiosInicial | safe }}</div>
+                <p class="cp-nota">Fuente: Contaduría General de la Provincia, cuadros Ahorro–Inversión–Financiamiento ({% for x in MU.anios %}<a href="{{ x.url }}" rel="noopener" target="_blank">{{ x.anio }}</a>, {% endfor %}{% if MU.periodo %}<a href="{{ MU.periodo.a.url }}" rel="noopener" target="_blank">{{ MU.periodo.texto }} {{ MU.periodo.a.anio }}</a> y <a href="{{ MU.periodo.b.url }}" rel="noopener" target="_blank">{{ MU.periodo.texto }} {{ MU.periodo.b.anio }}</a>{% endif %}): transferencias corrientes y de capital «Al Sector Público – Municipios». La serie empieza en {{ MU.anios[0].anio }}, el primer cierre anual de la Contaduría cargado en este sitio. Ajustado por inflación: IPC del INDEC, a precios de {{ c.ipc.baseTxt }}.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="cp-sec cp-sec--claro" id="composicion" aria-labelledby="cp-comp-titulo">
+        <div class="container">
+            <header class="cp-sec__cabeza">
+                <p class="cp-sec__num" aria-hidden="true">08</p>
                 <p class="cp-eyebrow">{{ H.anios[0] }}–{{ H.anios | last }}</p>
                 <h2 class="cp-sec__titulo" id="cp-comp-titulo">Composición del gasto</h2>
                 <p class="cp-sec__lead">Cómo se repartió cada año el gasto total entre sueldos, jubilaciones, transferencias, bienes y servicios y obra pública.</p>
@@ -363,10 +387,10 @@ eleventyComputed:
     <!-- ======================================================================
          7. DEUDAS Y OBLIGACIONES DEL TESORO
          ====================================================================== -->
-    <section class="cp-sec cp-sec--claro" id="deuda" aria-labelledby="cp-deuda-titulo">
+    <section class="cp-sec" id="deuda" aria-labelledby="cp-deuda-titulo">
         <div class="container">
             <header class="cp-sec__cabeza">
-                <p class="cp-sec__num" aria-hidden="true">08</p>
+                <p class="cp-sec__num" aria-hidden="true">09</p>
                 <p class="cp-eyebrow">Saldo al 31 de diciembre de cada año</p>
                 <h2 class="cp-sec__titulo" id="cp-deuda-titulo">Deudas y obligaciones del Tesoro</h2>
                 <p class="cp-sec__lead">Al cierre de {{ Dd.ultimo.anio }} la Provincia debía <strong>{{ Dd.ultimoTotalCorto }}</strong>. De eso, {{ Dd.ultimoFlotanteCorto }} es deuda flotante: sueldos, facturas y obras ya registrados que todavía no se pagaron.</p>
@@ -429,10 +453,10 @@ eleventyComputed:
     <!-- ======================================================================
          8. DESCARGAS
          ====================================================================== -->
-    <section class="cp-sec" id="fuentes" aria-labelledby="cp-fuentes-titulo">
+    <section class="cp-sec cp-sec--claro" id="fuentes" aria-labelledby="cp-fuentes-titulo">
         <div class="container">
             <header class="cp-sec__cabeza">
-                <p class="cp-sec__num" aria-hidden="true">09</p>
+                <p class="cp-sec__num" aria-hidden="true">10</p>
                 <p class="cp-eyebrow">Documentos oficiales</p>
                 <h2 class="cp-sec__titulo" id="cp-fuentes-titulo">Descargas</h2>
             </header>
@@ -514,5 +538,5 @@ eleventyComputed:
     </main>
 
     <script type="application/json" id="cp-datos">{{ c.clienteJson | safe }}</script>
-    <script defer src="/assets/js/cp-render.js?v=202612091000"></script>
-    <script defer src="/assets/js/cp.js?v=202612091000"></script>
+    <script defer src="/assets/js/cp-render.js?v=202612081800"></script>
+    <script defer src="/assets/js/cp.js?v=202612081800"></script>

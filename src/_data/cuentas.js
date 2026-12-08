@@ -262,6 +262,52 @@ function armarIpc(ipc) {
 }
 
 // --------------------------------------------------------------------------
+// Transferencias a municipios (cuadro AIF de la Contaduría)
+// Por ley (Ley 6311): «Coparticipacion a Municipios» (gastos corrientes) y
+// «Ley 6311 - 1% A Municipios» (gastos de capital). Fuera de ese régimen:
+// «Subsidios a Municipios» (corrientes) y «Subsidios a Municipios (F. F. Des.
+// Rural y otros)» (capital). El nivel de sangría cambia entre cuadros, así que
+// se busca por rótulo dentro de cada bloque y se controla que sumen su total.
+// --------------------------------------------------------------------------
+function municipiosAif(p) {
+  const F = p.filas;
+  const rot = (f) => f.etiqueta.replace(/^\s*-\s*/, '').trim();
+  const donde = (re, desde = 0, hasta = F.length) => {
+    for (let i = desde; i < hasta; i++) if (re.test(rot(F[i]))) return i;
+    return -1;
+  };
+  const archivo = `contaduria-aif/${p.anio}-t${p.trimestre}.json`;
+  const gc = donde(/^II\. GASTOS CORRIENTES/i);
+  const ik = donde(/^IV\. INGRESOS DE CAPITAL/i, gc + 1);
+  const gk = donde(/^V\. GASTOS DE CAPITAL/i, ik + 1);
+  const it = donde(/^VI\. INGRESOS TOTALES/i, gk + 1);
+  if ([gc, ik, gk, it].some((i) => i < 0)) fallar(`${archivo}: no encontré los bloques de gastos corrientes y de capital`);
+  const bloque = (desde, hasta, hijos, que) => {
+    const i = donde(/^Municipios$/i, desde, hasta);
+    if (i < 0) fallar(`${archivo}: falta la fila «Municipios» en ${que}`);
+    const nivel = F[i].nivel;
+    let fin = i + 1;
+    while (fin < hasta && F[fin].nivel > nivel) fin++;
+    const out = { total: F[i].valor, pagina: F[i].pagina };
+    for (const [clave, re] of hijos) {
+      const k = donde(re, i + 1, fin);
+      if (k < 0) fallar(`${archivo}: falta «${re.source}» dentro de «Municipios» (${que})`);
+      out[clave] = F[k].valor;
+    }
+    const suma = hijos.reduce((a, [clave]) => a + out[clave], 0);
+    if (!cerca(suma, out.total, 0.05)) fallar(`${archivo}: las transferencias a municipios de ${que} no suman su total (${suma.toFixed(2)} contra ${out.total})`);
+    return out;
+  };
+  const cor = bloque(gc, ik, [['copa', /^Coparticipaci[oó]n a Municipios$/i], ['subCor', /^Subsidios a Municipios$/i]], 'gastos corrientes');
+  const cap = bloque(gk, it, [['uno', /^Ley 6311 /i], ['subCap', /^Subsidios a Municipios \(/i]], 'gastos de capital');
+  const iProv = donde(/^De Origen Provincial$/i);
+  const iDS = donde(/^Distribuci[oó]n Secundaria/i);
+  if (iProv < 0 || iDS < 0) fallar(`${archivo}: faltan «De Origen Provincial» o «Distribucion Secundaria» para calcular la base de la Ley 6311`);
+  const base = F[iProv].valor + F[iDS].valor;
+  return { copa: cor.copa, uno: cap.uno, subCor: cor.subCor, subCap: cap.subCap, base, paginaCor: cor.pagina, paginaCap: cap.pagina };
+}
+
+// --------------------------------------------------------------------------
 // Series anuales del MECON (2005 en adelante)
 // --------------------------------------------------------------------------
 function filaSerie(serie, fila, patron) {
@@ -661,6 +707,30 @@ function construir() {
   const copaParcial = fc ? { mes: ult.mes, anioA: comp.anio, anioB: ult.anio, real: fc.real, nom: fc.nom } : null;
   cliente.copaParcial = copaParcial;
 
+  // Transferencias a municipios: años completos y el último corte contra el mismo período del año anterior
+  const muniCorte = (x) => {
+    const m = municipiosAif(x.p);
+    const meses = x.trimestre * 3;
+    const pr = ipc.prom(x.anio, 1, meses);
+    return {
+      anio: x.anio, t: x.trimestre, cierre: x.cierre, texto: x.texto, mes: x.mes,
+      ...m, ley: m.copa + m.uno, disc: m.subCor + m.subCap,
+      f: pr ? Math.round((ipc.valorBase / pr) * 1e6) / 1e6 : null,
+      url: x.p.url,
+    };
+  };
+  const muniAnios = aifOrden.filter((x) => x.cierre).map(muniCorte);
+  const muniB = muniCorte(ult);
+  const muniA = ult.cierre ? null : muniCorte(comp);
+  if (!muniAnios.length) fallar('contaduria-aif: no hay ningún cierre anual para las transferencias a municipios');
+  const municipios = {
+    anios: muniAnios,
+    periodo: muniA ? { a: muniA, b: muniB, texto: `enero–${ult.mes}` } : null,
+    ultimo: muniB,
+    baseTxt: ipc.baseTxt,
+  };
+  cliente.municipios = municipios;
+
   return {
     meta,
     revisado: { iso: meta.revisado, texto: fechaLarga(meta.revisado), corto: fechaCorta(meta.revisado) },
@@ -684,6 +754,8 @@ function construir() {
     copaInicial: render.renderCopa(historia, copaParcial, { modo: 'real' }),
     copaMensual,
     copaMensualInicial: render.renderCopaMensual(copaMensual, { modo: 'real' }).html,
+    municipios,
+    municipiosInicial: render.renderMunicipios(municipios, { modo: 'real' }),
     publico: JSON.stringify({
       titulo: 'Cuentas públicas de Corrientes · datos de ceciliagortari.com.ar/cuentas-publicas/',
       revisado: meta.revisado,

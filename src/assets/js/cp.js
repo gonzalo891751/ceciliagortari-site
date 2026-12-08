@@ -182,6 +182,19 @@
     });
   }
 
+  // ---- Transferencias a municipios -----------------------------------------------
+  var muni = document.querySelector('[data-cp-municipios]');
+  if (muni && D.municipios) {
+    var muCuerpo = muni.querySelector('[data-cp-muni-cuerpo]');
+    var muModos = todos('[data-cp-muni-modo]', muni);
+    muModos.forEach(function (b) {
+      b.addEventListener('click', function () {
+        presionar(muModos, b);
+        muCuerpo.innerHTML = R.renderMunicipios(D.municipios, { modo: b.getAttribute('data-cp-muni-modo') });
+      });
+    });
+  }
+
   // ---- Composición del gasto ----------------------------------------------------
   var compo = document.querySelector('[data-cp-composicion]');
   if (compo && D.historia) {

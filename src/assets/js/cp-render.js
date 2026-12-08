@@ -588,8 +588,8 @@
     var porDefecto = modo === 'real' && ultimoReal >= 0 ? ultimoReal : ultimoMes;
     var sel = estado.mes !== undefined && estado.mes !== null && hayNom[estado.mes] ? estado.mes : porDefecto;
     var mx = Math.max.apply(null, actual.concat(previo).filter(function (x) { return x !== null; }));
-    var paso = pasoLindo(mx / 4);
-    var tope = Math.ceil(mx / paso) * paso;
+    var paso = pasoLindo(mx / 3);
+    var tope = Math.ceil(mx * 1.04 / paso) * paso;
     var varDe = function (k) {
       if (!ant) return null;
       var a = M.v[anio][k], b = M.v[ant][k];
@@ -598,22 +598,55 @@
       var fa = M.f[anio][k], fb = M.f[ant][k];
       return fa && fb ? (a * fa) / (b * fb) - 1 : null;
     };
+    // Coordenadas: cada mes en el centro de su columna; el área llega hasta el eje (base cero)
+    var X = function (k) { return ((k + 0.5) / 12) * 1200; };
+    var Y = function (v) { return 1000 - (v / tope) * 1000; };
+    var tramos = function (serie) {
+      var out = [], cur = [];
+      serie.forEach(function (v, k) {
+        if (v === null) { if (cur.length) out.push(cur); cur = []; } else cur.push([X(k), Y(v)]);
+      });
+      if (cur.length) out.push(cur);
+      return out;
+    };
+    var linea = function (t) { return t.map(function (p, n) { return (n ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(''); };
 
     var h = '<div class="cp-copa-mes__izq">';
-    if (ant) h += '<ul class="cp-leyenda cp-copa-mes__ley"><li><i class="cp-copa-mes__i-ant"></i>' + ant + '</li><li><i class="cp-copa-mes__i-act"></i>' + anio + '</li></ul>';
+    h += '<ul class="cp-leyenda cp-copa-mes__ley"><li><i class="cp-copa-mes__i-act"></i>' + anio + '</li>' + (ant ? '<li><i class="cp-copa-mes__i-ant"></i>' + ant + ', de referencia</li>' : '') + '</ul>';
     h += '<div class="cp-copa-mes__graf" role="group" aria-label="Coparticipación mensual ' + anio + (ant ? ' contra ' + ant : '') + '. Tocá un mes para ver su detalle.">';
-    h += '<div class="cp-copa__grillas cp-copa-mes__grillas" aria-hidden="true">';
-    for (var g = paso; g <= tope + paso / 1000; g += paso) h += '<span class="cp-copa__grilla" style="bottom:' + (g / tope * 100).toFixed(2) + '%"><b>' + ejeTxt(g) + '</b></span>';
+    h += '<div class="cp-copa-mes__plano" aria-hidden="true">';
+    // La etiqueta de cada línea guía va a la izquierda; si ahí la tapa un punto, a la derecha; si no entra en ningún lado, se omite
+    var choca = function (g, vals, abajo) {
+      var lo = abajo ? -0.14 : -0.05, hi = abajo ? 0.04 : 0.13;
+      return vals.some(function (v) { return v !== null && v / tope > g / tope + lo && v / tope < g / tope + hi; });
+    };
+    var izq = [actual[0], previo[0], actual[1], previo[1]], der = [actual[11], previo[11], actual[10], previo[10]];
+    for (var g = paso; g <= tope + paso / 1000; g += paso) {
+      var lado = !choca(g, izq) ? '' : !choca(g, der) ? ' cp-copa-mes__grilla--der' : !choca(g, izq, true) ? ' cp-copa-mes__grilla--abajo' : !choca(g, der, true) ? ' cp-copa-mes__grilla--der cp-copa-mes__grilla--abajo' : null;
+      h += '<span class="cp-copa-mes__grilla' + (lado || '') + '" style="bottom:' + (g / tope * 100).toFixed(2) + '%">' + (lado === null ? '' : '<b>' + ejeTxt(g) + '</b>') + '</span>';
+    }
+    h += '<svg class="cp-copa-mes__svg" viewBox="0 0 1200 1000" preserveAspectRatio="none" focusable="false">' +
+      '<defs><linearGradient id="cp-copa-mes-relleno" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1FA36A" stop-opacity=".42"/><stop offset="1" stop-color="#1FA36A" stop-opacity=".06"/></linearGradient></defs>';
+    if (ant) tramos(previo).forEach(function (t) { h += '<path class="cp-copa-mes__ant" d="' + linea(t) + '" vector-effect="non-scaling-stroke"/>'; });
+    tramos(actual).forEach(function (t) {
+      h += '<path class="cp-copa-mes__area" d="' + linea(t) + 'L' + t[t.length - 1][0].toFixed(1) + ' 1000L' + t[0][0].toFixed(1) + ' 1000Z"/>';
+      h += '<path class="cp-copa-mes__linea" d="' + linea(t) + '" vector-effect="non-scaling-stroke"/>';
+    });
+    h += '</svg>';
+    if (actual[sel] !== null) h += '<span class="cp-copa-mes__guia" style="left:' + ((sel + 0.5) / 12 * 100).toFixed(3) + '%;height:' + (actual[sel] / tope * 100).toFixed(2) + '%"></span>';
+    for (var d = 0; d < 12; d++) {
+      if (actual[d] === null) continue;
+      var vd = varDe(d), r = vd === null ? 0 : Math.round(vd * 100);
+      h += '<i class="cp-copa-mes__punto' + (r > 0 ? ' cp-copa-mes__punto--pos' : r < 0 ? ' cp-copa-mes__punto--neg' : '') + (d === sel ? ' is-sel' : '') + '" style="left:' + ((d + 0.5) / 12 * 100).toFixed(3) + '%;bottom:' + (actual[d] / tope * 100).toFixed(2) + '%"></i>';
+    }
     h += '</div>';
     for (var k = 0; k < 12; k++) {
-      var a = actual[k], b = previo[k], vr = varDe(k);
+      var a = actual[k], vr = varDe(k);
       var pendiente = hayNom[k] && a === null;
-      h += '<button type="button" class="cp-copa-mes__mes' + (k === sel ? ' is-sel' : '') + '"' + (hayNom[k] ? ' data-cp-copa-mes="' + k + '"' : ' disabled') + ' aria-pressed="' + (k === sel) + '" aria-label="' + MES_N[k] + ' ' + anio + (a !== null ? ': ' + corto(a) : '') + (vr !== null ? ', ' + pct(vr) + ' contra ' + MES_N[k] + ' ' + ant : '') + '">' +
-        '<span class="cp-copa-mes__pista" aria-hidden="true">' +
-        (ant ? '<span class="cp-copa-mes__barra cp-copa-mes__barra--ant" style="height:' + (b ? Math.max(0.6, b / tope * 100) : 0).toFixed(2) + '%"></span>' : '') +
-        '<span class="cp-copa-mes__barra cp-copa-mes__barra--act' + (pendiente ? ' is-pend' : '') + '" style="height:' + (a ? Math.max(0.6, a / tope * 100) : (pendiente ? 4 : 0)).toFixed(2) + '%"></span></span>' +
+      h += '<button type="button" class="cp-copa-mes__mes' + (k === sel ? ' is-sel' : '') + '"' + (hayNom[k] ? ' data-cp-copa-mes="' + k + '"' : ' disabled') + ' aria-pressed="' + (k === sel) + '" aria-label="' + MES_N[k] + ' ' + anio + (a !== null ? ': ' + corto(a) : pendiente ? ': falta el índice de precios de ese mes' : '') + (vr !== null ? ', ' + pct(vr) + ' contra ' + MES_N[k] + ' ' + ant : '') + '">' +
+        '<span class="cp-copa-mes__pista" aria-hidden="true"></span>' +
         '<span class="cp-copa-mes__letra" aria-hidden="true">' + MES_L[k] + '</span>' +
-        '<span class="cp-copa-mes__var' + (vr === null || Math.round(vr * 100) === 0 ? '' : vr > 0 ? ' cp-tono--pos' : ' cp-tono--neg') + '" aria-hidden="true">' + (vr === null ? '' : Math.round(vr * 100) === 0 ? '0%' : (vr > 0 ? '+' : '−') + num(Math.abs(vr) * 100, 0) + '%') + '</span></button>';
+        '<span class="cp-copa-mes__var' + (vr === null || Math.round(vr * 100) === 0 ? '' : vr > 0 ? ' cp-tono--pos' : ' cp-tono--neg') + '" aria-hidden="true">' + (vr === null ? (pendiente ? '…' : '') : Math.round(vr * 100) === 0 ? '0%' : (vr > 0 ? '+' : '−') + num(Math.abs(vr) * 100, 0) + '%') + '</span></button>';
     }
     h += '</div></div>';
 
@@ -643,6 +676,68 @@
     }
     h += '</div>';
     return { html: h, anio: anio };
+  }
+
+  // ------------------------------------------------------------------------
+  // Transferencias a municipios: por ley (Ley 6311) y no automáticas
+  // ------------------------------------------------------------------------
+  function renderMunicipios(MU, estado) {
+    var modo = estado.modo === 'nom' ? 'nom' : 'real';
+    var v = function (x, campo) { return modo === 'real' ? (x.f ? x[campo] * x.f : null) : x[campo]; };
+    var real = function (x, campo) { return x.f ? x[campo] * x.f : null; };
+    var P = MU.periodo, U = MU.ultimo;
+    var titulo = function (x) { return String(x.anio); };
+    var unidad = modo === 'real' ? 'Ajustado por inflación, a precios de ' + esc(MU.baseTxt) : 'Pesos corrientes';
+    var variacion = function (campo) {
+      if (!P) return '';
+      var a = real(P.a, campo), b = real(P.b, campo);
+      var vr = a && b ? b / a - 1 : null, vn = P.a[campo] ? P.b[campo] / P.a[campo] - 1 : null;
+      return '<span class="cp-muni__var">' + (vr === null ? '' : '<b class="' + (vr >= 0 ? 'cp-tono--pos' : 'cp-tono--neg') + '">' + pct(vr) + '</b> ajustado por inflación') +
+        (vn === null ? '' : ' · ' + pct(vn) + ' en pesos corrientes') + ' contra ' + P.texto + ' ' + P.a.anio + '</span>';
+    };
+    var barras = function (campos, clases, etiqueta) {
+      var filas = MU.anios.map(function (x) { return { x: x, grupo: 'Años completos' }; });
+      if (P) { filas.push({ x: P.a, grupo: P.texto.charAt(0).toUpperCase() + P.texto.slice(1) }); filas.push({ x: P.b, grupo: P.texto.charAt(0).toUpperCase() + P.texto.slice(1) }); }
+      var tot = function (x) { return campos.reduce(function (a, c) { var y = v(x, c); return a === null || y === null ? null : a + y; }, 0); };
+      var mx = Math.max.apply(null, filas.map(function (f) { return tot(f.x) || 0; })) || 1;
+      var h = '<div class="cp-muni__barras">', grupo = null;
+      filas.forEach(function (f) {
+        if (f.grupo !== grupo) { grupo = f.grupo; h += '<p class="cp-muni__grupo">' + grupo + '</p>'; }
+        var t = tot(f.x);
+        h += '<div class="cp-muni__fila' + (f.x === U ? ' is-ultimo' : '') + '"><span class="cp-muni__anio">' + titulo(f.x) + '</span><span class="cp-muni__pista" aria-hidden="true">';
+        campos.forEach(function (c, n) { var y = v(f.x, c); if (y) h += '<i class="' + clases[n] + '" style="width:' + (y / mx * 100).toFixed(2) + '%"></i>'; });
+        h += '</span><b class="cp-muni__valor">' + (t === null ? '—' : corto(t, { abrev: true })) + (etiqueta ? ' <small>' + etiqueta(f.x) + '</small>' : '') + '</b></div>';
+      });
+      return h + '</div>';
+    };
+    var cortes = MU.anios.concat(P ? [P.a] : []).concat([U]);
+    var rango = function (campo) {
+      var xs = cortes.map(function (x) { return x[campo] / x.base; });
+      return [Math.min.apply(null, xs), Math.max.apply(null, xs)];
+    };
+    var rc = rango('copa');
+
+    var h = '<p class="cp-muni__unidad">' + unidad + '</p>';
+    // Por ley
+    h += '<section class="cp-muni__bloque cp-muni__bloque--ley" aria-labelledby="cp-muni-ley">';
+    h += '<h3 class="cp-muni__titulo" id="cp-muni-ley"><i class="cp-muni__marca cp-muni__marca--ley" aria-hidden="true"></i>Coparticipación a municipios, por ley</h3>';
+    h += '<p class="cp-muni__texto">La <a href="https://www.senadoctes.gov.ar/normativas/leyes/6311.pdf" target="_blank" rel="noopener">Ley 6311</a> (2014) les asigna el 18 % de los impuestos nacionales y provinciales que recibe la Provincia, más un 1 % de fondos provinciales para obras de infraestructura. Se reparte en forma automática.</p>';
+    h += '<p class="cp-muni__cifra"><span class="cp-muni__cifra-etq">' + (U.cierre ? 'Año ' + U.anio : U.texto.charAt(0).toUpperCase() + U.texto.slice(1)) + '</span><b class="cp-muni__cifra-valor">' + corto(v(U, 'ley')) + '</b>' + variacion('ley') + '</p>';
+    h += barras(['copa', 'uno'], ['cp-muni__s-copa', 'cp-muni__s-uno']);
+    h += '<ul class="cp-leyenda cp-muni__ley"><li><i class="cp-muni__s-copa"></i>Coparticipación (18 %)</li><li><i class="cp-muni__s-uno"></i>Fondo para obras (1 %)</li></ul>';
+    h += '<p class="cp-muni__chequeo">Cálculo propio con el mismo cuadro: en ' + U.texto + ' la coparticipación a municipios equivale al <b>' + pctSin(U.copa / U.base) + '</b> de la distribución secundaria de la coparticipación federal más los impuestos provinciales, y el fondo para obras al <b>' + pctSin(U.uno / U.base) + '</b>. Desde ' + MU.anios[0].anio + ' la coparticipación osciló entre ' + pctSin(rc[0]) + ' y ' + pctSin(rc[1]) + '.</p>';
+    h += '</section>';
+
+    // No automáticas
+    var parte = function (x) { return pctSin(x.disc / (x.ley + x.disc)) + ' del total'; };
+    h += '<section class="cp-muni__bloque cp-muni__bloque--disc" aria-labelledby="cp-muni-disc">';
+    h += '<h3 class="cp-muni__titulo" id="cp-muni-disc"><i class="cp-muni__marca cp-muni__marca--disc" aria-hidden="true"></i>Transferencias no automáticas (discrecionales)</h3>';
+    h += '<p class="cp-muni__texto">No surgen del reparto automático de la Ley 6311. Son los subsidios a municipios y el <a href="https://faolex.fao.org/docs/pdf/arg86588.pdf" target="_blank" rel="noopener">Fondo de Desarrollo Rural</a> (Ley 5552), que financia los proyectos que aprueban las áreas del Estado provincial. La Contaduría publica el total; no informa a qué municipio fue cada aporte.</p>';
+    h += '<p class="cp-muni__cifra"><span class="cp-muni__cifra-etq">' + (U.cierre ? 'Año ' + U.anio : U.texto.charAt(0).toUpperCase() + U.texto.slice(1)) + '</span><b class="cp-muni__cifra-valor">' + corto(v(U, 'disc')) + '</b><span class="cp-muni__parte">' + pctSin(U.disc / (U.ley + U.disc)) + ' de todo lo transferido a municipios</span>' + variacion('disc') + '</p>';
+    h += barras(['subCor', 'subCap'], ['cp-muni__s-sub', 'cp-muni__s-rural'], parte);
+    h += '<ul class="cp-leyenda cp-muni__ley"><li><i class="cp-muni__s-sub"></i>Subsidios a municipios (gastos corrientes)</li><li><i class="cp-muni__s-rural"></i>Fondo de Desarrollo Rural y otros (obras)</li></ul>';
+    h += '</section>';
+    return h;
   }
 
   // ------------------------------------------------------------------------
@@ -833,7 +928,7 @@
 
   return {
     renderFicha: renderFicha, normalizar: normalizar, resumenAnuncio: resumenAnuncio,
-    renderFunciones: renderFunciones, renderHistoria: renderHistoria, renderComposicion: renderComposicion, renderCopa: renderCopa, renderCopaMensual: renderCopaMensual,
+    renderFunciones: renderFunciones, renderHistoria: renderHistoria, renderComposicion: renderComposicion, renderCopa: renderCopa, renderCopaMensual: renderCopaMensual, renderMunicipios: renderMunicipios,
     renderRanking: renderRanking, renderTortasPr: renderTortasPr, renderFuncionesPr: renderFuncionesPr, renderDestacadas: renderDestacadas, renderPartidas: renderPartidas,
     num: num, conSigno: conSigno, pesos: pesos, pct: pct, pctSin: pctSin, corto: corto, signo: signo, esc: esc, flecha: flecha,
   };

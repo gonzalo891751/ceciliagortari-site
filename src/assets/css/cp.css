@@ -855,7 +855,7 @@ details[open] > summary.cp-rubro__fila .cp-rubro__nombre::before { transform: ro
 .cp-copa__lectura-var { margin-top: .5rem !important; font-weight: 800; font-size: .9rem; }
 .cp-copa__comp { margin: .7rem 0 0; display: grid; gap: .35rem; }
 .cp-copa__comp div { display: flex; justify-content: space-between; gap: 1rem; font-size: .84rem; padding-top: .35rem; border-top: 1px dashed var(--cp-line); }
-.cp-copa__comp dd { margin: 0; font-weight: 800; }
+.cp-copa__comp dd { margin: 0; font-weight: 800; white-space: nowrap; }
 
 
 /* ---------- Coparticipación mes a mes ---------- */
@@ -864,24 +864,72 @@ details[open] > summary.cp-rubro__fila .cp-rubro__nombre::before { transform: ro
 .cp-copa-mes__bajada { margin: 0; font-size: .86rem; color: var(--cp-muted); }
 .cp-copa-mes__cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .cp-copa-mes__ley { margin: .2rem 0 0; }
-.cp-copa-mes__i-ant { background: #BFE3CF; }
-.cp-copa-mes__i-act { background: var(--cp-pos); }
-.cp-copa-mes__graf { position: relative; display: flex; gap: 4px; height: 270px; padding-top: 1.4rem; }
-.cp-copa-mes__grillas { bottom: 2.7rem; }
-.cp-copa-mes__mes { flex: 1; min-width: 0; appearance: none; border: 0; padding: 0; background: none; cursor: pointer; display: flex; flex-direction: column; border-radius: 8px; }
+.cp-copa-mes__i-act { background: linear-gradient(180deg, #7FCBA5, #CBEBDB); box-shadow: inset 0 2px 0 var(--cp-pos); }
+.cp-copa-mes__i-ant { width: 18px !important; height: 3px !important; border-radius: 2px !important; background: repeating-linear-gradient(90deg, #A9A7BC 0 5px, transparent 5px 8px); }
+.cp-copa-mes__graf { position: relative; display: flex; height: 270px; padding-top: 1.4rem; }
+.cp-copa-mes__plano { position: absolute; left: 0; right: 0; top: 1.4rem; bottom: 2.7rem; z-index: 1; pointer-events: none; }
+.cp-copa-mes__grilla { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed #DEDCEB; }
+.cp-copa-mes__grilla b { position: absolute; left: 2px; bottom: 3px; font-size: .64rem; font-weight: 700; color: #7A798F; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; white-space: nowrap; }
+.cp-copa-mes__grilla--der b { left: auto; right: 2px; }
+.cp-copa-mes__grilla--abajo b { bottom: auto; top: 3px; }
+.cp-copa-mes__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cp-copa-mes__area { fill: url(#cp-copa-mes-relleno); }
+.cp-copa-mes__linea { fill: none; stroke: var(--cp-pos); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.cp-copa-mes__ant { fill: none; stroke: #B3B1C4; stroke-width: 1.6; stroke-dasharray: 5 4; stroke-linejoin: round; }
+.cp-copa-mes__guia { position: absolute; bottom: 0; width: 0; border-left: 1.5px dashed rgba(10, 115, 65, .45); transform: translateX(-.75px); }
+.cp-copa-mes__punto { position: absolute; width: 9px; height: 9px; margin: 0 0 -4.5px -4.5px; border-radius: 50%; background: #8B8A99; box-shadow: 0 0 0 2px #fff; transition: transform .2s var(--cp-ease); }
+.cp-copa-mes__punto--pos { background: var(--cp-pos); }
+.cp-copa-mes__punto--neg { background: var(--cp-neg); }
+.cp-copa-mes__punto.is-sel { transform: scale(1.55); box-shadow: 0 0 0 2px #fff, 0 2px 8px rgba(17, 16, 59, .3); }
+.cp-copa-mes__mes { position: relative; flex: 1; min-width: 0; appearance: none; border: 0; padding: 0; background: none; cursor: pointer; display: flex; flex-direction: column; border-radius: 8px; }
 .cp-copa-mes__mes:disabled { cursor: default; }
+.cp-copa-mes__mes:not(:disabled):hover { background: rgba(244, 243, 251, .7); }
 .cp-copa-mes__mes.is-sel { background: var(--cp-soft); }
-.cp-copa-mes__pista { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 2px; padding: 0 1px; }
-.cp-copa-mes__barra { display: block; flex: 1; max-width: 20px; border-radius: 4px 4px 0 0; transition: height .5s var(--cp-ease); }
-.cp-copa-mes__barra--ant { background: #BFE3CF; }
-.cp-copa-mes__barra--act { background: #4DB585; }
-.cp-copa-mes__mes.is-sel .cp-copa-mes__barra--act { background: var(--cp-pos); }
-.cp-copa-mes__barra--act.is-pend { background: repeating-linear-gradient(135deg, #4DB585 0 4px, #CDEBDA 4px 8px); }
+.cp-copa-mes__pista { flex: 1; }
 .cp-copa-mes__letra { height: 1.3rem; line-height: 1.3rem; text-align: center; font-size: .72rem; font-weight: 700; color: var(--cp-muted); }
 .cp-copa-mes__mes.is-sel .cp-copa-mes__letra { color: var(--cp-ink); font-weight: 900; }
 .cp-copa-mes__var { height: 1.4rem; line-height: 1.4rem; text-align: center; font-size: .66rem; font-weight: 800; white-space: nowrap; }
 .cp-copa-mes__acum { padding-top: .5rem !important; border-top: 1px solid var(--cp-line) !important; font-weight: 800; }
 .cp-copa-mes__acum small { font-weight: 600; color: var(--cp-muted); }
+
+/* ---------- Transferencias a municipios ---------- */
+.cp-muni { display: grid; gap: 1rem; }
+.cp-muni > .cp-seg { justify-self: start; }
+.cp-muni__cuerpo { display: grid; gap: 1rem; }
+.cp-muni__unidad { margin: 0; font-size: .82rem; color: var(--cp-muted); }
+.cp-muni__bloque { padding: 1.1rem 1rem 1rem; border-radius: var(--cp-r); background: #fff; border: 1px solid var(--cp-line); }
+.cp-muni__bloque--ley { border-top: 4px solid #3657C9; }
+.cp-muni__bloque--disc { border-top: 4px solid #D9730D; }
+.cp-muni__titulo { display: flex; align-items: center; gap: .55rem; margin: 0 0 .45rem; font-size: clamp(1.15rem, 3.6vw, 1.45rem); line-height: 1.2; font-weight: 800; color: var(--cp-navy); }
+.cp-muni__marca { flex: none; width: 12px; height: 12px; border-radius: 3px; }
+.cp-muni__marca--ley { background: #3657C9; }
+.cp-muni__marca--disc { background: #D9730D; }
+.cp-muni__texto { margin: 0 0 .9rem; font-size: .92rem; line-height: 1.55; color: var(--cp-ink); max-width: 62rem; }
+.cp-muni__texto a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.cp-muni__cifra { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .8rem; margin: 0 0 1rem; }
+.cp-muni__cifra-etq { flex-basis: 100%; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--cp-muted); }
+.cp-muni__cifra-valor { font-size: clamp(1.7rem, 6vw, 2.4rem); line-height: 1.05; font-weight: 900; letter-spacing: -.02em; color: var(--cp-navy); font-variant-numeric: tabular-nums; }
+.cp-muni__parte { font-size: .9rem; font-weight: 800; color: #A8520A; }
+.cp-muni__var { flex-basis: 100%; font-size: .85rem; color: var(--cp-muted); }
+.cp-muni__barras { display: grid; gap: .45rem; }
+.cp-muni__grupo { margin: .35rem 0 0; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--cp-muted); }
+.cp-muni__fila { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) auto; align-items: center; gap: .6rem; min-height: 28px; }
+.cp-muni__anio { font-size: .9rem; font-weight: 800; color: var(--cp-ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.cp-muni__anio small { display: block; font-size: .68rem; font-weight: 700; color: var(--cp-muted); }
+.cp-muni__pista { display: flex; gap: 2px; height: 18px; }
+.cp-muni__pista i { display: block; height: 100%; min-width: 2px; }
+.cp-muni__pista i:first-child { border-radius: 4px 0 0 4px; }
+.cp-muni__pista i:last-child { border-radius: 0 4px 4px 0; }
+.cp-muni__pista i:only-child { border-radius: 4px; }
+.cp-muni__valor { font-size: .86rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; color: var(--cp-ink); }
+.cp-muni__valor small { display: block; font-size: .7rem; font-weight: 700; color: var(--cp-muted); }
+.cp-muni__fila.is-ultimo .cp-muni__anio, .cp-muni__fila.is-ultimo .cp-muni__valor { color: var(--cp-navy); }
+.cp-muni__s-copa { background: #3657C9; }
+.cp-muni__s-uno { background: #93A8EE; }
+.cp-muni__s-sub { background: #D9730D; }
+.cp-muni__s-rural { background: #F2B47E; }
+.cp-muni__ley { margin: .8rem 0 0; }
+.cp-muni__chequeo { margin: .8rem 0 0; padding: .7rem .85rem; border-radius: 12px; background: #EEF2FD; font-size: .84rem; line-height: 1.5; color: var(--cp-ink); }
 
 /* ---------- Escritorio ------------------------------------------------------ */
 @media (max-width: 719px) {
@@ -894,8 +942,11 @@ details[open] > summary.cp-rubro__fila .cp-rubro__nombre::before { transform: ro
 
 @media (min-width: 720px) {
   .cp-copa-mes { padding: 1.3rem; }
+  .cp-muni__bloque { padding: 1.4rem 1.5rem 1.3rem; }
+  .cp-muni__fila { grid-template-columns: 5.5rem minmax(0, 1fr) 9.5rem; }
+  .cp-muni__pista { height: 22px; }
   .cp-copa-mes__cuerpo { grid-template-columns: minmax(0, 1fr) 17rem; align-items: start; }
-  .cp-copa-mes__graf { height: 320px; gap: 8px; }
+  .cp-copa-mes__graf { height: 320px; }
   .cp-copa-mes__var { font-size: .74rem; }
   .cp-copa__datos { grid-template-columns: repeat(3, 1fr); }
   .cp-copa__caja { grid-template-columns: minmax(0, 1fr) 17rem; align-items: start; padding: 1.3rem; }
