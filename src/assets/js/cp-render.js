@@ -612,6 +612,9 @@
     var linea = function (t) { return t.map(function (p, n) { return (n ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(''); };
 
     var h = '<div class="cp-copa-mes__izq">';
+    h += '<p class="cp-copa-mes__medida cp-copa-mes__medida--' + modo + '">' + (modo === 'real'
+      ? '<b>Ajustado por inflación:</b> cada mes está llevado a precios de ' + esc(M.baseTxt) + ' con el IPC del INDEC, para que se puedan comparar meses y años entre sí.'
+      : '<b>Pesos corrientes:</b> lo que se transfirió cada mes, tal cual, sin descontar la inflación.') + '</p>';
     h += '<ul class="cp-leyenda cp-copa-mes__ley"><li><i class="cp-copa-mes__i-act"></i>' + anio + '</li>' + (ant ? '<li><i class="cp-copa-mes__i-ant"></i>' + ant + ', de referencia</li>' : '') + '</ul>';
     h += '<div class="cp-copa-mes__graf" role="group" aria-label="Coparticipación mensual ' + anio + (ant ? ' contra ' + ant : '') + '. Tocá un mes para ver su detalle.">';
     h += '<div class="cp-copa-mes__plano" aria-hidden="true">';
@@ -667,7 +670,8 @@
     if (ant) {
       h += '<dl class="cp-copa__comp">';
       h += '<div><dt>' + MES_N[sel].charAt(0).toUpperCase() + MES_N[sel].slice(1) + ' ' + ant + '</dt><dd>' + (b1 !== null ? corto(b1, { abrev: true }) : corto(M.v[ant][sel], { abrev: true })) + '</dd></div>';
-      h += '<div><dt>Variación ajustada por inflación</dt><dd class="' + (v1 === null ? '' : v1 >= 0 ? 'cp-tono--pos' : 'cp-tono--neg') + '">' + (modo === 'real' ? (v1 === null ? 'IPC pendiente' : pct(v1)) : (M.f[anio][sel] && M.f[ant][sel] ? pct((M.v[anio][sel] * M.f[anio][sel]) / (M.v[ant][sel] * M.f[ant][sel]) - 1) : 'IPC pendiente')) + '</dd></div>';
+      var vReal = M.f[anio][sel] && M.f[ant][sel] && M.v[ant][sel] ? (M.v[anio][sel] * M.f[anio][sel]) / (M.v[ant][sel] * M.f[ant][sel]) - 1 : null;
+      h += '<div><dt>Variación ajustada por inflación</dt><dd class="' + (vReal === null ? '' : vReal >= 0 ? 'cp-tono--pos' : 'cp-tono--neg') + '">' + (vReal === null ? 'IPC pendiente' : pct(vReal)) + '</dd></div>';
       h += '<div><dt>Variación en pesos corrientes</dt><dd>' + (vNom === null ? '—' : pct(vNom)) + '</dd></div>';
       if (ok && hasta > 0) {
         h += '<div class="cp-copa-mes__acum"><dt>Acumulado enero–' + MES_N[hasta] + ' contra ' + ant + '</dt><dd class="' + (okR ? (acAR >= acBR ? 'cp-tono--pos' : 'cp-tono--neg') : '') + '">' + (okR ? pct(acAR / acBR - 1) + ' <small>ajustado</small>' : pct(acA / acB - 1) + ' <small>en pesos</small>') + '</dd></div>';

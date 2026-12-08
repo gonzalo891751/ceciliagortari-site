@@ -861,6 +861,10 @@ details[open] > summary.cp-rubro__fila .cp-rubro__nombre::before { transform: ro
 /* ---------- Coparticipación mes a mes ---------- */
 .cp-copa-mes { margin-top: 1.5rem; padding: 1rem; border-radius: var(--cp-r); background: #fff; border: 1px solid var(--cp-line); }
 .cp-copa-mes__cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .6rem 1rem; margin-bottom: .4rem; }
+.cp-copa-mes__controles { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.cp-copa-mes__medida { margin: .2rem 0 .5rem; padding: .55rem .75rem; border-radius: 12px; font-size: .84rem; line-height: 1.45; color: var(--cp-ink); }
+.cp-copa-mes__medida--real { background: #E9F6EF; box-shadow: inset 3px 0 0 var(--cp-pos); }
+.cp-copa-mes__medida--nom { background: #F1F0F8; box-shadow: inset 3px 0 0 #8B8A99; }
 .cp-copa-mes__bajada { margin: 0; font-size: .86rem; color: var(--cp-muted); }
 .cp-copa-mes__cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .cp-copa-mes__ley { margin: .2rem 0 0; }

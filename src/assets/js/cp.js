@@ -174,7 +174,12 @@
       if (b) { ecm.mes = Number(b.getAttribute('data-cp-copa-mes')); pintarMes(); }
     });
     coModos.forEach(function (b) {
-      b.addEventListener('click', function () { eco.modo = b.getAttribute('data-cp-copa-modo'); presionar(coModos, b); pintarCopa(); });
+      b.addEventListener('click', function () {
+        eco.modo = b.getAttribute('data-cp-copa-modo');
+        // Hay dos selectores (arriba de la sección y en «Mes a mes»): los dos muestran la misma medida
+        coModos.forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-cp-copa-modo') === eco.modo)); });
+        pintarCopa();
+      });
     });
     coCuerpo.addEventListener('click', function (ev) {
       var c = ev.target.closest('[data-cp-copa-anio]');
