@@ -3310,6 +3310,17 @@ html {
     100% { transform: translateX(120%); }
 }
 
+/* Menú del celular: en pantallas bajas el panel se desplaza solo (la página queda bloqueada mientras está abierto) */
+@media (max-width: 1023px) {
+    .navbar__mobile {
+        max-height: calc(100vh - 82px);
+        max-height: calc(100dvh - 82px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
 /* Menú del celular: dos tarjetas grandes arriba de todo */
 .navbar__mobile-menu li.navbar__mobile-destacados {
     display: grid;
