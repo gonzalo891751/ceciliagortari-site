@@ -2,7 +2,7 @@
 layout: layouts/base.njk
 title: "Cuentas públicas de Corrientes | Cecilia Gortari"
 ogImage: "https://ceciliagortari.com.ar/assets/img/og-cuentas-publicas.jpg"
-extraCSS: "/assets/css/cp.css?v=202612081815"
+extraCSS: "/assets/css/cp.css?v=202612082100"
 bodyClass: "cp-page"
 eleventyComputed:
   description: "{{ cuentas.portada.descripcion }} Cómo cerró cada año desde 2017, en qué se gasta, la deuda y el Presupuesto 2027, con los documentos oficiales."
@@ -84,7 +84,7 @@ eleventyComputed:
             <a class="cp-presu-cta" href="/cuentas-publicas/presupuesto-{{ PR.anio }}/">
                 <span class="cp-presu-cta__brillo" aria-hidden="true"></span>
                 <span class="cp-presu-cta__cuerpo">
-                    <span class="cp-presu-cta__kicker"><span class="cp-presu-cta__punto" aria-hidden="true"></span>Nuevo · {{ 'Proyecto de ley' if PR.d.estado == 'proyecto' else 'Ley' }} en debate</span>
+                    <span class="cp-presu-cta__kicker"><span class="cp-presu-cta__punto" aria-hidden="true"></span>Nuevo</span>
                     <span class="cp-presu-cta__titulo">Presupuesto {{ PR.anio }}, explicado</span>
                     <span class="cp-presu-cta__texto">Ministerio por ministerio, educación, salud, obras y préstamos, comparado con {{ PR.base }}.</span>
                     <span class="cp-presu-cta__datos">
@@ -292,8 +292,25 @@ eleventyComputed:
                     <li><i class="cp-leyenda__sup"></i>Superávit</li>
                     <li><i class="cp-leyenda__def"></i>Déficit</li>
                 </ul>
-                <div class="cp-hist__cuerpo" data-cp-hist-cuerpo>{{ c.historiaInicial | safe }}</div>
-                <p class="cp-nota">Tocá un año para ver sus cifras; en el celular podés deslizar el gráfico. Fuente: Secretaría de Hacienda de la Nación, <a href="{{ H.url }}" rel="noopener" target="_blank">ejecución presupuestaria de Corrientes {{ H.anios[0] }}–{{ H.anios | last }}</a>. Inflación: <a href="{{ c.ipc.url }}" rel="noopener" target="_blank">IPC del INDEC</a>, promedio de cada año; hasta 2016, IPC del Gran Buenos Aires encadenado con la serie de inflación mensual del BCRA.</p>
+                {%- set HI = c.historiaInicial %}
+                <div class="cp-hist__cuerpo">
+                    <div class="cp-hist__izq">
+                        <div class="cp-hist__herr">
+                            <p class="cp-hist__rango" data-cp-hist-rango>{{ HI.rango }}</p>
+                            <div class="cp-hist__botones" role="group" aria-label="Recorrer el gráfico">
+                                <button type="button" class="cp-hist__btn" data-cp-hist-acc="atras" aria-label="Años anteriores">‹</button>
+                                <button type="button" class="cp-hist__btn" data-cp-hist-acc="adelante" aria-label="Años siguientes" disabled>›</button>
+                                <button type="button" class="cp-hist__btn" data-cp-hist-acc="alejar" aria-label="Ver más años">−</button>
+                                <button type="button" class="cp-hist__btn" data-cp-hist-acc="acercar" aria-label="Ver menos años">+</button>
+                                <button type="button" class="cp-hist__btn cp-hist__btn--txt" data-cp-hist-acc="todo">Toda la serie</button>
+                            </div>
+                        </div>
+                        <div class="cp-linea__marco" data-cp-linea-marco>{{ HI.grafico | safe }}</div>
+                        <p class="cp-hist__ayuda">En el celular: pellizcá para ver más o menos años, estirá hacia arriba y hacia abajo para agrandar el gráfico y deslizá para recorrer el tiempo. Tocá un año para ver sus cifras.</p>
+                    </div>
+                    <div data-cp-hist-lectura>{{ HI.lectura | safe }}</div>
+                </div>
+                <p class="cp-nota">Fuente: Secretaría de Hacienda de la Nación, <a href="{{ H.url }}" rel="noopener" target="_blank">ejecución presupuestaria de Corrientes {{ H.anios[0] }}–{{ H.anios | last }}</a>. Inflación: <a href="{{ c.ipc.url }}" rel="noopener" target="_blank">IPC del INDEC</a>, promedio de cada año; hasta 2016, IPC del Gran Buenos Aires encadenado con la serie de inflación mensual del BCRA.</p>
             </div>
         </div>
     </section>
@@ -475,5 +492,5 @@ eleventyComputed:
     </main>
 
     <script type="application/json" id="cp-datos">{{ c.clienteJson | safe }}</script>
-    <script defer src="/assets/js/cp-render.js?v=202612081815"></script>
-    <script defer src="/assets/js/cp.js?v=202612081815"></script>
+    <script defer src="/assets/js/cp-render.js?v=202612082100"></script>
+    <script defer src="/assets/js/cp.js?v=202612082100"></script>

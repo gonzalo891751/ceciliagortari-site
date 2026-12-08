@@ -648,7 +648,7 @@ function construir() {
     clienteJson: JSON.stringify(cliente).replace(/</g, '\\u003c'),
     fichaInicial: render.renderFicha(cliente, { anio: anioInicial }),
     funcionesInicial: render.renderFunciones(funciones, { anio: funciones.anios[funciones.anios.length - 1], modo: 'pct', grupo: 'educacion' }).html,
-    historiaInicial: render.renderHistoria(historia, { serie: 'total' }),
+    historiaInicial: render.renderHistoria(historia, { serie: 'total', ancho: 1000, alto: 380 }),
     composicionInicial: render.renderComposicion(historia, { modo: 'pct' }),
     publico: JSON.stringify({
       titulo: 'Cuentas públicas de Corrientes · datos de ceciliagortari.com.ar/cuentas-publicas/',

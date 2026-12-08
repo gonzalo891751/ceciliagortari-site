@@ -392,89 +392,116 @@
   // ------------------------------------------------------------------------
   // Evolución en el tiempo (ajustado por inflación): líneas
   // ------------------------------------------------------------------------
+  function pasoLindo(x) {
+    var e = Math.pow(10, Math.floor(Math.log(x) / Math.LN10));
+    var f = x / e;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e;
+  }
+
   function ejeTxt(v) {
-    if (v >= 1e6) return '$' + num(v / 1e6, v % 1e6 === 0 ? 0 : 1) + ' bill.';
+    if (v >= 1e6) {
+      var b = v / 1e6;
+      var d = Math.abs(b - Math.round(b)) < 1e-9 ? 0 : Math.abs(b * 10 - Math.round(b * 10)) < 1e-9 ? 1 : 2;
+      return '$' + num(b, d) + ' bill.';
+    }
     return '$' + num(v / 1000, 0) + ' mil M';
   }
 
+  /**
+   * Líneas en el tiempo, ajustadas por inflación.
+   * estado: { serie, anio, n (años visibles), fin (último año visible), ancho y alto en píxeles }.
+   * El eje vertical se ajusta a los años visibles, así las diferencias se ven grandes.
+   */
   function renderHistoria(H, estado) {
     var s = H.series.filter(function (x) { return x.id === estado.serie; })[0] || H.series[0];
-    var anios = H.anios.filter(function (a) { return H.factor[a]; });
+    var todos = H.anios.filter(function (a) { return H.factor[a]; });
+    var total = todos.length;
+    var n = Math.max(4, Math.min(total, estado.n || 11));
+    var iFin = estado.fin && todos.indexOf(estado.fin) >= 0 ? todos.indexOf(estado.fin) : total - 1;
+    iFin = Math.max(n - 1, iFin);
+    var anios = todos.slice(iFin - n + 1, iFin + 1);
     var lineas = s.lineas.map(function (l) {
       return { nombre: l.nombre, clase: l.clase, v: anios.map(function (a) { return H.datos[l.id][H.anios.indexOf(a)] * H.factor[a]; }) };
     });
-    var todos = [];
-    lineas.forEach(function (l) { todos = todos.concat(l.v); });
-    var vmax = Math.max.apply(null, todos), vmin = Math.min.apply(null, todos);
-    // Escala: desde un piso redondo por debajo del mínimo, para que se vean las diferencias
-    var paso = Math.pow(10, Math.floor(Math.log(vmax) / Math.LN10));
-    if (vmax / paso < 2) paso /= 5; else if (vmax / paso < 5) paso /= 2;
-    var y0 = lineas.length > 1 ? Math.max(0, Math.floor(vmin * 0.8 / paso) * paso) : 0;
-    var y1 = Math.ceil(vmax * 1.05 / paso) * paso;
-    var W = Math.max(720, anios.length * 40), Hh = 300, ml = 8, mr = 8, mt = 16, mb = 30;
-    var X = function (k) { return ml + 16 + (k / (anios.length - 1)) * (W - ml - mr - 90); };
+    var vals = [];
+    lineas.forEach(function (l) { vals = vals.concat(l.v); });
+    var vmax = Math.max.apply(null, vals), vmin = Math.min.apply(null, vals);
+    var holgura = Math.max((vmax - vmin) * 0.12, vmax * 0.02);
+    var paso = pasoLindo((vmax - vmin + 2 * holgura) / 4);
+    var y0 = Math.max(0, Math.floor((vmin - holgura) / paso) * paso);
+    var y1 = Math.ceil((vmax + holgura) / paso) * paso;
+
+    var W = Math.max(300, Math.round(estado.ancho || 1000));
+    var Hh = Math.max(200, Math.round(estado.alto || 380));
+    var ml = 8, mr = 10, mt = 14, mb = 28;
+    var X = function (k) { return ml + 14 + (anios.length === 1 ? 0 : (k / (anios.length - 1)) * (W - ml - mr - 84)); };
     var Y = function (v) { return mt + (1 - (v - y0) / (y1 - y0)) * (Hh - mt - mb); };
-    var sel = estado.anio && anios.indexOf(estado.anio) >= 0 ? estado.anio : anios[anios.length - 1];
+    var sel = estado.anio && todos.indexOf(estado.anio) >= 0 ? estado.anio : todos[total - 1];
     var ks = anios.indexOf(sel);
 
-    var h = '<div class="cp-linea__scroll" data-cp-linea-scroll><svg class="cp-linea" viewBox="0 0 ' + W + ' ' + Hh + '" style="min-width:' + Math.min(W, 760) + 'px" role="img" aria-label="' +
-      esc(s.nombre + ', ajustado por inflación: ' + anios.map(function (a, k) { return a + ' ' + lineas.map(function (l) { return l.nombre + ' ' + corto(l.v[k]); }).join(', '); }).join('; ')) + '">';
-    // Grilla
-    for (var gy = y0; gy <= y1 + 1e-9; gy += paso) {
+    var g = '<svg class="cp-linea" width="' + W + '" height="' + Hh + '" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="' +
+      esc(s.nombre + ', ajustado por inflación, ' + anios[0] + ' a ' + anios[anios.length - 1] + ': ' + anios.map(function (a, k) { return a + ' ' + lineas.map(function (l) { return l.nombre + ' ' + corto(l.v[k]); }).join(', '); }).join('; ')) + '">';
+    for (var gy = y0; gy <= y1 + paso / 1000; gy += paso) {
       var yy = Y(gy).toFixed(1);
-      h += '<line class="cp-linea__grilla" x1="' + ml + '" x2="' + (W - mr) + '" y1="' + yy + '" y2="' + yy + '"></line>';
-      if (gy > 0) h += '<text class="cp-linea__eje" x="' + (W - mr) + '" y="' + (Number(yy) - 5) + '" text-anchor="end">' + ejeTxt(gy) + '</text>';
+      g += '<line class="cp-linea__grilla" x1="' + ml + '" x2="' + (W - mr) + '" y1="' + yy + '" y2="' + yy + '"></line>';
+      if (gy > y0 || y0 === 0) g += '<text class="cp-linea__eje" x="' + (W - mr) + '" y="' + (Number(yy) - 5) + '" text-anchor="end">' + ejeTxt(gy) + '</text>';
     }
-    // Franja entre ingresos y gastos
+    var pts = function (v) { return v.map(function (x, k) { return X(k).toFixed(1) + ',' + Y(x).toFixed(1); }).join(' '); };
     if (lineas.length === 2) {
       var A = lineas[0].v, B = lineas[1].v;
+      var poly = function (p, clase) { return '<polygon class="cp-linea__franja cp-linea__franja--' + clase + '" points="' + p.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ') + '"></polygon>'; };
       for (var k = 0; k < anios.length - 1; k++) {
         var d0 = A[k] - B[k], d1 = A[k + 1] - B[k + 1];
-        var poly = function (pts, clase) { return '<polygon class="cp-linea__franja cp-linea__franja--' + clase + '" points="' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '"></polygon>'; };
         if ((d0 >= 0) === (d1 >= 0)) {
-          h += poly([[X(k), Y(A[k])], [X(k + 1), Y(A[k + 1])], [X(k + 1), Y(B[k + 1])], [X(k), Y(B[k])]], d0 + d1 >= 0 ? 'pos' : 'neg');
+          g += poly([[X(k), Y(A[k])], [X(k + 1), Y(A[k + 1])], [X(k + 1), Y(B[k + 1])], [X(k), Y(B[k])]], d0 + d1 >= 0 ? 'pos' : 'neg');
         } else {
           var t = d0 / (d0 - d1);
           var xc = X(k) + t * (X(k + 1) - X(k));
           var yc = Y(A[k] + t * (A[k + 1] - A[k]));
-          h += poly([[X(k), Y(A[k])], [xc, yc], [X(k), Y(B[k])]], d0 >= 0 ? 'pos' : 'neg');
-          h += poly([[xc, yc], [X(k + 1), Y(A[k + 1])], [X(k + 1), Y(B[k + 1])]], d1 >= 0 ? 'pos' : 'neg');
+          g += poly([[X(k), Y(A[k])], [xc, yc], [X(k), Y(B[k])]], d0 >= 0 ? 'pos' : 'neg');
+          g += poly([[xc, yc], [X(k + 1), Y(A[k + 1])], [X(k + 1), Y(B[k + 1])]], d1 >= 0 ? 'pos' : 'neg');
         }
       }
     } else {
       var l0 = lineas[0];
-      h += '<polygon class="cp-linea__area cp-linea__area--' + l0.clase + '" points="' + X(0).toFixed(1) + ',' + Y(y0).toFixed(1) + ' ' + l0.v.map(function (v, k2) { return X(k2).toFixed(1) + ',' + Y(v).toFixed(1); }).join(' ') + ' ' + X(anios.length - 1).toFixed(1) + ',' + Y(y0).toFixed(1) + '"></polygon>';
+      g += '<polygon class="cp-linea__area cp-linea__area--' + l0.clase + '" points="' + X(0).toFixed(1) + ',' + Y(y0).toFixed(1) + ' ' + pts(l0.v) + ' ' + X(anios.length - 1).toFixed(1) + ',' + Y(y0).toFixed(1) + '"></polygon>';
     }
-    // Año elegido
-    h += '<line class="cp-linea__guia" x1="' + X(ks).toFixed(1) + '" x2="' + X(ks).toFixed(1) + '" y1="' + mt + '" y2="' + (Hh - mb) + '"></line>';
-    // Líneas y puntos
+    if (ks >= 0) g += '<line class="cp-linea__guia" x1="' + X(ks).toFixed(1) + '" x2="' + X(ks).toFixed(1) + '" y1="' + mt + '" y2="' + (Hh - mb) + '"></line>';
     lineas.forEach(function (l) {
-      h += '<polyline class="cp-linea__trazo cp-linea__trazo--' + l.clase + '" points="' + l.v.map(function (v, k2) { return X(k2).toFixed(1) + ',' + Y(v).toFixed(1); }).join(' ') + '"></polyline>';
+      g += '<polyline class="cp-linea__trazo cp-linea__trazo--' + l.clase + '" points="' + pts(l.v) + '"></polyline>';
       l.v.forEach(function (v, k2) {
-        h += '<circle class="cp-linea__punto cp-linea__punto--' + l.clase + (k2 === ks ? ' is-sel' : '') + '" cx="' + X(k2).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="' + (k2 === ks ? 6 : 3.5) + '"></circle>';
+        g += '<circle class="cp-linea__punto cp-linea__punto--' + l.clase + (k2 === ks ? ' is-sel' : '') + '" cx="' + X(k2).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="' + (k2 === ks ? 6 : 4) + '"></circle>';
       });
     });
-    // Años y zonas para tocar
+    var corto2 = (W - ml - mr - 84) / Math.max(1, anios.length - 1) < 44;
     anios.forEach(function (a, k2) {
-      h += '<text class="cp-linea__anio' + (k2 === ks ? ' is-sel' : '') + '" x="' + X(k2).toFixed(1) + '" y="' + (Hh - 9) + '" text-anchor="middle">' + (anios.length > 14 ? "'" + String(a).slice(2) : a) + '</text>';
-      var x0 = k2 === 0 ? ml : (X(k2 - 1) + X(k2)) / 2;
-      var x1 = k2 === anios.length - 1 ? W - mr : (X(k2) + X(k2 + 1)) / 2;
-      h += '<rect class="cp-linea__zona" x="' + x0.toFixed(1) + '" y="' + mt + '" width="' + (x1 - x0).toFixed(1) + '" height="' + (Hh - mt) + '" data-cp-anio-hist="' + a + '"><title>' + a + '</title></rect>';
+      g += '<text class="cp-linea__anio' + (k2 === ks ? ' is-sel' : '') + '" x="' + X(k2).toFixed(1) + '" y="' + (Hh - 8) + '" text-anchor="middle">' + (corto2 ? "'" + String(a).slice(2) : a) + '</text>';
+      var x0 = k2 === 0 ? 0 : (X(k2 - 1) + X(k2)) / 2;
+      var x1 = k2 === anios.length - 1 ? W : (X(k2) + X(k2 + 1)) / 2;
+      g += '<rect class="cp-linea__zona" x="' + x0.toFixed(1) + '" y="0" width="' + (x1 - x0).toFixed(1) + '" height="' + Hh + '" data-cp-anio-hist="' + a + '"></rect>';
     });
-    h += '</svg></div>';
+    g += '</svg>';
 
-    // Lectura del año elegido
-    h += '<div class="cp-hist__lectura" aria-live="polite"><p class="cp-hist__lectura-anio">' + sel + '</p><dl>';
-    lineas.forEach(function (l) {
-      h += '<div class="cp-hist__lectura-fila cp-hist__lectura-fila--' + l.clase + '"><dt>' + esc(l.nombre) + '</dt><dd>' + corto(l.v[ks]) +
-        (ks > 0 ? '<small>' + pct(l.v[ks] / l.v[ks - 1] - 1) + ' contra ' + anios[ks - 1] + ' · ' + pct(l.v[ks] / l.v[0] - 1) + ' contra ' + anios[0] + '</small>' : '') + '</dd></div>';
+    // Lectura del año elegido (sobre la serie completa)
+    var kt = todos.indexOf(sel);
+    var valor = function (l, k3) { return H.datos[l.id][H.anios.indexOf(todos[k3])] * H.factor[todos[k3]]; };
+    var lec = '<div class="cp-hist__lectura" aria-live="polite"><p class="cp-hist__lectura-anio">' + sel + '</p><dl>';
+    s.lineas.forEach(function (l) {
+      var v = valor(l, kt);
+      lec += '<div class="cp-hist__lectura-fila cp-hist__lectura-fila--' + l.clase + '"><dt>' + esc(l.nombre) + '</dt><dd>' + corto(v) +
+        (kt > 0 ? '<small>' + pct(v / valor(l, kt - 1) - 1) + ' contra ' + todos[kt - 1] + ' · ' + pct(v / valor(l, 0) - 1) + ' contra ' + todos[0] + '</small>' : '') + '</dd></div>';
     });
-    if (lineas.length === 2) {
-      var res = lineas[0].v[ks] - lineas[1].v[ks];
-      h += '<div class="cp-hist__lectura-res cp-tono--' + (res >= 0 ? 'pos' : 'neg') + '"><dt>' + (res >= 0 ? 'Superávit' : 'Déficit') + '</dt><dd>' + corto(Math.abs(res)) + '</dd></div>';
+    if (s.lineas.length === 2) {
+      var res = valor(s.lineas[0], kt) - valor(s.lineas[1], kt);
+      lec += '<div class="cp-hist__lectura-res cp-tono--' + (res >= 0 ? 'pos' : 'neg') + '"><dt>' + (res >= 0 ? 'Superávit' : 'Déficit') + '</dt><dd>' + corto(Math.abs(res)) + '</dd></div>';
     }
-    h += '</dl><p class="cp-hist__lectura-nota">Ajustado por inflación, a precios de ' + esc(H.baseTxt) + '.</p></div>';
-    return h;
+    lec += '</dl><p class="cp-hist__lectura-nota">Ajustado por inflación, a precios de ' + esc(H.baseTxt) + '.</p></div>';
+
+    return {
+      grafico: g, lectura: lec, n: n, total: total, fin: todos[iFin],
+      rango: anios[0] + '–' + anios[anios.length - 1], completo: n === total,
+      puedeAtras: iFin - n + 1 > 0, puedeAdelante: iFin < total - 1,
+    };
   }
 
   // ------------------------------------------------------------------------

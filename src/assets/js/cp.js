@@ -127,33 +127,104 @@
     });
   }
 
-  // ---- Evolución (líneas) ------------------------------------------------------
+  // ---- Evolución (líneas): botones, pellizcar, estirar y deslizar ----------
   var hist = document.querySelector('[data-cp-historia]');
   if (hist && D.historia) {
-    var eh = { serie: 'total', anio: null };
-    var hCuerpo = hist.querySelector('[data-cp-hist-cuerpo]');
+    var Hd = D.historia;
+    var aniosH = Hd.anios.filter(function (a) { return Hd.factor[a]; });
+    var marco = hist.querySelector('[data-cp-linea-marco]');
+    var lect = hist.querySelector('[data-cp-hist-lectura]');
+    var rangoEl = hist.querySelector('[data-cp-hist-rango]');
     var hLeyenda = hist.querySelector('[data-cp-hist-leyenda]');
     var hBotones = todos('[data-cp-hist-serie]', hist);
-    var alFinal = function () {
-      var sc = hCuerpo.querySelector('[data-cp-linea-scroll]');
-      if (sc) sc.scrollLeft = sc.scrollWidth;
-    };
-    var pintarHist = function (mantener) {
-      var sc = hCuerpo.querySelector('[data-cp-linea-scroll]');
-      var x = sc ? sc.scrollLeft : 0;
-      hCuerpo.innerHTML = R.renderHistoria(D.historia, eh);
+    var acciones = {};
+    todos('[data-cp-hist-acc]', hist).forEach(function (b) { acciones[b.getAttribute('data-cp-hist-acc')] = b; });
+    var N_INICIAL = 11;
+    var eh = { serie: 'total', anio: null, n: N_INICIAL, fin: null, alto: window.innerWidth < 720 ? 330 : 380 };
+    var ultimo = null;
+    var pintarHist = function () {
+      eh.ancho = marco.clientWidth;
+      var r = R.renderHistoria(Hd, eh);
+      marco.innerHTML = r.grafico;
+      lect.innerHTML = r.lectura;
+      rangoEl.textContent = r.rango + (r.completo ? ' · serie completa' : ' · ' + r.n + ' de ' + r.total + ' años');
+      eh.n = r.n; eh.fin = r.fin; ultimo = r;
+      acciones.atras.disabled = !r.puedeAtras;
+      acciones.adelante.disabled = !r.puedeAdelante;
+      acciones.alejar.disabled = r.completo;
+      acciones.acercar.disabled = r.n <= 4;
+      acciones.todo.textContent = r.completo ? 'Últimos ' + N_INICIAL + ' años' : 'Toda la serie';
       if (hLeyenda) hLeyenda.hidden = eh.serie !== 'total';
-      var nuevo = hCuerpo.querySelector('[data-cp-linea-scroll]');
-      if (nuevo) { if (mantener) nuevo.scrollLeft = x; else nuevo.scrollLeft = nuevo.scrollWidth; }
+    };
+    var pendiente = false;
+    var programar = function () {
+      if (pendiente) return;
+      pendiente = true;
+      requestAnimationFrame(function () { pendiente = false; pintarHist(); });
+    };
+    var mover = function (pasos) {
+      var i = aniosH.indexOf(eh.fin) + pasos;
+      eh.fin = aniosH[Math.max(eh.n - 1, Math.min(aniosH.length - 1, i))];
     };
     hBotones.forEach(function (b) {
-      b.addEventListener('click', function () { eh.serie = b.getAttribute('data-cp-hist-serie'); presionar(hBotones, b); pintarHist(true); });
+      b.addEventListener('click', function () { eh.serie = b.getAttribute('data-cp-hist-serie'); presionar(hBotones, b); pintarHist(); });
     });
-    hCuerpo.addEventListener('click', function (ev) {
-      var g = ev.target.closest('[data-cp-anio-hist]');
-      if (g) { eh.anio = Number(g.getAttribute('data-cp-anio-hist')); pintarHist(true); }
+    acciones.atras.addEventListener('click', function () { mover(-Math.max(1, Math.round(eh.n / 2))); pintarHist(); });
+    acciones.adelante.addEventListener('click', function () { mover(Math.max(1, Math.round(eh.n / 2))); pintarHist(); });
+    acciones.alejar.addEventListener('click', function () { eh.n = Math.min(aniosH.length, eh.n + 3); pintarHist(); });
+    acciones.acercar.addEventListener('click', function () { eh.n = Math.max(4, eh.n - 3); pintarHist(); });
+    acciones.todo.addEventListener('click', function () {
+      if (ultimo && ultimo.completo) { eh.n = N_INICIAL; eh.fin = aniosH[aniosH.length - 1]; } else { eh.n = aniosH.length; }
+      pintarHist();
     });
-    alFinal();
+
+    // Gestos con uno o dos dedos (o el mouse)
+    var punteros = {};
+    var gesto = null;
+    var lista = function () { return Object.keys(punteros).map(function (k) { return punteros[k]; }); };
+    marco.addEventListener('pointerdown', function (e) {
+      punteros[e.pointerId] = { x: e.clientX, y: e.clientY };
+      try { marco.setPointerCapture(e.pointerId); } catch (err) { /* sin captura */ }
+      var ps = lista();
+      if (ps.length === 2) {
+        gesto = { tipo: 'pinza', dx0: Math.abs(ps[0].x - ps[1].x), dy0: Math.abs(ps[0].y - ps[1].y), n0: eh.n, alto0: eh.alto };
+      } else if (ps.length === 1) {
+        gesto = { tipo: 'arrastre', x0: e.clientX, i0: aniosH.indexOf(eh.fin), movio: false };
+      }
+    });
+    marco.addEventListener('pointermove', function (e) {
+      if (!punteros[e.pointerId] || !gesto) return;
+      punteros[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var ps = lista();
+      if (gesto.tipo === 'pinza' && ps.length === 2) {
+        var dx = Math.abs(ps[0].x - ps[1].x), dy = Math.abs(ps[0].y - ps[1].y);
+        if (gesto.dx0 > 30) eh.n = Math.max(4, Math.min(aniosH.length, Math.round(gesto.n0 * gesto.dx0 / Math.max(dx, 1))));
+        if (gesto.dy0 > 30) eh.alto = Math.max(220, Math.min(720, Math.round(gesto.alto0 * dy / gesto.dy0)));
+        programar();
+      } else if (gesto.tipo === 'arrastre') {
+        var d = e.clientX - gesto.x0;
+        if (Math.abs(d) > 8) gesto.movio = true;
+        if (!gesto.movio) return;
+        var ancho = Math.max(1, (marco.clientWidth - 100) / Math.max(1, eh.n - 1));
+        var i = Math.max(eh.n - 1, Math.min(aniosH.length - 1, gesto.i0 - Math.round(d / ancho)));
+        if (aniosH[i] !== eh.fin) { eh.fin = aniosH[i]; programar(); }
+      }
+    });
+    var soltar = function (e) {
+      var g = gesto;
+      delete punteros[e.pointerId];
+      if (g && g.tipo === 'arrastre' && !g.movio && e.type === 'pointerup') {
+        var el = document.elementFromPoint(e.clientX, e.clientY);
+        var z = el && el.closest && el.closest('[data-cp-anio-hist]');
+        if (z) { eh.anio = Number(z.getAttribute('data-cp-anio-hist')); pintarHist(); }
+      }
+      if (!lista().length || (g && g.tipo === 'pinza')) gesto = null;
+    };
+    marco.addEventListener('pointerup', soltar);
+    marco.addEventListener('pointercancel', soltar);
+    var esperaResize = null;
+    window.addEventListener('resize', function () { clearTimeout(esperaResize); esperaResize = setTimeout(pintarHist, 150); });
+    pintarHist();
   }
 
   // ---- Composición del gasto ----------------------------------------------------
