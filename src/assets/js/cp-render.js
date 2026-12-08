@@ -762,22 +762,22 @@
     // Por ley
     h += '<section class="cp-muni__bloque cp-muni__bloque--ley" aria-labelledby="cp-muni-ley">';
     h += '<h3 class="cp-muni__titulo" id="cp-muni-ley"><i class="cp-muni__marca cp-muni__marca--ley" aria-hidden="true"></i>Coparticipación a municipios, por ley</h3>';
-    h += '<p class="cp-muni__texto">La <a href="https://www.senadoctes.gov.ar/normativas/leyes/6311.pdf" target="_blank" rel="noopener">Ley 6311</a> (2014) les asigna el 18 % de los impuestos nacionales y provinciales que recibe la Provincia, más un 1 % de fondos provinciales para obras de infraestructura. Se reparte en forma automática.</p>';
-    h += '<p class="cp-muni__cifra"><span class="cp-muni__cifra-etq">' + (U.cierre ? 'Año ' + U.anio : U.texto.charAt(0).toUpperCase() + U.texto.slice(1)) + '</span><b class="cp-muni__cifra-valor">' + corto(v(U, 'ley')) + '</b>' + variacion('ley') + '</p>';
+    h += '<div class="cp-muni__izq"><p class="cp-muni__texto">La <a href="https://www.senadoctes.gov.ar/normativas/leyes/6311.pdf" target="_blank" rel="noopener">Ley 6311</a> (2014) les asigna el 18 % de los impuestos nacionales y provinciales que recibe la Provincia, más un 1 % de fondos provinciales para obras de infraestructura. Se reparte en forma automática.</p>';
+    h += '<p class="cp-muni__cifra"><span class="cp-muni__cifra-etq">' + (U.cierre ? 'Año ' + U.anio : U.texto.charAt(0).toUpperCase() + U.texto.slice(1)) + '</span><b class="cp-muni__cifra-valor">' + corto(v(U, 'ley')) + '</b>' + variacion('ley') + '</p></div><div class="cp-muni__der">';
     h += barras(['copa', 'uno'], ['cp-muni__s-copa', 'cp-muni__s-uno']);
     h += '<ul class="cp-leyenda cp-muni__ley"><li><i class="cp-muni__s-copa"></i>Coparticipación (18 %)</li><li><i class="cp-muni__s-uno"></i>Fondo para obras (1 %)</li></ul>';
     h += '<p class="cp-muni__chequeo">Cálculo propio con el mismo cuadro: en ' + U.texto + ' la coparticipación a municipios equivale al <b>' + pctSin(U.copa / U.base) + '</b> de la distribución secundaria de la coparticipación federal más los impuestos provinciales, y el fondo para obras al <b>' + pctSin(U.uno / U.base) + '</b>. Desde ' + MU.anios[0].anio + ' la coparticipación osciló entre ' + pctSin(rc[0]) + ' y ' + pctSin(rc[1]) + '.</p>';
-    h += '</section>';
+    h += '</div></section>';
 
     // No automáticas
     var parte = function (x) { return pctSin(x.disc / (x.ley + x.disc)) + ' del total'; };
     h += '<section class="cp-muni__bloque cp-muni__bloque--disc" aria-labelledby="cp-muni-disc">';
     h += '<h3 class="cp-muni__titulo" id="cp-muni-disc"><i class="cp-muni__marca cp-muni__marca--disc" aria-hidden="true"></i>Transferencias no automáticas (discrecionales)</h3>';
-    h += '<p class="cp-muni__texto">No surgen del reparto automático de la Ley 6311. Son los subsidios a municipios y el <a href="https://faolex.fao.org/docs/pdf/arg86588.pdf" target="_blank" rel="noopener">Fondo de Desarrollo Rural</a> (Ley 5552), que financia los proyectos que aprueban las áreas del Estado provincial. La Contaduría publica el total; no informa a qué municipio fue cada aporte.</p>';
-    h += '<p class="cp-muni__cifra"><span class="cp-muni__cifra-etq">' + (U.cierre ? 'Año ' + U.anio : U.texto.charAt(0).toUpperCase() + U.texto.slice(1)) + '</span><b class="cp-muni__cifra-valor">' + corto(v(U, 'disc')) + '</b><span class="cp-muni__parte">' + pctSin(U.disc / (U.ley + U.disc)) + ' de todo lo transferido a municipios</span>' + variacion('disc') + '</p>';
+    h += '<div class="cp-muni__izq"><p class="cp-muni__texto">No surgen del reparto automático de la Ley 6311. Son los subsidios a municipios y el <a href="https://faolex.fao.org/docs/pdf/arg86588.pdf" target="_blank" rel="noopener">Fondo de Desarrollo Rural</a> (Ley 5552), que financia los proyectos que aprueban las áreas del Estado provincial. La Contaduría publica el total; no informa a qué municipio fue cada aporte.</p>';
+    h += '<p class="cp-muni__cifra"><span class="cp-muni__cifra-etq">' + (U.cierre ? 'Año ' + U.anio : U.texto.charAt(0).toUpperCase() + U.texto.slice(1)) + '</span><b class="cp-muni__cifra-valor">' + corto(v(U, 'disc')) + '</b><span class="cp-muni__parte">' + pctSin(U.disc / (U.ley + U.disc)) + ' de todo lo transferido a municipios</span>' + variacion('disc') + '</p></div><div class="cp-muni__der">';
     h += barras(['subCor', 'subCap'], ['cp-muni__s-sub', 'cp-muni__s-rural'], parte);
     h += '<ul class="cp-leyenda cp-muni__ley"><li><i class="cp-muni__s-sub"></i>Subsidios a municipios (gastos corrientes)</li><li><i class="cp-muni__s-rural"></i>Fondo de Desarrollo Rural y otros (obras)</li></ul>';
-    h += '</section>';
+    h += '</div></section>';
     return h;
   }
 

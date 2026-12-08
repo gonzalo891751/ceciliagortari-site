@@ -566,16 +566,6 @@ details[open] > summary.cp-rubro__fila .cp-rubro__nombre::before { transform: ro
 .pr-kpi--neg .pr-kpi__cifra { color: var(--cp-neg); }
 .pr-kpi--alerta { background: #FFF2DD; }
 
-.pr-deflactor {
-  position: sticky; top: var(--header-h, 80px); z-index: 20;
-  background: rgba(250, 250, 254, .94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--cp-line);
-}
-.pr-deflactor__in { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; padding-top: .55rem; padding-bottom: .55rem; }
-.pr-deflactor__lbl { font-size: .8rem; font-weight: 700; color: var(--cp-muted); }
-.pr-deflactor .cp-seg__btn { min-height: 36px; padding: .35rem .75rem; font-size: .8rem; }
-.pr-deflactor__ayuda { font-size: .76rem; color: var(--cp-muted); flex-basis: 100%; margin: 0; }
-
 .pr-cascada { display: grid; gap: .45rem; margin: 0; padding: 1rem; list-style: none; background: #fff; border: 1px solid var(--cp-line); border-radius: var(--cp-r); }
 .pr-cascada li { display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'n v' 'b b'; gap: .2rem .6rem; align-items: center; font-size: .86rem; }
 .pr-cascada__nombre { grid-area: n; }
@@ -950,8 +940,6 @@ details[open] > summary.cp-rubro__fila .cp-rubro__nombre::before { transform: ro
   .cp-seg { display: flex; width: 100%; flex-wrap: nowrap; }
   .cp-seg__btn { flex: 1 1 0; padding: .45rem .5rem; font-size: .82rem; line-height: 1.2; }
   .cp-seg--cortes { display: grid; }
-  .pr-deflactor .cp-seg { width: auto; }
-  .pr-deflactor .cp-seg__btn { flex: none; white-space: nowrap; padding: .4rem .6rem; }
 }
 
 @media (min-width: 720px) {
@@ -1013,6 +1001,62 @@ details[open] > summary.cp-rubro__fila .cp-rubro__nombre::before { transform: ro
   .cp-explorador { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem; }
   .cp-ficha { padding: 1.4rem; }
   .cp-ficha__chips { display: none; }
+}
+
+/* ---------- PC (diciembre de 2026) ---------------------------------------------
+   Solo pantallas de 1024 px o más: la versión del celular queda igual. Menos
+   estiramiento a todo el ancho y menos huecos entre recuadros vecinos. */
+@media (min-width: 1024px) {
+  /* Encabezado de sección: el número a la izquierda del título */
+  .cp-sec__cabeza { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); column-gap: 1.4rem; max-width: 1000px; margin-bottom: 2.2rem; }
+  .cp-sec__cabeza > * { grid-column: 2; }
+  .cp-sec__cabeza > .cp-sec__num { grid-column: 1; grid-row: 1 / span 3; align-self: start; margin: .15rem 0 0; font-size: 4.4rem; }
+  .cp-sec__lead { max-width: 52rem; }
+
+  /* Portada: accesos en varias filas y datos del Presupuesto a lo ancho */
+  .cp-indice { flex-wrap: wrap; overflow: visible; }
+  .cp-presu-cta__datos { max-width: none; }
+  .cp-presu-cta__datos b { white-space: nowrap; }
+
+  /* 01: los dos recuadros de abajo con el mismo peso visual */
+  .cp-datos-dos { align-items: stretch; }
+  .cp-dato:not(.cp-dato--alerta) { display: flex; flex-direction: column; }
+  .cp-dato:not(.cp-dato--alerta) .cp-dato__linea { flex: 1; align-items: center; font-size: 1.15rem; border-top: 1px dashed var(--cp-line); }
+  .cp-dato:not(.cp-dato--alerta) .cp-dato__linea span { font-size: 1.05rem; }
+
+  /* 03: el gráfico de años acompaña la ficha al bajar */
+  .cp-explorador__graf { position: sticky; top: 6.5rem; }
+
+  /* 06: la bajada de «Mes a mes» no ocupa todo el ancho */
+  .cp-copa-mes__bajada { max-width: 60rem; }
+
+  /* 07: en cada bloque, texto y cifra a la izquierda; barras a la derecha */
+  .cp-muni__bloque { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); column-gap: 2.6rem; align-items: start; padding: 1.6rem 1.8rem 1.5rem; }
+  .cp-muni__titulo { grid-column: 1 / -1; margin-bottom: .8rem; }
+  .cp-muni__izq { grid-column: 1; }
+  .cp-muni__der { grid-column: 2; }
+  .cp-muni__cifra { margin-bottom: 0; }
+  .cp-muni__cifra-valor { font-size: 2.1rem; }
+  .cp-muni__fila { grid-template-columns: 4.2rem minmax(0, 1fr) 8.5rem; }
+  .cp-muni__grupo:first-child { margin-top: 0; }
+
+  /* 08: la lista del año al costado del gráfico */
+  [data-cp-comp-cuerpo] { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 1.5rem; align-items: start; }
+  .cp-comp__graf { height: 300px; }
+  .cp-comp__detalle { margin-top: 0; }
+
+  /* Presupuesto: cada fila del ranking en una línea (nombre · barras · valor) */
+  .pr-fila { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr) 11.5rem; grid-template-areas: 'n b v'; column-gap: 1.6rem; padding: .7rem 1.1rem; }
+  .pr-fila--sub { margin-left: 2rem; }
+  /* Presupuesto: recuadros vecinos con su propio alto (sin huecos adentro) */
+  .pr-dos { align-items: start; }
+
+  /* 10: Presupuestos y Cuentas de Inversión a la izquierda; la ejecución trimestral a la derecha */
+  .cp-bib { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
+  .cp-bib__col--presu { grid-column: 1; grid-row: 1; display: block; }
+  .cp-bib__col--presu .cp-bib__lista { grid-column: auto; grid-row: auto; margin-top: .8rem; }
+  .cp-bib__col--presu + .cp-bib__col { grid-column: 1; grid-row: 2; }
+  .cp-bib > .cp-bib__col:last-child { grid-column: 2; grid-row: 1 / span 2; }
 }
 
 @media (prefers-reduced-motion: reduce) {
