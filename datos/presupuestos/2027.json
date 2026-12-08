@@ -60,7 +60,7 @@
     "id": "ritmo",
     "nombre": "Ritmo actual",
     "promedio": 26.0,
-    "texto": "Si los precios siguen subiendo 1,9 % por mes, como en el último trimestre de 2026: 26 % en promedio anual."
+    "texto": "Si los precios siguen subiendo 1,9 % por mes, cerca del ritmo de los últimos meses de 2026 (1,9 % en septiembre y 2,2 % en octubre): 26 % en promedio anual."
    }
   ],
   "historial": [
@@ -890,12 +890,14 @@
   {
    "nombre": "Reconstrucción y repavimentación de la Ruta Provincial 126",
    "p2026": 9903.7,
-   "pagina_2026": 40
+   "pagina_2026": 40,
+   "nota": "Vialidad la nombra en la descripción de sus obras 2027, sin monto propio (pág. 263)."
   },
   {
    "nombre": "Obras ENOHSA: red de agua y cloacas",
    "p2026": 2087.6,
-   "pagina_2026": 84
+   "pagina_2026": 84,
+   "nota": "En 2027 aparece otra partida, «Obras hídricas y cloacales», por $600 millones (pág. 99)."
   },
   {
    "nombre": "Remodelación del paseo costero",
@@ -995,6 +997,31 @@
     "obtenido_corte": "enero a septiembre"
    }
   ],
-  "historial_fuente": "Previsto: fuentes financieras de cada presupuesto (planillas 2024 y 2025; Ley 6745 para 2026). Obtenido: «Obtención de préstamos» en la cuenta ahorro-inversión-financiamiento consolidada de la Contaduría General."
+  "historial_fuente": "Previsto: fuentes financieras de cada presupuesto (planillas 2024 y 2025; Ley 6745 para 2026). Obtenido: «Obtención de préstamos» en la cuenta ahorro-inversión-financiamiento consolidada de la Contaduría General.",
+  "destino": [
+   {
+    "id": "obras",
+    "nombre": "Obras (bienes de uso)",
+    "monto": 213582.6,
+    "pagina": 5
+   },
+   {
+    "id": "reserva",
+    "nombre": "Reserva sin destino (crédito adicional)",
+    "monto": 86417.4,
+    "pagina": 5
+   },
+   {
+    "id": "tesoro",
+    "nombre": "Ingresa al Tesoro provincial, sin obra asignada",
+    "monto": 300000.0,
+    "pagina": 4
+   }
+  ],
+  "destino_fuente": "Recursos por fuente de financiamiento (pág. 4: «Obtención de préstamos del Gobierno Nacional», $300.000 M en dos fuentes) y gastos por partida y fuente (pág. 5: la fuente «Financiamiento interno» paga $213.583 M de bienes de uso y $86.417 M del crédito adicional)."
+ },
+ "ampliaciones": {
+  "texto": "En 2023, 2024 y 2025 el presupuesto aprobado se amplió durante el año entre 22 % y 62 %.",
+  "fuente": "Cuentas de Inversión 2023–2025, ejecución contra crédito original y vigente."
  }
 }

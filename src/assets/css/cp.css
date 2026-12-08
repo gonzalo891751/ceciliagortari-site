@@ -508,7 +508,7 @@ details[open] > summary.cp-rubro__fila .cp-rubro__nombre::before { transform: ro
 .pr-kpi--alerta { background: #FFF2DD; }
 
 .pr-deflactor {
-  position: sticky; top: 0; z-index: 20;
+  position: sticky; top: var(--header-h, 80px); z-index: 20;
   background: rgba(250, 250, 254, .94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--cp-line);
 }
@@ -639,6 +639,8 @@ details[open] > summary.cp-rubro__fila .cp-rubro__nombre::before { transform: ro
 .pr-prestamo__lista dt { display: flex; align-items: center; gap: .45rem; }
 .pr-prestamo__lista dt i { width: 12px; height: 12px; border-radius: 3px; }
 .pr-prestamo__lista dd { margin: 0; font-weight: 800; }
+.pr-prestamo__sub { padding-left: 1.4rem; font-size: .8rem !important; color: var(--cp-muted); }
+.pr-prestamo__sub dd { font-weight: 600 !important; }
 .pr-prestamo__dato { margin: 1rem 0 0; font-size: 1rem; }
 .pr-prestamo__dato strong { color: var(--cp-neg); font-size: 1.2rem; }
 .pr-infra .cp-barras-h__pista i { background: linear-gradient(90deg, #9F57A7, #1C5CFF); }
@@ -675,7 +677,7 @@ details[open] > summary.cp-rubro__fila .cp-rubro__nombre::before { transform: ro
 
 @media (min-width: 1024px) {
   .cp-explorador { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem; }
-  .cp-ficha { position: sticky; top: 96px; max-height: calc(100vh - 112px); overflow-y: auto; padding: 1.4rem; }
+  .cp-ficha { padding: 1.4rem; }
   .cp-ficha__chips { display: none; }
   .cp-fun { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 2rem; }
   .cp-fun__controles, .cp-fun__aviso, .cp-fun > .cp-nota { grid-column: 1 / -1; }

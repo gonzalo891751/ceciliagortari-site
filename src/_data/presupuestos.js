@@ -132,10 +132,14 @@ function armar(d, archivo) {
   const E = d.endeudamiento;
   if (!cerca(E.solicitado, a1.fuentes_financieras, 0.5)) fallar(`${archivo}: endeudamiento.solicitado (${E.solicitado}) no coincide con las fuentes financieras del AIF (${a1.fuentes_financieras})`);
   const maxHist = Math.max(...E.historial.map((h) => h.previsto), E.solicitado);
+  const sumaDestino = (E.destino || []).reduce((acc, x) => acc + x.monto, 0);
+  if (E.destino && !cerca(sumaDestino, E.solicitado, 0.5)) fallar(`${archivo}: el destino de los préstamos suma ${sumaDestino} y se piden ${E.solicitado}`);
+  const aObras = E.destino ? E.destino.find((x) => x.id === 'obras').monto : totObras;
+  const destino = (E.destino || []).map((x) => ({ ...x, txt: R.corto(x.monto) }));
   const prestamos = {
-    ...E,
-    obras: totObras, obrasTxt: R.corto(totObras), obrasPct: R.pctSin(totObras / E.solicitado, 0),
-    resto: E.solicitado - totObras, restoTxt: R.corto(E.solicitado - totObras), restoPct: R.pctSin(1 - totObras / E.solicitado, 0),
+    ...E, destino,
+    obras: aObras, obrasTxt: R.corto(aObras), obrasPct: R.pctSin(aObras / E.solicitado, 0),
+    resto: E.solicitado - aObras, restoTxt: R.corto(E.solicitado - aObras), restoPct: R.pctSin(1 - aObras / E.solicitado, 0),
     solicitadoTxt: R.corto(E.solicitado),
     historial: [...E.historial.map((h) => ({ ...h, hPrev: ((h.previsto / maxHist) * 100).toFixed(2), hObt: Math.max(0.8, (h.obtenido / maxHist) * 100).toFixed(2), prevTxt: R.corto(h.previsto, { abrev: true }), obtTxt: R.corto(h.obtenido, { abrev: true }) })),
       { anio: A, previsto: E.solicitado, obtenido: null, hPrev: ((E.solicitado / maxHist) * 100).toFixed(2), prevTxt: R.corto(E.solicitado, { abrev: true }), pedido: true }],

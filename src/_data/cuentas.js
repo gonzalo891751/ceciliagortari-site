@@ -465,8 +465,14 @@ function construir() {
     f.wReal = f.real !== null ? ((Math.abs(f.real) / maxCambio) * 100).toFixed(2) : '0';
     f.wNom = ((Math.abs(f.nom) / maxCambio) * 100).toFixed(2);
   });
-  const flotA = nodoAif(comp, 'XIV', /aumento.*deuda flotante/i);
-  const flotB = nodoAif(ult, 'XIV', /aumento.*deuda flotante/i);
+  // Variación neta de la deuda flotante: aumento (fuente financiera) menos disminución (aplicación financiera)
+  const flotNeta = (x) => {
+    const au = nodoAif(x, 'XIV', /aumento.*deuda flotante/i);
+    const di = nodoAif(x, 'XV', /disminuci.n de deuda flotante/i);
+    return au === null ? null : au - (di || 0);
+  };
+  const flotA = flotNeta(comp);
+  const flotB = flotNeta(ult);
   const cambios = {
     corte: ult.texto, largo: ult.largo, anioA: comp.anio, anioB: ult.anio, mes: ult.mes,
     inflacion, inflacionTxt: inflacion !== null ? render.pctSin(inflacion) : null,

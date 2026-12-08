@@ -2,7 +2,7 @@
 layout: layouts/base.njk
 title: "Cuentas públicas de Corrientes | Cecilia Gortari"
 ogImage: "https://ceciliagortari.com.ar/assets/img/og-cuentas-publicas.jpg"
-extraCSS: "/assets/css/cp.css?v=202612072300"
+extraCSS: "/assets/css/cp.css?v=202612080005"
 bodyClass: "cp-page"
 eleventyComputed:
   description: "{{ cuentas.portada.descripcion }} Cómo cerró cada año desde 2017, en qué se gasta, la deuda y el Presupuesto 2027, con los documentos oficiales."
@@ -145,7 +145,7 @@ eleventyComputed:
                 <div class="cp-dato cp-dato--alerta">
                     <p class="cp-dato__tit">Lo que quedó sin pagar</p>
                     <p class="cp-dato__grande">×{{ K.flotante.veces }}</p>
-                    <p>Las deudas nuevas con proveedores, contratistas y otros (deuda flotante) sumaron <strong>{{ K.flotante.bTxt }}</strong> de enero a {{ K.mes }} de {{ K.anioB }}, contra {{ K.flotante.aTxt }} en el mismo período de {{ K.anioA }}.</p>
+                    <p>La deuda flotante (sueldos, facturas y obras registrados y todavía no pagados) creció <strong>{{ K.flotante.bTxt }}</strong> de enero a {{ K.mes }} de {{ K.anioB }}, contra {{ K.flotante.aTxt }} en el mismo período de {{ K.anioA }}. Es lo que aumentó menos lo que se pagó de deudas anteriores.</p>
                 </div>
                 {% endif %}
             </div>
@@ -450,5 +450,5 @@ eleventyComputed:
     </main>
 
     <script type="application/json" id="cp-datos">{{ c.clienteJson | safe }}</script>
-    <script defer src="/assets/js/cp-render.js?v=202612072300"></script>
-    <script defer src="/assets/js/cp.js?v=202612072300"></script>
+    <script defer src="/assets/js/cp-render.js?v=202612080005"></script>
+    <script defer src="/assets/js/cp.js?v=202612080005"></script>
