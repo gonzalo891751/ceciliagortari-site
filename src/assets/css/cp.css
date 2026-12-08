@@ -517,6 +517,10 @@ details[open] > summary.cp-rubro__fila .cp-rubro__nombre::before { transform: ro
 .cp-obra__ultimo--neg b { color: var(--cp-neg); }
 .cp-obra__ultimo--pos { background: var(--cp-pos-bg); }
 .cp-obra__ultimo--pos b { color: var(--cp-pos); }
+@media (max-width: 480px) {
+  .cp-obra__graf { gap: 2px; }
+  .cp-obra__col:nth-child(even):not(.is-sel) .cp-obra__anio { visibility: hidden; }
+}
 
 /* ---------- Deuda ---------------------------------------------------------- */
 .cp-deuda { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
