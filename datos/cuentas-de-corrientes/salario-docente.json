@@ -1,0 +1,600 @@
+{
+ "fuente": "Ministerio de Educación · Coordinación de Evaluación de Costos Educativos (ex CGECSE), en base a información de las jurisdicciones",
+ "pagina": "https://www.argentina.gob.ar/educacion/evaluacion-e-informacion-educativa/series-salario-docente",
+ "provincia": "Corrientes",
+ "cargo": "Maestro de grado de educación primaria, jornada simple, 10 años de antigüedad (MG10)",
+ "unidad": "pesos corrientes por mes",
+ "financiamiento": "Jurisdiccional y nacional (incluye el FONID mientras existió)",
+ "archivos": {
+  "bruto": "https://www.argentina.gob.ar/sites/default/files/1._salario_bruto_mg10_0.xlsx",
+  "bolsillo": "https://www.argentina.gob.ar/sites/default/files/2._salario_de_bolsillo_mg10_2.xlsx",
+  "sumas": "https://www.argentina.gob.ar/sites/default/files/5._sumas_adicionales_1.xlsx"
+ },
+ "titulos": {
+  "bruto": "Salario Bruto (3) · Educación Primaria: Maestro de Grado - Jornada Simple con 10 años de antigüedad. · Financiamiento Jurisdiccional y Nacional",
+  "bolsillo": "Salario de Bolsillo (3) · Educación Primaria: Maestro de Grado - Jornada Simple con 10 años de antigüedad. · Financiamiento Jurisdiccional y Nacional",
+  "sumas": "Sumas Adicionales de Carácter Extraordinario (*) · Educación Primaria Común: Maestro de Grado 10 años  - Jornada Simple - · Financiamiento Jurisdiccional y Nacional"
+ },
+ "notas": [
+  "(*) Se incluyen como sumas extraordinarias componentes no regulares tales como bonos, presentismo, material didáctico, etc.",
+  "(1) Datos provisorios sujetos a revisión",
+  "(1) Datos provisorios sujetos a revisión.",
+  "(2) Incluye \"Zona/residencia\" como componente común al cargo.",
+  "(3) Incluye sumas adicionales de carácter extraordinario en los casos que corresponda (Ver \"Sumas Adicionales\")",
+  "Fuente: Coordinación de Evaluación de Costos Educativos (CECE)/SsIEE/SE, en base a información proporcionada por las jurisdicciones (normativas, decretos, etc)."
+ ],
+ "desde": "2003-03",
+ "hasta": "2026-09",
+ "trimestres": [
+  {
+   "mes": "2003-03",
+   "bruto": 526.59,
+   "bolsillo": 431.69,
+   "sumas": 0
+  },
+  {
+   "mes": "2003-06",
+   "bruto": 526.59,
+   "bolsillo": 431.69,
+   "sumas": 0
+  },
+  {
+   "mes": "2003-09",
+   "bruto": 526.59,
+   "bolsillo": 431.69,
+   "sumas": 0
+  },
+  {
+   "mes": "2003-12",
+   "bruto": 526.59,
+   "bolsillo": 431.69,
+   "sumas": 0
+  },
+  {
+   "mes": "2004-03",
+   "bruto": 541.59,
+   "bolsillo": 446.69,
+   "sumas": 0
+  },
+  {
+   "mes": "2004-06",
+   "bruto": 556.59,
+   "bolsillo": 461.69,
+   "sumas": 0
+  },
+  {
+   "mes": "2004-09",
+   "bruto": 666.59,
+   "bolsillo": 549.19,
+   "sumas": 0
+  },
+  {
+   "mes": "2004-12",
+   "bruto": 683.89,
+   "bolsillo": 537.17,
+   "sumas": 0
+  },
+  {
+   "mes": "2005-03",
+   "bruto": 856.72,
+   "bolsillo": 700.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2005-06",
+   "bruto": 856.72,
+   "bolsillo": 700.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2005-09",
+   "bruto": 856.72,
+   "bolsillo": 700.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2005-12",
+   "bruto": 856.72,
+   "bolsillo": 700.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2006-03",
+   "bruto": 1015.47,
+   "bolsillo": 840.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2006-06",
+   "bruto": 1015.47,
+   "bolsillo": 840.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2006-09",
+   "bruto": 1015.47,
+   "bolsillo": 840.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2006-12",
+   "bruto": 1015.47,
+   "bolsillo": 840.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2007-03",
+   "bruto": 1231.25,
+   "bolsillo": 1040.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2007-06",
+   "bruto": 1245.97,
+   "bolsillo": 1040.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2007-09",
+   "bruto": 1245.97,
+   "bolsillo": 1040.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2007-12",
+   "bruto": 1245.97,
+   "bolsillo": 1040.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2008-03",
+   "bruto": 1540.97,
+   "bolsillo": 1290.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2008-06",
+   "bruto": 1572.47,
+   "bolsillo": 1290.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2008-09",
+   "bruto": 1585.75,
+   "bolsillo": 1290.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2008-12",
+   "bruto": 1585.75,
+   "bolsillo": 1290.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2009-03",
+   "bruto": 1785.75,
+   "bolsillo": 1490.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2009-06",
+   "bruto": 1785.75,
+   "bolsillo": 1490.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2009-09",
+   "bruto": 1840.75,
+   "bolsillo": 1545.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2009-12",
+   "bruto": 1840.75,
+   "bolsillo": 1545.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2010-03",
+   "bruto": 2035.75,
+   "bolsillo": 1740.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2010-06",
+   "bruto": 2159.99,
+   "bolsillo": 1819.25,
+   "sumas": 0
+  },
+  {
+   "mes": "2010-09",
+   "bruto": 2420.0,
+   "bolsillo": 1989.25,
+   "sumas": 0
+  },
+  {
+   "mes": "2010-12",
+   "bruto": 2420.0,
+   "bolsillo": 1989.25,
+   "sumas": 0
+  },
+  {
+   "mes": "2011-03",
+   "bruto": 3000.0,
+   "bolsillo": 2501.75,
+   "sumas": 0
+  },
+  {
+   "mes": "2011-06",
+   "bruto": 3138.25,
+   "bolsillo": 2595.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2011-09",
+   "bruto": 3200.0,
+   "bolsillo": 2611.75,
+   "sumas": 0
+  },
+  {
+   "mes": "2011-12",
+   "bruto": 3240.0,
+   "bolsillo": 2629.25,
+   "sumas": 0
+  },
+  {
+   "mes": "2012-03",
+   "bruto": 3820.0,
+   "bolsillo": 3141.75,
+   "sumas": 0
+  },
+  {
+   "mes": "2012-06",
+   "bruto": 3820.0,
+   "bolsillo": 3141.75,
+   "sumas": 0
+  },
+  {
+   "mes": "2012-09",
+   "bruto": 4010.0,
+   "bolsillo": 3271.75,
+   "sumas": 0
+  },
+  {
+   "mes": "2012-12",
+   "bruto": 4010.0,
+   "bolsillo": 3271.75,
+   "sumas": 0
+  },
+  {
+   "mes": "2013-03",
+   "bruto": 4618.0,
+   "bolsillo": 3789.75,
+   "sumas": 0
+  },
+  {
+   "mes": "2013-06",
+   "bruto": 4618.0,
+   "bolsillo": 3789.75,
+   "sumas": 0
+  },
+  {
+   "mes": "2013-09",
+   "bruto": 5190.0,
+   "bolsillo": 4312.25,
+   "sumas": 0
+  },
+  {
+   "mes": "2013-12",
+   "bruto": 5424.33,
+   "bolsillo": 4436.5,
+   "sumas": 0
+  },
+  {
+   "mes": "2014-03",
+   "bruto": 6370.6,
+   "bolsillo": 5291.23,
+   "sumas": 0
+  },
+  {
+   "mes": "2014-06",
+   "bruto": 6370.6,
+   "bolsillo": 5291.23,
+   "sumas": 0
+  },
+  {
+   "mes": "2014-09",
+   "bruto": 6891.55,
+   "bolsillo": 5730.46,
+   "sumas": 0
+  },
+  {
+   "mes": "2014-12",
+   "bruto": 8578.57,
+   "bolsillo": 7182.42,
+   "sumas": 1200.0
+  },
+  {
+   "mes": "2015-03",
+   "bruto": 8555.56,
+   "bolsillo": 7046.92,
+   "sumas": 0
+  },
+  {
+   "mes": "2015-06",
+   "bruto": 8793.56,
+   "bolsillo": 7217.42,
+   "sumas": 0
+  },
+  {
+   "mes": "2015-09",
+   "bruto": 9198.56,
+   "bolsillo": 7622.42,
+   "sumas": 0
+  },
+  {
+   "mes": "2015-12",
+   "bruto": 9636.56,
+   "bolsillo": 7812.92,
+   "sumas": 0
+  },
+  {
+   "mes": "2016-03",
+   "bruto": 11285.56,
+   "bolsillo": 9290.92,
+   "sumas": 0
+  },
+  {
+   "mes": "2016-06",
+   "bruto": 11285.56,
+   "bolsillo": 9290.92,
+   "sumas": 0
+  },
+  {
+   "mes": "2016-09",
+   "bruto": 12225.56,
+   "bolsillo": 10095.92,
+   "sumas": 0
+  },
+  {
+   "mes": "2016-12",
+   "bruto": 13200.56,
+   "bolsillo": 10435.92,
+   "sumas": 0
+  },
+  {
+   "mes": "2017-03",
+   "bruto": 14110.56,
+   "bolsillo": 11349.17,
+   "sumas": 0
+  },
+  {
+   "mes": "2017-06",
+   "bruto": 14410.56,
+   "bolsillo": 11574.17,
+   "sumas": 0
+  },
+  {
+   "mes": "2017-09",
+   "bruto": 16675.17,
+   "bolsillo": 13238.57,
+   "sumas": 0
+  },
+  {
+   "mes": "2017-12",
+   "bruto": 17225.17,
+   "bolsillo": 13651.07,
+   "sumas": 0
+  },
+  {
+   "mes": "2018-03",
+   "bruto": 18041.57,
+   "bolsillo": 14334.93,
+   "sumas": 0
+  },
+  {
+   "mes": "2018-06",
+   "bruto": 18041.57,
+   "bolsillo": 14334.93,
+   "sumas": 0
+  },
+  {
+   "mes": "2018-09",
+   "bruto": 20349.07,
+   "bolsillo": 16184.93,
+   "sumas": 0
+  },
+  {
+   "mes": "2018-12",
+   "bruto": 23049.07,
+   "bolsillo": 18884.93,
+   "sumas": 2500.0
+  },
+  {
+   "mes": "2019-03",
+   "bruto": 24012.82,
+   "bolsillo": 19418.68,
+   "sumas": 0
+  },
+  {
+   "mes": "2019-06",
+   "bruto": 24358.9,
+   "bolsillo": 19703.24,
+   "sumas": 0
+  },
+  {
+   "mes": "2019-09",
+   "bruto": 25518.9,
+   "bolsillo": 20623.24,
+   "sumas": 0
+  },
+  {
+   "mes": "2019-12",
+   "bruto": 33422.9,
+   "bolsillo": 28256.24,
+   "sumas": 6000.0
+  },
+  {
+   "mes": "2020-03",
+   "bruto": 37744.71,
+   "bolsillo": 30416.04,
+   "sumas": 0
+  },
+  {
+   "mes": "2020-06",
+   "bruto": 37744.71,
+   "bolsillo": 30416.04,
+   "sumas": 0
+  },
+  {
+   "mes": "2020-09",
+   "bruto": 40952.55,
+   "bolsillo": 32996.92,
+   "sumas": 0
+  },
+  {
+   "mes": "2020-12",
+   "bruto": 47565.88,
+   "bolsillo": 38836.91,
+   "sumas": 3000.0
+  },
+  {
+   "mes": "2021-03",
+   "bruto": 48764.66,
+   "bolsillo": 39361.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2021-06",
+   "bruto": 48764.66,
+   "bolsillo": 39361.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2021-09",
+   "bruto": 52914.66,
+   "bolsillo": 42836.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2021-12",
+   "bruto": 63281.33,
+   "bolsillo": 52361.0,
+   "sumas": 5000.0
+  },
+  {
+   "mes": "2022-03",
+   "bruto": 77158.33,
+   "bolsillo": 62163.0,
+   "sumas": 0
+  },
+  {
+   "mes": "2022-06",
+   "bruto": 81973.48,
+   "bolsillo": 66178.61,
+   "sumas": 0
+  },
+  {
+   "mes": "2022-09",
+   "bruto": 110216.81,
+   "bolsillo": 88223.61,
+   "sumas": 0
+  },
+  {
+   "mes": "2022-12",
+   "bruto": 149632.81,
+   "bolsillo": 126064.61,
+   "sumas": 20000.0
+  },
+  {
+   "mes": "2023-03",
+   "bruto": 167819.27,
+   "bolsillo": 135750.95,
+   "sumas": 0
+  },
+  {
+   "mes": "2023-06",
+   "bruto": 231385.81,
+   "bolsillo": 183425.86,
+   "sumas": 0
+  },
+  {
+   "mes": "2023-09",
+   "bruto": 306833.14,
+   "bolsillo": 247889.86,
+   "sumas": 0
+  },
+  {
+   "mes": "2023-12",
+   "bruto": 382433.14,
+   "bolsillo": 320339.85,
+   "sumas": 50000.0
+  },
+  {
+   "mes": "2024-03",
+   "bruto": 467299.81,
+   "bolsillo": 384140.83,
+   "sumas": 0
+  },
+  {
+   "mes": "2024-06",
+   "bruto": 651433.15,
+   "bolsillo": 540990.83,
+   "sumas": 0
+  },
+  {
+   "mes": "2024-09",
+   "bruto": 726766.48,
+   "bolsillo": 606240.83,
+   "sumas": 0
+  },
+  {
+   "mes": "2024-12",
+   "bruto": 930099.81,
+   "bolsillo": 792490.83,
+   "sumas": 100000.0
+  },
+  {
+   "mes": "2025-03",
+   "bruto": 936099.81,
+   "bolsillo": 779490.83,
+   "sumas": 0
+  },
+  {
+   "mes": "2025-06",
+   "bruto": 936099.81,
+   "bolsillo": 779490.83,
+   "sumas": 0
+  },
+  {
+   "mes": "2025-09",
+   "bruto": 1235408.14,
+   "bolsillo": 983968.66,
+   "sumas": 0
+  },
+  {
+   "mes": "2025-12",
+   "bruto": 1335408.14,
+   "bolsillo": 1083968.66,
+   "sumas": 100000.0
+  },
+  {
+   "mes": "2026-03",
+   "bruto": 1330123.39,
+   "bolsillo": 1039937.36,
+   "sumas": 0
+  },
+  {
+   "mes": "2026-06",
+   "bruto": 1469723.39,
+   "bolsillo": 1144637.35,
+   "sumas": 0
+  },
+  {
+   "mes": "2026-09",
+   "bruto": 1469723.39,
+   "bolsillo": 1144637.35,
+   "sumas": 0
+  }
+ ]
+}

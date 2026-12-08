@@ -5,7 +5,7 @@ pagination:
   size: 1
   alias: pr
 permalink: "/cuentas-publicas/presupuesto-{{ pr.anio }}/"
-extraCSS: "/assets/css/cp.css?v=202612091100"
+extraCSS: "/assets/css/cp.css?v=202612091200"
 bodyClass: "cp-page pr-page"
 eleventyComputed:
   ogImage: "https://ceciliagortari.com.ar/assets/img/og-presupuesto-{{ pr.anio }}.jpg"
@@ -319,5 +319,5 @@ eleventyComputed:
     </main>
 
     <script type="application/json" id="pr-datos">{{ pr.clienteJson | safe }}</script>
-    <script defer src="/assets/js/cp-render.js?v=202612091100"></script>
+    <script defer src="/assets/js/cp-render.js?v=202612091200"></script>
     <script defer src="/assets/js/presupuesto.js?v=202612091100"></script>

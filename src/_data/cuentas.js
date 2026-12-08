@@ -398,6 +398,81 @@ function armarHistoria(ec, ipc) {
 }
 
 // --------------------------------------------------------------------------
+// Salario docente (Ministerio de Educación): maestro de grado, sin las sumas
+// extraordinarias (bonos), trimestre por trimestre desde el primer año con IPC
+// --------------------------------------------------------------------------
+function armarSalario(sd, planta, ipc) {
+  const primerAnio = Number(Object.keys(ipc.factor)[0]);
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const tri = [];
+  let previo = '';
+  for (const t of sd.trimestres) {
+    if (t.mes <= previo) fallar(`salario-docente.json: los trimestres no están en orden (${previo} y ${t.mes})`);
+    previo = t.mes;
+    const [y, m] = t.mes.split('-').map(Number);
+    if (![3, 6, 9, 12].includes(m)) fallar(`salario-docente.json: ${t.mes} no es un fin de trimestre`);
+    if (!(t.bruto >= t.bolsillo && t.bolsillo > t.sumas && t.sumas >= 0)) fallar(`salario-docente.json: ${t.mes} no cierra (bruto ${t.bruto}, bolsillo ${t.bolsillo}, sumas ${t.sumas})`);
+    const im = ipc.mes(y, m);
+    if (y < primerAnio || !im) continue;
+    tri.push([y, m, r2(t.bruto - t.sumas), r2(t.bolsillo - t.sumas), t.sumas, Math.round((ipc.valorBase / im) * 1e6) / 1e6]);
+  }
+  if (!tri.length) fallar('salario-docente.json: no hay trimestres con IPC');
+  for (let i = 1; i < tri.length; i++) {
+    const [ya, ma] = tri[i - 1];
+    const [yb, mb] = tri[i];
+    if ((yb - ya) * 12 + mb - ma !== 3) fallar(`salario-docente.json: falta un trimestre entre ${ya}-${ma} y ${yb}-${mb}`);
+  }
+  const p = planta.cortes[planta.cortes.length - 1];
+  if (p.docentes + p.no_docentes !== p.total) fallar(`planta-personal.json: en ${p.corte} docentes + no docentes no da el total`);
+  const [py, pm] = p.corte.split('-').map(Number);
+  const u = tri[tri.length - 1];
+  return {
+    tri,
+    baseTxt: ipc.baseTxt,
+    desde: tri[0][0],
+    hasta: u[0],
+    hastaTxt: `${MESES[u[1] - 1]} de ${u[0]}`,
+    pagina: sd.pagina,
+    archivos: sd.archivos,
+    planta: { docentes: p.docentes, total: p.total, pctTxt: `${num((p.docentes / p.total) * 100, 0)} %`, corteTxt: `${MESES[pm - 1]} de ${py}`, url: p.url },
+  };
+}
+
+// --------------------------------------------------------------------------
+// Obra pública (inversión real directa): años completos de la serie de Nación,
+// el mismo período de cada año con las planillas trimestrales y el último corte
+// de la Contaduría
+// --------------------------------------------------------------------------
+function armarObra(historia, apnfPorClave, ipc, filaObra, ult, comp) {
+  const r6 = (x) => Math.round(x * 1e6) / 1e6;
+  const anual = historia.anios.map((y, i) => ({ anio: y, v: historia.datos.ird[i], g: historia.datos.gastos[i], f: historia.factor[y] || null }));
+  const planillas = [...apnfPorClave.values()].sort((a, b) => a.anio - b.anio || a.trimestre - b.trimestre);
+  for (const x of planillas.filter((z) => z.cierre && z.anio > historia.anios[historia.anios.length - 1])) {
+    anual.push({ anio: x.anio, v: x.v.F44, g: x.v.F51, f: ipc.factor[x.anio] || null });
+  }
+  anual.forEach((x, i) => {
+    if (i && x.anio !== anual[i - 1].anio + 1) fallar(`obra pública: falta el año ${anual[i - 1].anio + 1}`);
+    if (!(x.v >= 0 && x.g > x.v)) fallar(`obra pública: ${x.anio} no cierra (inversión ${x.v}, gasto ${x.g})`);
+  });
+  const ultima = planillas[planillas.length - 1];
+  let periodo = null;
+  if (ultima && !ultima.cierre) {
+    const q = ultima.trimestre;
+    const anios = planillas.filter((z) => z.trimestre === q).map((z) => {
+      const pr = ipc.prom(z.anio, 1, q * 3);
+      return { anio: z.anio, v: z.v.F44, g: z.v.F51, f: pr ? r6(ipc.valorBase / pr) : null };
+    });
+    anios.forEach((x, i) => { if (i && x.anio !== anios[i - 1].anio + 1) fallar(`obra pública: falta la planilla de Nación ${anios[i - 1].anio + 1}-t${q}`); });
+    periodo = { trimestre: q, texto: `Enero–${CORTE_MES[q - 1]}`, anios, url: ultima.p.url };
+  }
+  const ultimo = filaObra && filaObra.real !== null ? {
+    largo: ult.largo, anioA: comp.anio, anioB: ult.anio, mes: ult.mes, real: filaObra.real,
+    realTxt: render.pct(filaObra.real), bTxt: render.corto(filaObra.b), url: ult.p.url, urlA: comp.p.url,
+  } : null;
+  return { anual, periodo, ultimo, baseTxt: ipc.baseTxt, url: historia.url };
+}
+
+// --------------------------------------------------------------------------
 // Modelo
 // --------------------------------------------------------------------------
 function construir() {
@@ -731,6 +806,12 @@ function construir() {
   };
   cliente.municipios = municipios;
 
+  // Salario docente y obra pública
+  const salario = armarSalario(leer('salario-docente.json'), leer('planta-personal.json'), ipc);
+  cliente.salario = salario;
+  const obra = armarObra(historia, apnfPorClave, ipc, filasCambio.find((f) => f.id === 'obra'), ult, comp);
+  cliente.obra = obra;
+
   return {
     meta,
     revisado: { iso: meta.revisado, texto: fechaLarga(meta.revisado), corto: fechaCorta(meta.revisado) },
@@ -756,6 +837,10 @@ function construir() {
     copaMensualInicial: render.renderCopaMensual(copaMensual, { modo: 'real' }).html,
     municipios,
     municipiosInicial: render.renderMunicipios(municipios, { modo: 'real' }),
+    salario,
+    salarioInicial: render.renderSalario(salario, { medida: 'bolsillo' }),
+    obra,
+    obraInicial: render.renderObra(obra, { vista: 'anual', medida: 'real' }),
     publico: JSON.stringify({
       titulo: 'Cuentas públicas de Corrientes · datos de ceciliagortari.com.ar/cuentas-publicas/',
       revisado: meta.revisado,
@@ -766,6 +851,8 @@ function construir() {
       serie_mecon_clasificacion_economica: (({ _archivo, ...x }) => x)(ec),
       serie_mecon_finalidad_funcion: (({ _archivo, ...x }) => x)(ff),
       ipc_indec: leer('ipc-indec.json'),
+      salario_docente: leer('salario-docente.json'),
+      planta_personal: leer('planta-personal.json'),
       deuda,
       control_institucional: inst,
       documentos: catalogo,

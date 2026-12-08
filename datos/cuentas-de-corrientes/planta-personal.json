@@ -1,0 +1,15 @@
+{
+ "fuente": "Contaduría General de la Provincia · Planta de Personal Ocupada, Anexo III (Ley 25.917 de Responsabilidad Fiscal)",
+ "universo": "Administración Pública No Financiera: permanentes, temporarios, contratados y becas. En cargos; las horas cátedra se pasan a cargos (30 horas = 1 cargo).",
+ "cortes": [
+  {
+   "corte": "2026-09",
+   "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/doc_portal_1792770551387.pdf",
+   "publicado_portal": "2026-10-23",
+   "docentes": 30841,
+   "no_docentes": 33563,
+   "total": 64404,
+   "verificado": "2026-12-08"
+  }
+ ]
+}

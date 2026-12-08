@@ -810,6 +810,158 @@
   }
 
   // ------------------------------------------------------------------------
+  // Salario real docente: trimestres ajustados por inflación y variación de cada año
+  // S.tri: [año, mes, bruto, bolsillo, bono, factor]; bruto y bolsillo ya sin el bono
+  // ------------------------------------------------------------------------
+  function enPesos(v) { return '$' + num(v, 0); }
+
+  function salarioAnios(S, medida) {
+    var col = medida === 'bruto' ? 2 : 3;
+    var pts = S.tri.map(function (t) { return { y: t[0], m: t[1], nom: t[col], v: t[col] * t[5], bono: t[4] }; });
+    var anios = [];
+    pts.forEach(function (p, k) {
+      var a = anios[anios.length - 1];
+      if (!a || a.anio !== p.y) { a = { anio: p.y, ks: [] }; anios.push(a); }
+      a.ks.push(k);
+    });
+    var prom = function (lista) { return lista.reduce(function (s, p) { return s + p.v; }, 0) / lista.length; };
+    anios.forEach(function (a, i) {
+      a.pts = a.ks.map(function (k) { return pts[k]; });
+      a.prom = prom(a.pts);
+      a.parcial = a.pts.length < 4;
+      a.bono = a.pts.reduce(function (s, p) { return s + p.bono; }, 0);
+      a.v = null;
+      var ant = anios[i - 1];
+      if (ant) {
+        var meses = a.pts.map(function (p) { return p.m; });
+        var mismos = ant.pts.filter(function (p) { return meses.indexOf(p.m) >= 0; });
+        if (mismos.length === a.pts.length) a.v = a.prom / prom(mismos) - 1;
+      }
+    });
+    return { pts: pts, anios: anios };
+  }
+
+  function renderSalario(S, estado) {
+    var medida = estado.medida === 'bruto' ? 'bruto' : 'bolsillo';
+    var D = salarioAnios(S, medida);
+    var pts = D.pts, anios = D.anios, n = pts.length;
+    var vmax = Math.max.apply(null, pts.map(function (p) { return p.v; }));
+    var paso = pasoLindo(vmax / 5);
+    var y1 = Math.ceil(vmax * 1.04 / paso) * paso;
+    var W = Math.max(760, n * 11 + 120), ml = 10, mr = 12;
+    var altoL = 300, mt = 14, gapEje = 26, sep = 24, altoR = 120;
+    var Hh = mt + altoL + gapEje + sep + altoR + 6;
+    var X = function (k) { return ml + 14 + (k / (n - 1)) * (W - ml - mr - 104); };
+    var Y = function (v) { return mt + (1 - v / y1) * altoL; };
+    var paso1 = X(1) - X(0);
+    var A = anios.filter(function (a) { return a.anio === estado.anio; })[0] || anios[anios.length - 1];
+    var k0 = A.ks[0], k1 = A.ks[A.ks.length - 1];
+    var centro = function (a) { return (X(a.ks[0]) + X(a.ks[a.ks.length - 1])) / 2; };
+    var nombre = medida === 'bruto' ? 'Salario bruto' : 'Salario de bolsillo';
+
+    var h = '<div class="cp-linea__scroll" data-cp-linea-scroll><svg class="cp-linea" viewBox="0 0 ' + W + ' ' + Hh + '" style="min-width:' + Math.min(W, 900) + 'px" role="img" aria-label="' +
+      esc(nombre + ' de un maestro de grado de Corrientes, promedio de cada año en pesos de ' + S.baseTxt + ': ' + anios.map(function (a) { return a.anio + ' ' + enPesos(a.prom); }).join('; ')) + '">';
+    h += '<rect class="cp-sal__banda" x="' + (X(k0) - paso1 / 2).toFixed(1) + '" y="' + mt + '" width="' + (X(k1) - X(k0) + paso1).toFixed(1) + '" height="' + altoL + '" rx="6"></rect>';
+    for (var gy = 0; gy <= y1 + paso / 1000; gy += paso) {
+      var yy = Y(gy).toFixed(1);
+      h += '<line class="cp-linea__grilla" x1="' + ml + '" x2="' + (W - mr) + '" y1="' + yy + '" y2="' + yy + '"></line>';
+      if (gy > 0) h += '<text class="cp-linea__eje" x="' + (W - mr) + '" y="' + (Number(yy) - 5) + '" text-anchor="end">' + enPesos(gy) + '</text>';
+    }
+    var linea = pts.map(function (p, k) { return X(k).toFixed(1) + ',' + Y(p.v).toFixed(1); }).join(' ');
+    h += '<polygon class="cp-linea__area cp-linea__area--c1" points="' + X(0).toFixed(1) + ',' + Y(0).toFixed(1) + ' ' + linea + ' ' + X(n - 1).toFixed(1) + ',' + Y(0).toFixed(1) + '"></polygon>';
+    h += '<polyline class="cp-linea__trazo cp-linea__trazo--c1 cp-sal__trazo" points="' + linea + '"></polyline>';
+    for (var k = k0; k <= k1; k++) {
+      h += '<circle class="cp-linea__punto cp-linea__punto--c1 is-sel" cx="' + X(k).toFixed(1) + '" cy="' + Y(pts[k].v).toFixed(1) + '" r="5"></circle>';
+    }
+    var yAnio = mt + altoL + 18;
+    anios.forEach(function (a) {
+      h += '<text class="cp-linea__anio' + (a === A ? ' is-sel' : '') + '" x="' + centro(a).toFixed(1) + '" y="' + yAnio + '" text-anchor="middle">' + "'" + String(a.anio).slice(2) + '</text>';
+    });
+    // Variación real de cada año (promedio del año contra el anterior)
+    var r0 = mt + altoL + gapEje + sep;
+    var conVar = anios.filter(function (a) { return a.v !== null; });
+    var mxr = Math.max.apply(null, conVar.map(function (a) { return Math.abs(a.v); }));
+    var cero = r0 + altoR / 2;
+    var ancho = Math.min(26, paso1 * 4 * 0.55);
+    h += '<text class="cp-linea__titres" x="' + ml + '" y="' + (r0 - 8) + '">Variación real de cada año</text>';
+    h += '<line class="cp-linea__cero" x1="' + ml + '" x2="' + (W - mr) + '" y1="' + cero + '" y2="' + cero + '"></line>';
+    conVar.forEach(function (a) {
+      var hgt = Math.max(1.5, Math.abs(a.v) / mxr * (altoR / 2 - 16));
+      var xc = centro(a);
+      h += '<rect class="cp-linea__res cp-linea__res--' + (a.v >= 0 ? 'pos' : 'neg') + (a === A ? ' is-sel' : '') + (a.parcial ? ' cp-sal__res--parcial' : '') + '" x="' + (xc - ancho / 2).toFixed(1) + '" y="' + (a.v >= 0 ? cero - hgt : cero).toFixed(1) + '" width="' + ancho.toFixed(1) + '" height="' + hgt.toFixed(1) + '" rx="3"></rect>';
+      h += '<text class="cp-sal__res-txt' + (a === A ? ' is-sel' : '') + '" x="' + xc.toFixed(1) + '" y="' + (a.v >= 0 ? cero - hgt - 4 : cero + hgt + 11).toFixed(1) + '" text-anchor="middle">' + conSigno(Math.round(a.v * 100), 0) + '%</text>';
+    });
+    // Zonas para tocar: un año entero
+    anios.forEach(function (a) {
+      var x0 = X(a.ks[0]) - paso1 / 2, x1 = X(a.ks[a.ks.length - 1]) + paso1 / 2;
+      h += '<rect class="cp-linea__zona" x="' + x0.toFixed(1) + '" y="0" width="' + (x1 - x0).toFixed(1) + '" height="' + Hh + '" data-cp-sal-anio="' + a.anio + '"><title>' + a.anio + '</title></rect>';
+    });
+    h += '</svg></div>';
+
+    var ult = A.pts[A.pts.length - 1];
+    var max = pts.reduce(function (b, p) { return p.v > b.v ? p : b; }, pts[0]);
+    var pri = pts[0];
+    var fecha = function (p) { return MES_N[p.m - 1] + ' de ' + p.y; };
+    var fila = function (dt, dd, nota, tono) {
+      return '<div class="cp-sal__fila"><dt>' + dt + '</dt><dd' + (tono ? ' class="cp-tono--' + tono + '"' : '') + '>' + dd + (nota ? '<small>' + nota + '</small>' : '') + '</dd></div>';
+    };
+    h += '<div class="cp-hist__lectura cp-sal__lectura" aria-live="polite"><p class="cp-hist__lectura-anio">' + A.anio + (A.parcial ? ' <small>enero–' + MES_N[ult.m - 1] + '</small>' : '') + '</p><dl>';
+    h += fila(A.parcial ? 'Promedio enero–' + MES_N[ult.m - 1] : 'Promedio del año', enPesos(A.prom));
+    if (A.v !== null) h += fila('Contra ' + (A.parcial ? 'los mismos meses de ' : '') + (A.anio - 1), pct(A.v), 'ajustado por inflación', A.v >= 0 ? 'pos' : 'neg');
+    h += fila(capital(MES_N[ult.m - 1]) + ' de ' + ult.y, enPesos(ult.v), enPesos(ult.nom) + ' en pesos de ese momento');
+    var mismo = pts.filter(function (p) { return p.y === ult.y - 1 && p.m === ult.m; })[0];
+    if (mismo) h += fila('Contra ' + fecha(mismo), pct(ult.v / mismo.v - 1), enPesos(mismo.v), ult.v >= mismo.v ? 'pos' : 'neg');
+    if (ult !== max) h += fila('Contra el máximo', pct(ult.v / max.v - 1), fecha(max) + ': ' + enPesos(max.v), 'neg');
+    else h += fila('Máximo de la serie', fecha(max));
+    if (ult !== pri) h += fila('Contra ' + fecha(pri), pct(ult.v / pri.v - 1), enPesos(pri.v), ult.v >= pri.v ? 'pos' : 'neg');
+    h += '</dl>';
+    if (A.bono) h += '<p class="cp-sal__bono">Aparte, en diciembre de ' + A.anio + ' se pagó un bono extraordinario de ' + enPesos(A.bono) + ' (no incluido).</p>';
+    h += '<p class="cp-hist__lectura-nota">' + nombre + ' mensual, en pesos de ' + esc(S.baseTxt) + '.</p></div>';
+    return h;
+  }
+
+  // ------------------------------------------------------------------------
+  // Obra pública (inversión real directa): años completos o el mismo período
+  // ------------------------------------------------------------------------
+  function renderObra(O, estado) {
+    var vista = estado.vista === 'periodo' && O.periodo ? 'periodo' : 'anual';
+    var medida = estado.medida === 'pct' ? 'pct' : 'real';
+    var lista = (vista === 'periodo' ? O.periodo.anios : O.anual).filter(function (x) { return x.f; });
+    var real = lista.map(function (x) { return x.v * x.f; });
+    var vals = medida === 'pct' ? lista.map(function (x) { return x.v / x.g; }) : real;
+    var max = Math.max.apply(null, vals);
+    var maxReal = Math.max.apply(null, real);
+    var kMax = real.indexOf(maxReal);
+    var i = lista.length - 1;
+    lista.forEach(function (x, k) { if (x.anio === estado.anio) i = k; });
+    var per = vista === 'periodo' ? O.periodo.texto : '';
+    var h = '<div class="cp-obra__graf" role="group" aria-label="' + esc('Obra pública ' + (per ? per.toLowerCase() + ' ' : '') + 'de cada año. Tocá un año para ver su detalle.') + '">';
+    lista.forEach(function (x, k) {
+      var etq = x.anio + ': ' + (medida === 'pct' ? pctSin(vals[k]) + ' del gasto total' : corto(vals[k]));
+      h += '<button type="button" class="cp-obra__col' + (k === i ? ' is-sel' : '') + '" data-cp-obra-anio="' + x.anio + '" aria-pressed="' + (k === i) + '" aria-label="' + esc(etq) + '" title="' + esc(etq) + '">' +
+        '<span class="cp-obra__marco"><span class="cp-obra__barra" style="height:' + (vals[k] / max * 100).toFixed(2) + '%"></span></span>' +
+        '<span class="cp-obra__anio" aria-hidden="true">' + "'" + String(x.anio).slice(2) + '</span></button>';
+    });
+    h += '</div>';
+    var x = lista[i], ant = lista[i - 1];
+    var fila = function (dt, dd, nota, tono) {
+      return '<div class="cp-sal__fila"><dt>' + dt + '</dt><dd' + (tono ? ' class="cp-tono--' + tono + '"' : '') + '>' + dd + (nota ? '<small>' + nota + '</small>' : '') + '</dd></div>';
+    };
+    h += '<div class="cp-obra__detalle" aria-live="polite"><h4>' + (per ? per + ' de ' : '') + x.anio + '</h4><dl>';
+    h += fila(per ? 'Total ' + per.toLowerCase() : 'Total del año', corto(real[i]), 'en pesos de ' + esc(O.baseTxt));
+    if (ant) {
+      var vr = real[i] / real[i - 1] - 1;
+      h += fila('Contra ' + (per ? 'el mismo período de ' : '') + ant.anio, pct(vr), 'ajustado por inflación', vr >= 0 ? 'pos' : 'neg');
+    }
+    if (i !== kMax) h += fila('Contra el máximo', pct(real[i] / maxReal - 1), lista[kMax].anio + ': ' + corto(maxReal), 'neg');
+    else h += fila('Máximo de la serie', String(x.anio));
+    h += fila('Proporción del gasto total', pctSin(x.v / x.g), ant ? 'en ' + ant.anio + ': ' + pctSin(ant.v / ant.g) : '');
+    h += fila('En pesos de ese año', corto(x.v));
+    h += '</dl></div>';
+    return h;
+  }
+
+  // ------------------------------------------------------------------------
   // Presupuesto: rankings y tarjetas (cambian con la inflación elegida)
   // ------------------------------------------------------------------------
   function prValor(x, vista, esc) {
@@ -969,7 +1121,7 @@
 
   return {
     renderFicha: renderFicha, normalizar: normalizar, resumenAnuncio: resumenAnuncio,
-    renderFunciones: renderFunciones, renderHistoria: renderHistoria, renderComposicion: renderComposicion, renderCopa: renderCopa, renderCopaMensual: renderCopaMensual, renderMunicipios: renderMunicipios,
+    renderFunciones: renderFunciones, renderHistoria: renderHistoria, renderComposicion: renderComposicion, renderCopa: renderCopa, renderCopaMensual: renderCopaMensual, renderMunicipios: renderMunicipios, renderSalario: renderSalario, renderObra: renderObra,
     renderRanking: renderRanking, renderTortasPr: renderTortasPr, renderFuncionesPr: renderFuncionesPr, renderDestacadas: renderDestacadas, renderPartidas: renderPartidas,
     num: num, conSigno: conSigno, pesos: pesos, pct: pct, pctSin: pctSin, corto: corto, signo: signo, esc: esc, flecha: flecha,
   };
