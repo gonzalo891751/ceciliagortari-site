@@ -90,8 +90,9 @@ function armar(d, archivo) {
   // Torta: las 7 más grandes y «otras»
   const top = jur.slice(0, 7);
   const otros = jur.slice(7);
-  const torta = [...top.map((j) => ({ nombre: j.nombre, color: j.color, s0: j.s0, s1: j.s1 })),
-    { nombre: `Otras ${otros.length} áreas`, color: COLOR_OTROS, s0: otros.reduce((s, j) => s + j.s0, 0), s1: otros.reduce((s, j) => s + j.s1, 0) }];
+  const torta = [...top.map((j) => ({ id: j.id, nombre: j.nombre, color: j.color, s0: j.s0, s1: j.s1, p0: j.p0, p1: j.p1 })),
+    { id: 'otras', nombre: `Otras ${otros.length} áreas`, color: COLOR_OTROS, s0: otros.reduce((s, j) => s + j.s0, 0), s1: otros.reduce((s, j) => s + j.s1, 0),
+      p0: otros.reduce((s, j) => s + j.p0, 0), p1: otros.reduce((s, j) => s + j.p1, 0), detalle: otros.map((j) => j.nombre) }];
 
   // ---- Funciones para mostrar ------------------------------------------------------
   const reclasificadas = new Set([104, 107]);
@@ -116,7 +117,7 @@ function armar(d, archivo) {
   const partidas = d.partidas.map((p) => ({ ...p, p0: k0(p), p1: k(p), ...variaciones(k0(p), k(p), escenarios) }));
   // «Sube» = le gana a la inflación oficial; el resto baja o crece menos que los precios
   const e0 = escenarios[0].id;
-  const suben = partidas.filter((p) => p.real[e0] > 0).sort((x, y) => y.nom - x.nom);
+  const suben = partidas.filter((p) => p.real[e0] > 0).sort((x, y) => y.real[e0] - x.real[e0]);
   const bajan = partidas.filter((p) => p.real[e0] <= 0).sort((x, y) => x.real[e0] - y.real[e0]);
 
   // ---- Obras y préstamos -------------------------------------------------------------
@@ -191,20 +192,64 @@ function armar(d, archivo) {
   const vt = resumen.varTotal;
   resumen.varTotalTxt = { nom: R.pct(vt.nom), real: Object.fromEntries(Object.entries(vt.real).map(([k2, v]) => [k2, R.pct(v)])) };
 
+  // Encabezado: de los gastos previstos, cuánto se cubre con ingresos y cuánto es déficit
+  const encabezado = {
+    gastosTxt: R.corto(a1.gastos_totales), ingresosTxt: R.corto(a1.ingresos_totales), deficitTxt: R.corto(-a1.resultado_financiero),
+    ingPct: ((a1.ingresos_totales / a1.gastos_totales) * 100).toFixed(2), defPct: ((-a1.resultado_financiero / a1.gastos_totales) * 100).toFixed(2),
+    ingPctTxt: R.pctSin(a1.ingresos_totales / a1.gastos_totales, 0), defPctTxt: R.pctSin(-a1.resultado_financiero / a1.gastos_totales, 0),
+    prestamosVeces: R.num(a1.fuentes_financieras / a0.fuentes_financieras, 1),
+  };
+
+  // Origen y destino de los fondos (dos columnas con la misma escala)
+  const recursos = [
+    { id: 'ingc', nombre: 'Ingresos corrientes', ayuda: 'Coparticipación, impuestos provinciales y transferencias', v: a1.ingresos_corrientes },
+    { id: 'ingk', nombre: 'Ingresos de capital', ayuda: 'Transferencias de capital y venta de activos', v: a1.ingresos_capital },
+    { id: 'fin', nombre: 'Préstamos', ayuda: 'Fuentes financieras', v: a1.fuentes_financieras },
+  ];
+  const usos = [
+    { id: 'gasc', nombre: 'Gastos corrientes', ayuda: 'Sueldos, jubilaciones, bienes, servicios y transferencias', v: a1.gastos_corrientes },
+    { id: 'gask', nombre: 'Gastos de capital', ayuda: 'Obras, equipamiento e inversión financiera', v: a1.gastos_capital },
+    { id: 'amort', nombre: 'Pago de deuda', ayuda: 'Amortizaciones', v: a1.aplicaciones_financieras },
+  ];
+  const totR = recursos.reduce((acc, x) => acc + x.v, 0);
+  const totU = usos.reduce((acc, x) => acc + x.v, 0);
+  if (!cerca(totR, totU, 1)) fallar(`${archivo}: los recursos (${totR}) no igualan a los usos (${totU})`);
+  const escOD = Math.max(totR, totU);
+  const seg = (x) => ({ ...x, h: ((x.v / escOD) * 100).toFixed(3), txt: R.corto(x.v, { abrev: true }), adentro: x.v / escOD >= 0.09 });
+  const origenDestino = {
+    recursos: recursos.map(seg), usos: usos.map(seg), totalTxt: R.corto(escOD),
+    ahorro: { v: a1.ingresos_corrientes - a1.gastos_corrientes, txt: R.corto(a1.ingresos_corrientes - a1.gastos_corrientes, { abrev: true }),
+      desde: ((a1.gastos_corrientes / escOD) * 100).toFixed(3), hasta: ((a1.ingresos_corrientes / escOD) * 100).toFixed(3) },
+    deficit: { v: -a1.resultado_financiero, txt: R.corto(-a1.resultado_financiero, { abrev: true }),
+      desde: ((a1.ingresos_totales / escOD) * 100).toFixed(3), hasta: ((a1.gastos_totales / escOD) * 100).toFixed(3) },
+  };
+
+  // Ampliaciones del presupuesto aprobado en años anteriores
+  const amp = d.ampliaciones ? {
+    ...d.ampliaciones,
+    anios: d.ampliaciones.anios.map((x) => ({ ...x, pct: x.vigente / x.original - 1, pctTxt: R.pct(x.vigente / x.original - 1, 0) })),
+  } : null;
+  if (amp) {
+    const mx = Math.max(...amp.anios.map((x) => x.pct));
+    amp.anios.forEach((x) => { x.w = ((x.pct / mx) * 100).toFixed(2); });
+    amp.rango = `${R.num(Math.min(...amp.anios.map((x) => x.pct)) * 100, 0)} % y ${R.num(mx * 100, 0)} %`;
+  }
+
   const cliente = {
     anio: A, base: B, escenarios: escenarios.map((e) => ({ id: e.id, nombre: e.nombre, promedio: e.promedio })),
-    jur, compHac, restoHac, organismos, funciones, destacadas, suben, bajan,
+    jur, compHac, restoHac, organismos, funciones, destacadas, suben, bajan, torta,
   };
 
   return {
     anio: A, base: B, d, escenarios, resumen, cascada, jur, compHac, restoHac, organismos, torta, funciones, destacadas,
     suben, bajan, nuevas: d.nuevas, sinPartida: d.sin_partida, obras, totObrasTxt: R.corto(totObras), infra, totInfraTxt: R.corto(totInfra),
-    prestamos, inflacion, totAc0Txt: R.corto(totAc[B]), totAc1Txt: R.corto(totAc[A]),
+    prestamos, inflacion, encabezado, origenDestino, ampliaciones: amp, totAc0Txt: R.corto(totAc[B]), totAc1Txt: R.corto(totAc[A]),
     hacienda: { ...jur.find((j) => j.esHacienda), comp: compHac, resto: restoHac, nota: d.hacienda.nota },
     documentos: d.documentos,
     cliente, clienteJson: JSON.stringify(cliente).replace(/</g, '\\u003c'),
     inicial: {
       ranking: R.renderRanking(cliente, { vista: 'peso', esc: escenarios[0].id, abrirHac: false }),
+      tortas: R.renderTortasPr(cliente, { sel: cliente.torta[0].id }),
       funciones: R.renderFuncionesPr(cliente, { vista: 'peso', esc: escenarios[0].id, abiertas: {} }),
       destacadas: R.renderDestacadas(cliente, { esc: escenarios[0].id }),
       suben: R.renderPartidas(suben, { esc: escenarios[0].id }),

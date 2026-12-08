@@ -511,10 +511,11 @@
   function prValor(x, vista, esc) {
     if (vista === 'real') {
       var r = x.real[esc];
-      return '<strong class="cp-tono--' + (r >= 0 ? 'pos' : 'neg') + '">' + (r === null ? '—' : pct(r)) + '</strong><small>en pesos ' + (x.nom === null ? '—' : pct(x.nom)) + '</small>';
+      return '<strong class="cp-tono--' + (r >= 0 ? 'pos' : 'neg') + '">' + (r === null ? '—' : pct(r)) + '</strong><small>' + (x.nom === null ? '—' : pct(x.nom)) + ' en pesos corrientes</small>';
     }
-    if (vista === 'pesos') return corto(x.p1, { abrev: true }) + '<small>' + corto(x.p0, { abrev: true }) + ' en ' + 'el año anterior</small>';
-    return pctSin(x.s1) + '<small>' + pctSin(x.s0) + ' antes</small>';
+    if (vista === 'pesos') return corto(x.p1, { abrev: true }) + '<small>' + corto(x.p0, { abrev: true }) + ' el año anterior</small>';
+    var d = Math.round(x.s1 * 1000) - Math.round(x.s0 * 1000);
+    return '<strong class="' + (d > 0 ? 'cp-tono--pos' : d < 0 ? 'cp-tono--neg' : '') + '">' + pctSin(x.s1) + '</strong><small>' + pctSin(x.s0) + ' el año anterior</small>';
   }
 
   function prGraf(x, vista, esc, escala) {
@@ -526,8 +527,8 @@
     var a = vista === 'pesos' ? x.p0 : x.s0;
     var b = vista === 'pesos' ? x.p1 : x.s1;
     return '<span class="pr-fila__graf" aria-hidden="true">' +
-      '<span class="pr-fila__barra pr-fila__barra--antes"><i style="width:' + Math.max(0.4, a / escala * 100).toFixed(2) + '%"></i></span>' +
-      '<span class="pr-fila__barra pr-fila__barra--ahora"><i style="width:' + Math.max(0.4, b / escala * 100).toFixed(2) + '%"></i></span></span>';
+      '<span class="pr-fila__linea"><b class="pr-fila__anio pr-fila__anio--antes">' + ANIOS[0] + '</b><span class="pr-fila__barra pr-fila__barra--antes"><i style="width:' + Math.max(0.4, a / escala * 100).toFixed(2) + '%"></i></span></span>' +
+      '<span class="pr-fila__linea"><b class="pr-fila__anio pr-fila__anio--ahora">' + ANIOS[1] + '</b><span class="pr-fila__barra pr-fila__barra--ahora"><i style="width:' + Math.max(0.4, b / escala * 100).toFixed(2) + '%"></i></span></span></span>';
   }
 
   function prEscala(lista, vista, esc) {
@@ -547,7 +548,11 @@
   }
   var esc_ = esc;
 
+  var ANIOS = ['', ''];
+  function fijarAnios(C) { ANIOS = [C.base, C.anio]; }
+
   function renderRanking(C, estado) {
+    fijarAnios(C);
     var vista = estado.vista, e = estado.esc;
     var lista = [];
     C.jur.forEach(function (j) {
@@ -578,6 +583,7 @@
   }
 
   function renderFuncionesPr(C, estado) {
+    fijarAnios(C);
     var vista = estado.vista, e = estado.esc;
     var todas = [];
     C.funciones.forEach(function (f) { todas.push(f); f.hijos.forEach(function (h) { todas.push(h); }); });
@@ -597,14 +603,54 @@
     return h + '</ol>';
   }
 
+  function tortaSvg(T, clave, sel, anio) {
+    var h = '<svg viewBox="0 0 220 220" role="group" aria-label="Distribución por ministerio ' + anio + '">';
+    var a = -90;
+    T.forEach(function (t) {
+      var share = t[clave];
+      var a0 = a, a1 = a + Math.max(share * 360, 0.6);
+      var mid = (a0 + a1) / 2 * Math.PI / 180;
+      var esSel = t.id === sel;
+      var dx = esSel ? (7 * Math.cos(mid)).toFixed(2) : 0, dy = esSel ? (7 * Math.sin(mid)).toFixed(2) : 0;
+      h += '<path class="cp-torta__tajada' + (esSel ? ' is-sel' : '') + '" d="' + arco(110, 110, esSel ? 104 : 98, 60, a0, a1) + '" fill="' + t.color + '" transform="translate(' + dx + ' ' + dy + ')" data-pr-tajada="' + t.id + '" tabindex="0" role="button" aria-pressed="' + esSel + '" aria-label="' + esc(t.nombre + ', ' + anio + ': ' + pctSin(share)) + '"></path>';
+      if (share >= 0.07) h += '<text class="cp-torta__pct" x="' + (110 + 79 * Math.cos(mid) + Number(dx)).toFixed(1) + '" y="' + (110 + 79 * Math.sin(mid) + Number(dy) + 3.5).toFixed(1) + '" aria-hidden="true">' + num(share * 100, 0) + '%</text>';
+      a += share * 360;
+    });
+    var t = T.filter(function (x) { return x.id === sel; })[0] || T[0];
+    h += '<text class="cp-torta__centro-anio" x="110" y="92" aria-hidden="true">' + anio + '</text>';
+    h += '<text class="cp-torta__centro-pct" x="110" y="122" aria-hidden="true">' + num(t[clave] * 100, 1) + '%</text>';
+    return h + '</svg>';
+  }
+
+  function renderTortasPr(C, estado) {
+    var T = C.torta;
+    var sel = estado.sel || T[0].id;
+    var t = T.filter(function (x) { return x.id === sel; })[0] || T[0];
+    var d = Math.round(t.s1 * 1000) - Math.round(t.s0 * 1000);
+    var h = '<div class="pr-tortas">';
+    h += '<p class="pr-tortas__lectura"><i style="background:' + t.color + '"></i><strong>' + esc(t.nombre) + '</strong>: ' + pctSin(t.s0) + ' en ' + C.base + ' → <strong class="' + (d > 0 ? 'cp-tono--pos' : d < 0 ? 'cp-tono--neg' : '') + '">' + pctSin(t.s1) + '</strong> en ' + C.anio + ' <span>(' + conSigno(d / 10, 1) + ' puntos)</span></p>';
+    h += '<div class="pr-tortas__par"><figure class="pr-tortas__una">' + tortaSvg(T, 's0', sel, C.base) + '<figcaption>' + C.base + '</figcaption></figure>';
+    h += '<figure class="pr-tortas__una">' + tortaSvg(T, 's1', sel, C.anio) + '<figcaption>' + C.anio + '</figcaption></figure></div>';
+    h += '<ol class="pr-tortas__leyenda">';
+    T.forEach(function (x) {
+      var dd = Math.round(x.s1 * 1000) - Math.round(x.s0 * 1000);
+      h += '<li><button type="button" class="cp-torta__item" data-pr-tajada="' + x.id + '" aria-pressed="' + (x.id === sel) + '" style="--c:' + x.color + '"' + (x.detalle ? ' title="' + esc(x.detalle.join(', ')) + '"' : '') + '>' +
+        '<i aria-hidden="true"></i><span class="cp-torta__nombre">' + esc(x.nombre) + '</span>' +
+        '<span class="cp-torta__valor"><small class="pr-tortas__antes">' + pctSin(x.s0) + ' → </small><span class="' + (dd > 0 ? 'cp-tono--pos' : dd < 0 ? 'cp-tono--neg' : '') + '">' + pctSin(x.s1) + '</span></span>' +
+        '<span class="cp-torta__ir" aria-hidden="true">' + (dd > 0 ? '▲' : dd < 0 ? '▼' : '•') + '</span></button></li>';
+    });
+    return h + '</ol></div>';
+  }
+
   function renderDestacadas(C, estado) {
     return C.destacadas.map(function (x) {
       var r = x.real[estado.esc];
+      var d = Math.round(x.s1 * 1000) - Math.round(x.s0 * 1000);
       return '<article class="pr-dest" style="--c:' + x.color + '">' +
-        '<h3>' + esc_(x.nombre) + '</h3>' +
+        '<h3>' + esc(x.nombre) + '</h3>' +
         '<p class="pr-dest__monto">' + corto(x.p1) + '</p>' +
-        '<p class="pr-dest__peso">De cada $100 del presupuesto: <strong>$' + num(x.s1 * 100, 1) + '</strong> <span>(antes $' + num(x.s0 * 100, 1) + ')</span></p>' +
-        '<p class="pr-dest__var">Contra el presupuesto anterior: <strong class="cp-tono--' + (r >= 0 ? 'pos' : 'neg') + '">' + pct(r) + '</strong> ajustado por inflación · ' + pct(x.nom) + ' en pesos corrientes</p>' +
+        '<p class="pr-dest__fila"><span>Participación</span><strong class="' + (d > 0 ? 'cp-tono--pos' : d < 0 ? 'cp-tono--neg' : '') + '">' + pctSin(x.s1) + '</strong><small>' + pctSin(x.s0) + ' en ' + C.base + '</small></p>' +
+        '<p class="pr-dest__fila"><span>Variación real</span><strong class="cp-tono--' + (r >= 0 ? 'pos' : 'neg') + '">' + pct(r) + '</strong><small>' + pct(x.nom) + ' en pesos corrientes</small></p>' +
         '</article>';
     }).join('');
   }
@@ -613,14 +659,14 @@
     return lista.map(function (x) {
       var r = x.real[estado.esc];
       return '<li class="pr-item"><span class="pr-item__nombre">' + esc_(x.nombre) + '<small>' + esc_(x.jurisdiccion) + ' · ' + corto(x.p0, { abrev: true }) + ' → ' + corto(x.p1, { abrev: true }) + '</small></span>' +
-        '<span class="pr-item__valor cp-tono--' + (x.nom >= 0 ? 'pos' : 'neg') + '">' + pct(x.nom) + '<small>' + (r === null ? '' : pct(r) + ' ajustado por inflación') + '</small></span></li>';
+        '<span class="pr-item__valor cp-tono--' + (r >= 0 ? 'pos' : 'neg') + '">' + pct(r) + '<small>' + pct(x.nom) + ' en pesos corrientes</small></span></li>';
     }).join('');
   }
 
   return {
     renderFicha: renderFicha, normalizar: normalizar, resumenAnuncio: resumenAnuncio,
     renderFunciones: renderFunciones, renderHistoria: renderHistoria, renderComposicion: renderComposicion,
-    renderRanking: renderRanking, renderFuncionesPr: renderFuncionesPr, renderDestacadas: renderDestacadas, renderPartidas: renderPartidas,
+    renderRanking: renderRanking, renderTortasPr: renderTortasPr, renderFuncionesPr: renderFuncionesPr, renderDestacadas: renderDestacadas, renderPartidas: renderPartidas,
     num: num, conSigno: conSigno, pesos: pesos, pct: pct, pctSin: pctSin, corto: corto, signo: signo, esc: esc, flecha: flecha,
   };
 }));

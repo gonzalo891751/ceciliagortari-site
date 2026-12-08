@@ -599,7 +599,7 @@ details[open] > summary.cp-rubro__fila .cp-rubro__nombre::before { transform: ro
 .pr-fila__graf { grid-area: b; display: grid; gap: 3px; }
 .pr-fila__barra { height: 9px; border-radius: 4px; background: rgba(17, 16, 59, .06); overflow: hidden; }
 .pr-fila__barra i { display: block; height: 100%; border-radius: 4px; transition: width .5s var(--cp-ease); }
-.pr-fila__barra--antes i { background: #BDBBD3; }
+.pr-fila__barra--antes i { background: #8FA2F0; }
 .pr-fila__barra--ahora i { background: var(--cp-navy); }
 .pr-fila__div { grid-area: b; display: grid; grid-template-columns: 1fr 1fr; height: 12px; position: relative; }
 .pr-fila__div::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: var(--cp-ink); opacity: .5; }
@@ -694,15 +694,143 @@ details[open] > summary.cp-rubro__fila .cp-rubro__nombre::before { transform: ro
 .pr-docs { background: #fff; border: 1px solid var(--cp-line); border-radius: var(--cp-r); padding: .2rem 1.1rem; }
 .pr-docs .cp-bib__fila:first-child { border-top: 0; }
 
+
+/* ---------- Presupuesto: cabecera ---------- */
+.pr-cabecera { display: grid; gap: .9rem; margin-bottom: .4rem; }
+.pr-total { padding: 1.2rem 1.3rem; border-radius: 22px; background: #fff; color: var(--cp-ink); box-shadow: 0 20px 50px rgba(4, 3, 30, .35); }
+.pr-total__lbl, .pr-autoriza__lbl { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--cp-muted); }
+.pr-total__cifra { margin: .2rem 0 0; font-size: clamp(2.6rem, 12vw, 4.6rem); line-height: 1; font-weight: 900; letter-spacing: -.03em; color: var(--cp-navy); }
+.pr-total__extra { margin: .45rem 0 0; font-size: .86rem; color: var(--cp-muted); }
+.pr-autoriza { display: grid; gap: .2rem; padding: 1.2rem 1.3rem; border-radius: 22px; text-decoration: none; color: #3B2400;
+  background: linear-gradient(135deg, #FFD84D 0%, #FFB347 100%); box-shadow: 0 16px 40px rgba(255, 179, 71, .35); transition: transform .25s var(--cp-ease); }
+.pr-autoriza:hover { transform: translateY(-2px); }
+.pr-autoriza .pr-autoriza__lbl { color: #6B4300; }
+.pr-autoriza__cifra { font-size: clamp(2rem, 9vw, 3.2rem); line-height: 1; font-weight: 900; letter-spacing: -.02em; }
+.pr-autoriza__extra { font-size: .86rem; font-weight: 600; }
+.pr-financia { padding: 1.1rem 1.2rem; border-radius: 22px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .18); }
+.pr-financia__tit { margin: 0 0 .6rem; font-weight: 700; font-size: .95rem; }
+.pr-financia__barra { display: flex; height: 46px; border-radius: 12px; overflow: hidden; gap: 3px; }
+.pr-financia__barra span { display: flex; align-items: center; padding: 0 .7rem; font-size: .95rem; white-space: nowrap; }
+.pr-financia__ing { background: var(--cp-pos-bar); }
+.pr-financia__def { justify-content: center; padding: 0 !important; background: repeating-linear-gradient(135deg, #DC4A60 0 7px, #F08A99 7px 14px); }
+.pr-financia__ley { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: .8rem 0 0; }
+.pr-financia__ley div { padding-left: .8rem; border-left: 4px solid; }
+.pr-financia__ley-ing { border-color: var(--cp-pos-bar) !important; }
+.pr-financia__ley-def { border-color: #F08A99 !important; }
+.pr-financia__ley dt { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #D9D6F2; }
+.pr-financia__ley dd { margin: .15rem 0 0; font-size: clamp(1.05rem, 4.6vw, 1.5rem); font-weight: 800; }
+.pr-financia__ley small { display: block; font-size: .74rem; color: #C9C6E6; margin-top: .15rem; }
+
+/* ---------- Presupuesto: origen y destino ---------- */
+.pr-od { display: grid; grid-template-columns: 1fr 88px 1fr; align-items: end; max-width: 860px; margin: 0 auto; }
+.pr-od__tit { margin: 0 0 .5rem; text-align: center; font-weight: 800; font-size: 1rem; color: var(--cp-navy); text-transform: uppercase; letter-spacing: .08em; }
+.pr-od__pila { height: 420px; display: flex; flex-direction: column-reverse; gap: 2px; border-radius: 14px; overflow: hidden; }
+.pr-od__seg { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: #fff; min-height: 2px; padding: 0 .4rem; line-height: 1.15; }
+.pr-od__seg b { font-size: .86rem; }
+.pr-od__seg span { font-size: .8rem; opacity: .95; }
+.pr-od__seg--ingc { background: var(--cp-pos-bar); }
+.pr-od__seg--ingk { background: #7DD3A8; }
+.pr-od__seg--fin { background: repeating-linear-gradient(135deg, #6B4BD8 0 7px, #8C72E6 7px 14px); }
+.pr-od__seg--gasc { background: var(--cp-neg-bar); }
+.pr-od__seg--gask { background: #EB8A3C; }
+.pr-od__seg--amort { background: #5A5970; }
+.pr-od__medio { position: relative; height: 420px; }
+.pr-od__llave { position: absolute; left: 10px; right: 10px; border: 2px solid; border-left: 0; border-right: 0; display: flex; align-items: center; justify-content: center; }
+.pr-od__llave em { font-style: normal; font-size: .7rem; font-weight: 700; line-height: 1.15; text-align: center; background: #fff; padding: .15rem .2rem; border-radius: 6px; }
+.pr-od__llave em b { display: block; font-size: .76rem; }
+.pr-od__llave--ahorro { border-color: var(--cp-pos); color: var(--cp-pos); background: rgba(31, 164, 99, .08); }
+.pr-od__llave--deficit { border-color: var(--cp-neg); color: var(--cp-neg); background: rgba(220, 74, 96, .08); }
+.pr-od__leyendas { display: grid; grid-template-columns: 1fr; gap: .45rem; margin: 1.2rem auto 0; max-width: 860px; }
+.pr-od__ley { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+.pr-od__ley li { display: grid; grid-template-columns: 14px 1fr; gap: .55rem; align-items: start; font-size: .86rem; }
+.pr-od__ley i { width: 14px; height: 14px; border-radius: 4px; margin-top: .2rem; }
+.pr-od__ley small { display: block; font-size: .74rem; color: var(--cp-muted); }
+
+/* ---------- Presupuesto: tortas por ministerio ---------- */
+.pr-tortas-caja { background: #fff; border: 1px solid var(--cp-line); border-radius: var(--cp-r); padding: 1rem; margin-bottom: 1.5rem; }
+.pr-tortas__lectura { margin: 0 0 .8rem; font-size: 1.05rem; line-height: 1.5; }
+.pr-tortas__lectura i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; margin-right: .4rem; vertical-align: -1px; }
+.pr-tortas__lectura span { color: var(--cp-muted); font-size: .9rem; }
+.pr-tortas__par { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.pr-tortas__una { margin: 0; text-align: center; }
+.pr-tortas__una svg { width: 100%; max-width: 300px; height: auto; overflow: visible; }
+.pr-tortas__una figcaption { font-weight: 900; font-size: 1.1rem; color: var(--cp-navy); margin-top: .2rem; }
+.cp-torta__centro-anio { fill: var(--cp-muted); font: 800 13px Outfit, sans-serif; text-anchor: middle; }
+.pr-tortas__leyenda { margin: 1rem 0 0; padding: 0; list-style: none; display: grid; gap: .3rem; }
+.pr-tortas__antes { color: var(--cp-muted); font-weight: 600; }
+.pr-vista-ayuda { margin: 0 0 .7rem; font-size: .84rem; color: var(--cp-muted); }
+.pr-fila__graf { gap: 4px; }
+.pr-fila__linea { display: grid; grid-template-columns: 2.6rem 1fr; gap: .4rem; align-items: center; }
+.pr-fila__anio { font-size: .72rem; font-weight: 800; }
+.pr-fila__anio--antes { color: #4F64C9; }
+.pr-fila__anio--ahora { color: var(--cp-navy); }
+.pr-fila__barra { height: 11px; }
+
+/* ---------- Presupuesto: aclaración ---------- */
+.pr-aclaracion { margin-top: 1.25rem; padding: 1.1rem 1.2rem; border-radius: 18px; background: #fff; border: 1px solid var(--cp-line); border-left: 5px solid #8C86C7; }
+.pr-aclaracion__tit { margin: 0 0 .6rem; font-size: .76rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--cp-muted); }
+.pr-aclaracion__grid { display: grid; gap: 1.2rem; }
+.pr-aclaracion__dato { margin: 0; font-size: 1rem; font-weight: 700; color: var(--cp-navy); }
+.pr-aclaracion__dato strong { color: var(--cp-neg); }
+.pr-aclaracion__sub { margin: .4rem 0 0; font-size: .82rem; line-height: 1.5; color: var(--cp-muted); }
+.pr-amp { margin: .6rem 0 0; padding: 0; list-style: none; display: grid; gap: .45rem; }
+.pr-amp li { display: grid; grid-template-columns: 3rem 1fr 3.4rem; gap: .5rem; align-items: center; }
+.pr-amp__anio { font-weight: 800; font-size: .9rem; }
+.pr-amp__pista { height: 14px; border-radius: 5px; background: rgba(17, 16, 59, .06); overflow: hidden; }
+.pr-amp__pista i { display: block; height: 100%; border-radius: 5px; background: #8C86C7; }
+.pr-amp__valor { text-align: right; font-weight: 800; color: var(--cp-navy); text-decoration: none; }
+.pr-amp__valor:hover { text-decoration: underline; }
+
+/* ---------- Presupuesto: varios ---------- */
+.pr-col__sub { margin: -.4rem 0 .6rem; font-size: .8rem; color: var(--cp-muted); }
+.pr-subtitulo { margin: .4rem 0 0; font-size: clamp(1.15rem, 4.5vw, 1.5rem); font-weight: 700; color: var(--cp-mag-ink); }
+.pr-dest__fila { display: grid; grid-template-columns: 1fr auto; gap: 0 .5rem; margin: .45rem 0 0 !important; align-items: baseline; }
+.pr-dest__fila span { font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--cp-muted); }
+.pr-dest__fila strong { font-size: 1.05rem; }
+.pr-dest__fila small { grid-column: 1 / -1; font-size: .72rem; color: var(--cp-muted); }
+
+/* ---------- Presupuesto: endeudamiento ---------- */
+.pr-deuda .cp-sec__titulo { color: #fff; }
+.pr-deuda__grid { display: grid; gap: 1.5rem; align-items: center; }
+.pr-deuda__cifra { margin: 0; font-size: clamp(2.8rem, 13vw, 5.2rem); line-height: 1; font-weight: 900; letter-spacing: -.03em; background: linear-gradient(120deg, #FFD84D, #FFB347); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pr-deuda__extra { margin: .6rem 0 0; color: #D9D6F2; font-size: .95rem; }
+.pr-deuda__destino { padding: 1.1rem 1.2rem; border-radius: 20px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .16); }
+.pr-deuda__sub { margin: 0 0 .7rem; font-weight: 800; font-size: 1rem; }
+.pr-deuda__barra { display: flex; height: 56px; border-radius: 14px; overflow: hidden; gap: 3px; }
+.pr-deuda__barra span { display: flex; align-items: center; padding: 0 .8rem; font-weight: 900; font-size: 1.05rem; color: #fff; }
+.pr-deuda__obras { background: linear-gradient(90deg, #9F57A7, #1C5CFF); }
+.pr-deuda__resto { background: #6E6D86; }
+.pr-deuda__lista { margin: .9rem 0 0; display: grid; gap: .45rem; }
+.pr-deuda__fila { display: flex; justify-content: space-between; gap: 1rem; font-size: .95rem; }
+.pr-deuda__fila dt { display: flex; align-items: center; gap: .5rem; }
+.pr-deuda__fila dt i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.pr-deuda__fila dd { margin: 0; font-weight: 800; white-space: nowrap; }
+.pr-deuda__fila--sub { padding-left: 1.4rem; font-size: .82rem; color: #C9C6E6; }
+.pr-deuda__fila--sub dd { font-weight: 600; }
+.pr-deuda__nota { color: #B9B6D8; }
+.pr-deuda__nota a { color: #CFE0FF; }
+
 /* ---------- Escritorio ------------------------------------------------------ */
 @media (max-width: 719px) {
   .cp-seg { display: flex; width: 100%; flex-wrap: nowrap; }
   .cp-seg__btn { flex: 1 1 0; padding: .45rem .5rem; font-size: .82rem; line-height: 1.2; }
   .cp-seg--cortes { display: grid; }
   .pr-deflactor .cp-seg { width: auto; }
+  .pr-deflactor .cp-seg__btn { flex: none; white-space: nowrap; padding: .4rem .6rem; }
 }
 
 @media (min-width: 720px) {
+  .pr-cabecera { grid-template-columns: 1.2fr 1fr; }
+  .pr-financia { grid-column: 1 / -1; padding: 1.3rem 1.5rem; }
+  .pr-od__leyendas { grid-template-columns: 1fr 130px 1fr; }
+  .pr-od__ley:last-child { grid-column: 3; }
+  .pr-od__medio { height: 460px; }
+  .pr-od__pila { height: 460px; }
+  .pr-od { grid-template-columns: 1fr 130px 1fr; }
+  .pr-od__llave em { font-size: .8rem; }
+  .pr-aclaracion__grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .pr-deuda__grid { grid-template-columns: 1fr 1.1fr; gap: 2.5rem; }
+  .pr-tortas-caja { padding: 1.5rem; }
   .cp-deuda__col b { display: block; }
   .cp-chips { flex-wrap: wrap; margin: 0 0 1.25rem; padding: 0; overflow: visible; }
   .cp-sec { padding: 4.5rem 0; }
@@ -734,6 +862,9 @@ details[open] > summary.cp-rubro__fila .cp-rubro__nombre::before { transform: ro
 }
 
 @media (min-width: 1024px) {
+  .pr-tortas { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 2rem; align-items: start; }
+  .pr-tortas__lectura { grid-column: 1 / -1; }
+  .pr-tortas__leyenda { margin-top: 0; }
   .cp-explorador { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem; }
   .cp-ficha { padding: 1.4rem; }
   .cp-ficha__chips { display: none; }

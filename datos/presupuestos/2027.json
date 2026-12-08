@@ -1021,7 +1021,33 @@
   "destino_fuente": "Recursos por fuente de financiamiento (pág. 4: «Obtención de préstamos del Gobierno Nacional», $300.000 M en dos fuentes) y gastos por partida y fuente (pág. 5: la fuente «Financiamiento interno» paga $213.583 M de bienes de uso y $86.417 M del crédito adicional)."
  },
  "ampliaciones": {
-  "texto": "En 2023, 2024 y 2025 el presupuesto aprobado se amplió durante el año entre 22 % y 62 %.",
-  "fuente": "Cuentas de Inversión 2023–2025, ejecución contra crédito original y vigente."
+  "titulo": "Cuánto se amplió el presupuesto aprobado durante el año",
+  "nota": "Crédito vigente al cierre contra crédito original aprobado por la Legislatura. Cuentas de Inversión, cuadro «Total General».",
+  "anios": [
+   {
+    "anio": 2023,
+    "original": 505917.4,
+    "vigente": 710410.3,
+    "ejecutado": 659304.9,
+    "pagina": 26,
+    "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/Cuenta%20de%20Inversi%C3%B3n%202023.pdf"
+   },
+   {
+    "anio": 2024,
+    "original": 1208026.9,
+    "vigente": 1957510.0,
+    "ejecutado": 1851167.1,
+    "pagina": 27,
+    "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/Cuenta%20Inversion%202024.pdf"
+   },
+   {
+    "anio": 2025,
+    "original": 2423544.9,
+    "vigente": 2966571.8,
+    "ejecutado": 2790854.0,
+    "pagina": 27,
+    "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/doc_portal_1787232342376.pdf"
+   }
+  ]
  }
 }

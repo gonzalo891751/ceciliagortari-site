@@ -23,9 +23,14 @@
   var suben = document.querySelector('[data-pr-suben]');
   var bajan = document.querySelector('[data-pr-bajan]');
 
+  var AYUDA = {
+    peso: 'Participación en el total de cada año. En verde, las que ganan peso; en rojo, las que pierden.',
+    real: 'Variación frente a ' + C.base + ', ajustada por la inflación elegida arriba. Ordenado de mayor a menor.',
+    pesos: 'Monto asignado, en pesos corrientes de cada año.',
+  };
   function leyenda(cont, vista) {
-    var l = cont.querySelector('[data-pr-leyenda]');
-    if (l) l.hidden = vista === 'real';
+    var l = cont.querySelector('[data-pr-ayuda]');
+    if (l) l.textContent = AYUDA[vista];
   }
   function pintarMin() {
     rk.querySelector('[data-pr-ranking-cuerpo]').innerHTML = R.renderRanking(C, { vista: est.min.vista, esc: est.esc, abrirHac: est.min.abrirHac, todas: est.min.todas });
@@ -70,6 +75,24 @@
       pintarMin();
       var n = rk.querySelector('[data-pr-todas]');
       if (n) n.focus();
+    });
+  }
+
+  // Tortas por ministerio
+  var tortas = document.querySelector('[data-pr-tortas]');
+  if (tortas) {
+    var elegir = function (id) {
+      tortas.innerHTML = R.renderTortasPr(C, { sel: id });
+      var b = tortas.querySelector('.cp-torta__item[data-pr-tajada="' + id + '"]');
+      if (b) b.focus({ preventScroll: true });
+    };
+    tortas.addEventListener('click', function (ev) {
+      var t = ev.target.closest('[data-pr-tajada]');
+      if (t) elegir(t.getAttribute('data-pr-tajada'));
+    });
+    tortas.addEventListener('keydown', function (ev) {
+      var t = ev.target.closest('path[data-pr-tajada]');
+      if (t && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); elegir(t.getAttribute('data-pr-tajada')); }
     });
   }
 
