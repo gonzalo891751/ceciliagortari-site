@@ -819,6 +819,41 @@ details[open] > summary.cp-rubro__fila .cp-rubro__nombre::before { transform: ro
 .pr-deuda__nota { color: #B9B6D8; }
 .pr-deuda__nota a { color: #CFE0FF; }
 
+
+/* ---------- Coparticipación ---------- */
+.cp-copa__controles { margin-bottom: 1rem; }
+.cp-copa__datos { display: grid; gap: .7rem; margin-bottom: 1rem; }
+.cp-copa__dato { padding: .9rem 1rem; border-radius: 16px; background: var(--cp-soft); }
+.cp-copa__dato p { margin: 0; font-size: .74rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--cp-muted); }
+.cp-copa__dato strong { display: block; margin-top: .2rem; font-size: 2rem; line-height: 1.05; font-weight: 900; color: var(--cp-navy); }
+.cp-copa__dato strong.cp-tono--pos { color: var(--cp-pos); }
+.cp-copa__dato strong.cp-tono--neg { color: var(--cp-neg); }
+.cp-copa__dato small { display: block; margin-top: .3rem; font-size: .8rem; line-height: 1.4; color: var(--cp-muted); }
+.cp-copa__caja { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; background: #fff; border: 1px solid var(--cp-line); border-radius: var(--cp-r); padding: 1rem; }
+.cp-copa__graf { position: relative; display: flex; align-items: stretch; gap: 3px; height: 260px; padding-top: 1.4rem; }
+.cp-copa__grillas { position: absolute; left: 0; right: 0; top: 1.4rem; bottom: 1.3rem; pointer-events: none; z-index: 1; }
+.cp-copa__grilla { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed #D9D6EA; }
+.cp-copa__grilla b { position: absolute; left: 0; bottom: 2px; font-size: .66rem; font-weight: 700; color: var(--cp-muted); background: rgba(255, 255, 255, .85); padding: 0 .2rem; border-radius: 4px; }
+.cp-copa__col { position: relative; flex: 1; min-width: 0; appearance: none; border: 0; padding: 0; background: none; cursor: pointer; display: flex; flex-direction: column; }
+.cp-copa__pista { flex: 1; display: flex; align-items: flex-end; }
+.cp-copa__barra { position: relative; display: block; width: 100%; border-radius: 5px 5px 0 0; background: #7FC9A4; transition: height .5s var(--cp-ease), background .2s; }
+.cp-copa__col:hover .cp-copa__barra { background: #4DB585; }
+.cp-copa__col.is-sel .cp-copa__barra { background: var(--cp-pos); }
+.cp-copa__barra b { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: .72rem; font-weight: 800; color: var(--cp-navy); background: #fff; padding: .05rem .3rem; border-radius: 6px; box-shadow: 0 2px 6px rgba(17, 16, 59, .12); z-index: 2; }
+.cp-copa__col:first-child .cp-copa__barra b { left: 0; transform: none; }
+.cp-copa__col:last-child .cp-copa__barra b { left: auto; right: 0; transform: none; }
+.cp-copa__anio { height: 1.3rem; line-height: 1.3rem; font-size: .66rem; color: var(--cp-muted); text-align: center; }
+.cp-copa__col.is-sel .cp-copa__anio { color: var(--cp-ink); font-weight: 900; }
+.cp-copa__lectura { padding: .9rem 1rem; border-radius: 14px; background: var(--cp-soft); }
+.cp-copa__lectura p { margin: 0; }
+.cp-copa__lectura-anio { font-size: 1.3rem; font-weight: 900; color: var(--cp-navy); }
+.cp-copa__lectura-valor { font-size: 1.6rem; font-weight: 900; color: var(--cp-pos); margin-top: .1rem !important; }
+.cp-copa__lectura-sub { font-size: .76rem; color: var(--cp-muted); }
+.cp-copa__lectura-var { margin-top: .5rem !important; font-weight: 800; font-size: .9rem; }
+.cp-copa__comp { margin: .7rem 0 0; display: grid; gap: .35rem; }
+.cp-copa__comp div { display: flex; justify-content: space-between; gap: 1rem; font-size: .84rem; padding-top: .35rem; border-top: 1px dashed var(--cp-line); }
+.cp-copa__comp dd { margin: 0; font-weight: 800; }
+
 /* ---------- Escritorio ------------------------------------------------------ */
 @media (max-width: 719px) {
   .cp-seg { display: flex; width: 100%; flex-wrap: nowrap; }
@@ -829,6 +864,9 @@ details[open] > summary.cp-rubro__fila .cp-rubro__nombre::before { transform: ro
 }
 
 @media (min-width: 720px) {
+  .cp-copa__datos { grid-template-columns: repeat(3, 1fr); }
+  .cp-copa__caja { grid-template-columns: minmax(0, 1fr) 17rem; align-items: start; padding: 1.3rem; }
+  .cp-copa__graf { height: 320px; gap: 5px; }
   .pr-cabecera { grid-template-columns: 1.2fr 1fr; }
   .pr-financia { grid-column: 1 / -1; padding: 1.3rem 1.5rem; }
   .pr-od__leyendas { grid-template-columns: 1fr 130px 1fr; }

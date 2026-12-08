@@ -318,6 +318,8 @@ function armarHistoria(ec, ipc) {
     ird: f(43, /^inversi.n real directa/i),
     prestaciones: f(31, /^prestaciones de la seguridad social/i),
     copa: f(16, /^sub\s*-\s*total/i),
+    copa_ds: f(14, /^distribuci.n secundaria/i),
+    copa_fe: f(15, /^ley de financiamiento educativo/i),
     trib_prov: f(12, /^de or.gen provincial/i),
   };
   const comp = [
@@ -444,7 +446,7 @@ function construir() {
   const inflacion = pA && pB ? pB / pA - 1 : null;
   const RUBROS_CAMBIO = [
     { id: 'ingresos', nombre: 'Ingresos totales', s: 'VI' },
-    { id: 'copa', nombre: 'Coparticipación de Nación', ayuda: 'Distribución secundaria', s: 'I', re: /distribuci.n secundaria/i },
+    { id: 'copa', nombre: 'Coparticipación federal', ayuda: 'Incluye Financiamiento Educativo y compensación del Consenso Fiscal', s: 'I', re: /sub\s*-\s*total/i },
     { id: 'propios', nombre: 'Impuestos provinciales', ayuda: 'Ingresos Brutos, Sellos, Inmobiliario', s: 'I', re: /de origen provincial/i },
     { id: 'gastos', nombre: 'Gastos totales', s: 'VII' },
     { id: 'personal', nombre: 'Sueldos', ayuda: 'Gasto en personal', s: 'II', re: /^-\s*personal/i },
@@ -629,6 +631,9 @@ function construir() {
     historia,
   };
   const anioInicial = ultimoCierre.anio;
+  const fc = filasCambio.find((f) => f.id === 'copa');
+  const copaParcial = fc ? { mes: ult.mes, anioA: comp.anio, anioB: ult.anio, real: fc.real, nom: fc.nom } : null;
+  cliente.copaParcial = copaParcial;
 
   return {
     meta,
@@ -650,6 +655,7 @@ function construir() {
     funcionesInicial: render.renderFunciones(funciones, { anio: funciones.anios[funciones.anios.length - 1], modo: 'pct', grupo: 'educacion' }).html,
     historiaInicial: render.renderHistoria(historia, { serie: 'total', ancho: 1000, alto: 380 }),
     composicionInicial: render.renderComposicion(historia, { modo: 'pct' }),
+    copaInicial: render.renderCopa(historia, copaParcial, { modo: 'real' }),
     publico: JSON.stringify({
       titulo: 'Cuentas públicas de Corrientes · datos de ceciliagortari.com.ar/cuentas-publicas/',
       revisado: meta.revisado,

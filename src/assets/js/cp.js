@@ -227,6 +227,22 @@
     pintarHist();
   }
 
+  // ---- Coparticipación federal -------------------------------------------------
+  var copa = document.querySelector('[data-cp-copa]');
+  if (copa && D.historia) {
+    var eco = { modo: 'real', anio: null };
+    var coCuerpo = copa.querySelector('[data-cp-copa-cuerpo]');
+    var coModos = todos('[data-cp-copa-modo]', copa);
+    var pintarCopa = function () { coCuerpo.innerHTML = R.renderCopa(D.historia, D.copaParcial, eco); };
+    coModos.forEach(function (b) {
+      b.addEventListener('click', function () { eco.modo = b.getAttribute('data-cp-copa-modo'); presionar(coModos, b); pintarCopa(); });
+    });
+    coCuerpo.addEventListener('click', function (ev) {
+      var c = ev.target.closest('[data-cp-copa-anio]');
+      if (c) { eco.anio = Number(c.getAttribute('data-cp-copa-anio')); pintarCopa(); }
+    });
+  }
+
   // ---- Composición del gasto ----------------------------------------------------
   var compo = document.querySelector('[data-cp-composicion]');
   if (compo && D.historia) {

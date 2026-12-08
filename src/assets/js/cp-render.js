@@ -505,6 +505,64 @@
   }
 
   // ------------------------------------------------------------------------
+  // Coparticipación federal (serie anual, pesos corrientes o ajustada)
+  // ------------------------------------------------------------------------
+  function renderCopa(H, P, estado) {
+    var modo = estado.modo === 'nom' ? 'nom' : 'real';
+    var anios = H.anios.filter(function (a) { return modo === 'nom' || H.factor[a]; });
+    var val = function (serie, a) {
+      var x = H.datos[serie][H.anios.indexOf(a)];
+      return modo === 'real' ? x * H.factor[a] : x;
+    };
+    var v = anios.map(function (a) { return val('copa', a); });
+    var sel = estado.anio && anios.indexOf(estado.anio) >= 0 ? estado.anio : anios[anios.length - 1];
+    var ks = anios.indexOf(sel);
+    var mx = Math.max.apply(null, v);
+    var paso = pasoLindo(mx / 4);
+    var tope = Math.ceil(mx / paso) * paso;
+
+    // Datos fijos (siempre ajustados por inflación)
+    var reales = H.anios.filter(function (a) { return H.factor[a]; }).map(function (a) { return { a: a, v: H.datos.copa[H.anios.indexOf(a)] * H.factor[a] }; });
+    var maxR = reales.reduce(function (m, x) { return x.v > m.v ? x : m; }, reales[0]);
+    var ultR = reales[reales.length - 1];
+    var iU = H.anios.indexOf(ultR.a);
+    var peso = H.datos.copa[iU] / H.datos.ingresos[iU];
+
+    var h = '<div class="cp-copa__datos">';
+    h += '<div class="cp-copa__dato"><p>Peso en los ingresos ' + ultR.a + '</p><strong>' + pctSin(peso, 0) + '</strong><small>De cada $100 que ingresaron a la Provincia, $' + num(peso * 100, 0) + ' fueron coparticipación.</small></div>';
+    if (P) h += '<div class="cp-copa__dato"><p>Enero–' + esc(P.mes) + ' ' + P.anioB + ' contra ' + P.anioA + '</p><strong class="cp-tono--' + (P.real >= 0 ? 'pos' : 'neg') + '">' + pct(P.real) + '</strong><small>Ajustado por inflación (' + pct(P.nom) + ' en pesos corrientes). Contaduría de la Provincia.</small></div>';
+    h += '<div class="cp-copa__dato"><p>' + ultR.a + ' frente al máximo</p><strong class="cp-tono--' + (ultR.v >= maxR.v ? 'pos' : 'neg') + '">' + (ultR.a === maxR.a ? 'Máximo' : pct(ultR.v / maxR.v - 1)) + '</strong><small>El año más alto de la serie, ajustado por inflación, fue ' + maxR.a + ' (' + corto(maxR.v) + ').</small></div>';
+    h += '</div>';
+
+    h += '<div class="cp-copa__caja"><div class="cp-copa__graf" role="group" aria-label="Coparticipación federal por año, ' + (modo === 'real' ? 'ajustada por inflación' : 'en pesos corrientes') + '. Tocá un año para ver su detalle.">';
+    h += '<div class="cp-copa__grillas" aria-hidden="true">';
+    for (var g = paso; g <= tope + paso / 1000; g += paso) {
+      h += '<span class="cp-copa__grilla" style="bottom:' + (g / tope * 100).toFixed(2) + '%"><b>' + ejeTxt(g) + '</b></span>';
+    }
+    h += '</div>';
+    anios.forEach(function (a, k) {
+      var etiqueta = k === ks || k === 0 || k === anios.length - 1 || a % 5 === 0;
+      h += '<button type="button" class="cp-copa__col' + (k === ks ? ' is-sel' : '') + '" data-cp-copa-anio="' + a + '" aria-pressed="' + (k === ks) + '" aria-label="' + a + ': ' + corto(v[k]) + '">' +
+        '<span class="cp-copa__pista" aria-hidden="true"><span class="cp-copa__barra" style="height:' + Math.max(0.6, v[k] / tope * 100).toFixed(2) + '%">' + (k === ks ? '<b>' + corto(v[k], { abrev: true }) + '</b>' : '') + '</span></span>' +
+        '<span class="cp-copa__anio" aria-hidden="true">' + (etiqueta ? "'" + String(a).slice(2) : '') + '</span></button>';
+    });
+    h += '</div>';
+
+    var prev = ks > 0 ? v[ks - 1] : null;
+    var iS = H.anios.indexOf(sel);
+    h += '<div class="cp-copa__lectura" aria-live="polite"><p class="cp-copa__lectura-anio">' + sel + '</p>';
+    h += '<p class="cp-copa__lectura-valor">' + corto(v[ks]) + '</p>';
+    h += '<p class="cp-copa__lectura-sub">' + (modo === 'real' ? 'Ajustado por inflación, a precios de ' + esc(H.baseTxt) : 'Pesos corrientes de ' + sel) + '</p>';
+    if (prev) h += '<p class="cp-copa__lectura-var cp-tono--' + (v[ks] >= prev ? 'pos' : 'neg') + '">' + pct(v[ks] / prev - 1) + ' contra ' + anios[ks - 1] + (modo === 'real' ? ' (ajustado por inflación)' : ' (pesos corrientes)') + '</p>';
+    h += '<dl class="cp-copa__comp">';
+    h += '<div><dt>Distribución secundaria</dt><dd>' + corto(val('copa_ds', sel), { abrev: true }) + '</dd></div>';
+    h += '<div><dt>Financiamiento Educativo</dt><dd>' + corto(val('copa_fe', sel), { abrev: true }) + '</dd></div>';
+    h += '<div><dt>Peso en los ingresos</dt><dd>' + pctSin(H.datos.copa[iS] / H.datos.ingresos[iS], 0) + '</dd></div>';
+    h += '</dl></div></div>';
+    return h;
+  }
+
+  // ------------------------------------------------------------------------
   // Composición del gasto (proporción o ajustada por inflación)
   // ------------------------------------------------------------------------
   function renderComposicion(H, estado) {
@@ -692,7 +750,7 @@
 
   return {
     renderFicha: renderFicha, normalizar: normalizar, resumenAnuncio: resumenAnuncio,
-    renderFunciones: renderFunciones, renderHistoria: renderHistoria, renderComposicion: renderComposicion,
+    renderFunciones: renderFunciones, renderHistoria: renderHistoria, renderComposicion: renderComposicion, renderCopa: renderCopa,
     renderRanking: renderRanking, renderTortasPr: renderTortasPr, renderFuncionesPr: renderFuncionesPr, renderDestacadas: renderDestacadas, renderPartidas: renderPartidas,
     num: num, conSigno: conSigno, pesos: pesos, pct: pct, pctSin: pctSin, corto: corto, signo: signo, esc: esc, flecha: flecha,
   };
