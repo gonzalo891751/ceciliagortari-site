@@ -60,11 +60,13 @@
                         <span class="navbar__mobile-tile-icono" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg></span>
                         <span class="navbar__mobile-tile-titulo">Proyectos legislativos</span>
                         <span class="navbar__mobile-tile-nota">Expedientes para descargar</span>
+                        <svg class="navbar__mobile-tile-flecha" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
                     </a>
                     <a href="/cuentas-publicas/" class="navbar__mobile-tile navbar__mobile-tile--cuentas"{% if '/cuentas-publicas/' in page.url %} aria-current="page"{% endif %}>
                         <span class="navbar__mobile-tile-icono" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="0.6"/><rect x="12" y="8" width="3" height="10" rx="0.6"/><rect x="17" y="5" width="3" height="13" rx="0.6"/></svg></span>
                         <span class="navbar__mobile-tile-titulo">Cuentas públicas</span>
                         <span class="navbar__mobile-tile-nota">Ingresos, gastos y Presupuesto {{ presupuestos.ultimo.anio }}</span>
+                        <svg class="navbar__mobile-tile-flecha" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
                     </a>
                 </li>
                 <li><a href="/"{% if page.url == '/' %} aria-current="page"{% endif %}>Inicio</a></li>
