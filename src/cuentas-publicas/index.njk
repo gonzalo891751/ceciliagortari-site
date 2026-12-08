@@ -2,7 +2,7 @@
 layout: layouts/base.njk
 title: "Cuentas públicas de Corrientes | Cecilia Gortari"
 ogImage: "https://ceciliagortari.com.ar/assets/img/og-cuentas-publicas.jpg"
-extraCSS: "/assets/css/cp.css?v=202612082300"
+extraCSS: "/assets/css/cp.css?v=202612091000"
 bodyClass: "cp-page"
 eleventyComputed:
   description: "{{ cuentas.portada.descripcion }} Cómo cerró cada año desde 2017, en qué se gasta, la deuda y el Presupuesto 2027, con los documentos oficiales."
@@ -293,24 +293,8 @@ eleventyComputed:
                     <li><i class="cp-leyenda__sup"></i>Superávit</li>
                     <li><i class="cp-leyenda__def"></i>Déficit</li>
                 </ul>
-                {%- set HI = c.historiaInicial %}
-                <div class="cp-hist__cuerpo">
-                    <div class="cp-hist__izq">
-                        <div class="cp-hist__herr">
-                            <p class="cp-hist__rango" data-cp-hist-rango>{{ HI.rango }}</p>
-                            <div class="cp-hist__botones" role="group" aria-label="Recorrer el gráfico">
-                                <button type="button" class="cp-hist__btn" data-cp-hist-acc="atras" aria-label="Años anteriores">‹</button>
-                                <button type="button" class="cp-hist__btn" data-cp-hist-acc="adelante" aria-label="Años siguientes" disabled>›</button>
-                                <button type="button" class="cp-hist__btn" data-cp-hist-acc="alejar" aria-label="Ver más años">−</button>
-                                <button type="button" class="cp-hist__btn" data-cp-hist-acc="acercar" aria-label="Ver menos años">+</button>
-                                <button type="button" class="cp-hist__btn cp-hist__btn--txt" data-cp-hist-acc="todo">Toda la serie</button>
-                            </div>
-                        </div>
-                        <div class="cp-linea__marco" data-cp-linea-marco>{{ HI.grafico | safe }}</div>
-                        <p class="cp-hist__ayuda">En el celular: pellizcá para ver más o menos años, estirá hacia arriba y hacia abajo para agrandar el gráfico y deslizá para recorrer el tiempo. Tocá un año para ver sus cifras.</p>
-                    </div>
-                    <div data-cp-hist-lectura>{{ HI.lectura | safe }}</div>
-                </div>
+                <div class="cp-hist__cuerpo" data-cp-hist-cuerpo>{{ c.historiaInicial | safe }}</div>
+                <p class="cp-hist__ayuda">Tocá un año para ver sus cifras. En el celular, deslizá el gráfico hacia los costados para recorrer los años.</p>
                 <p class="cp-nota">Fuente: Secretaría de Hacienda de la Nación, <a href="{{ H.url }}" rel="noopener" target="_blank">ejecución presupuestaria de Corrientes {{ H.anios[0] }}–{{ H.anios | last }}</a>. Inflación: <a href="{{ c.ipc.url }}" rel="noopener" target="_blank">IPC del INDEC</a>, promedio de cada año; hasta 2016, IPC del Gran Buenos Aires encadenado con la serie de inflación mensual del BCRA.</p>
             </div>
         </div>
@@ -332,6 +316,22 @@ eleventyComputed:
                     </div>
                 </div>
                 <div data-cp-copa-cuerpo>{{ c.copaInicial | safe }}</div>
+                {%- set CM = c.copaMensual %}
+                <div class="cp-copa-mes" data-cp-copa-mensual>
+                    <div class="cp-copa-mes__cabeza">
+                        <div>
+                            <h3 class="cp-sub">Mes a mes</h3>
+                            <p class="cp-copa-mes__bajada">Lo que la Nación transfirió cada mes, contra el mismo mes del año anterior. Último dato: {{ CM.hastaTxt }}.</p>
+                        </div>
+                        <label class="cp-select"><span>Año</span>
+                            <select data-cp-copa-mes-anio>
+                                {%- for a in CM.anios | reverse %}<option value="{{ a }}"{% if loop.first %} selected{% endif %}>{{ a }}</option>{%- endfor %}
+                            </select>
+                        </label>
+                    </div>
+                    <div class="cp-copa-mes__cuerpo" data-cp-copa-mes-cuerpo>{{ c.copaMensualInicial | safe }}</div>
+                    <p class="cp-nota">Debajo de cada mes, la variación contra el mismo mes del año anterior. Fuente: Dirección Nacional de Asuntos Provinciales, <a href="{{ CM.pagina }}" rel="noopener" target="_blank">Recursos de Origen Nacional, información consolidada mensual</a> (transferencias del mes: coparticipación, Financiamiento Educativo y compensación del Consenso Fiscal). Puede diferir levemente de lo que registra la Provincia en sus cuentas.</p>
+                </div>
                 <p class="cp-nota">Coparticipación federal: distribución secundaria (incluida la compensación del Consenso Fiscal) más el Financiamiento Educativo (Ley 26.075). Fuente: Secretaría de Hacienda de la Nación, <a href="{{ H.url }}" rel="noopener" target="_blank">ejecución presupuestaria de Corrientes {{ H.anios[0] }}–{{ H.anios | last }}</a>; {{ c.cliente.copaParcial.anioB if c.cliente.copaParcial }}: cuadros de la Contaduría General de la Provincia. Ajustado por inflación: IPC del INDEC, a precios de {{ c.ipc.baseTxt }}.</p>
             </div>
         </div>
@@ -514,5 +514,5 @@ eleventyComputed:
     </main>
 
     <script type="application/json" id="cp-datos">{{ c.clienteJson | safe }}</script>
-    <script defer src="/assets/js/cp-render.js?v=202612082300"></script>
-    <script defer src="/assets/js/cp.js?v=202612082300"></script>
+    <script defer src="/assets/js/cp-render.js?v=202612091000"></script>
+    <script defer src="/assets/js/cp.js?v=202612091000"></script>

@@ -17,6 +17,7 @@ El diseño no se toca para actualizar. Todo sale de los archivos de `datos/cuent
 | `meta.json` | Fecha editorial de revisión (`revisado`) y unidad. |
 | `serie-mecon/clasificacion-economica.json` | Serie anual 2005–AAAA de Nación (ingresos, gastos, sueldos, obra pública, coparticipación…). Gráficos «¿La Provincia tiene más o menos plata que antes?» y «De cada $100». |
 | `serie-mecon/finalidad-funcion.json` | Serie anual 2005–AAAA de Nación del gasto por finalidad y función. Gráfico «¿En qué se gasta la plata?». |
+| `coparticipacion-mensual.json` | Coparticipación federal mes a mes (DNAP, desde 2005): «Mes a mes» de la sección 06. |
 | `ipc-indec.json` | IPC nacional mensual del INDEC (base dic-2016). Pasa todo a «pesos de hoy». |
 | `../presupuestos/AAAA.json` | Un presupuesto por año, con cada cifra y su página de las planillas. Genera `/cuentas-publicas/presupuesto-AAAA/`. |
 
@@ -73,6 +74,17 @@ python scripts/cuentas/extraer_ipc.py serie_ipc_divisiones.csv --bcra inflacion_
 - `inflacion_mensual_bcra.json`: <https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/27?desde=2004-01-01&hasta=2016-12-31&limit=3000> (variación mensual del IPC del INDEC, Gran Buenos Aires hasta 2016). Se usa para encadenar 2005–2016 hacia atrás desde diciembre de 2016 = 100.
 
 Lo «ajustado por inflación» pasa solo al último mes publicado.
+
+## Coparticipación mensual (cada mes, cuando la DNAP publica el mes anterior)
+
+1. Bajar la «Información consolidada» del año en curso desde [Recursos de Origen Nacional](https://www.argentina.gob.ar/economia/sechacienda/asuntosprovinciales/ron) (una hoja por mes).
+2. Extraer solo ese año y conservar el resto:
+   ```
+   python scripts/cuentas/extraer_copa_mensual.py 2026=informacion_consolidada_2026_9.xlsx --existente datos/cuentas-de-corrientes/coparticipacion-mensual.json > /tmp/copa.json
+   ```
+   y reemplazar `datos/cuentas-de-corrientes/coparticipacion-mensual.json` por `/tmp/copa.json`.
+3. Las planillas hasta 2022 vienen en miles de pesos y desde 2023 en millones: el extractor lo convierte. El build compara cada año completo con la serie anual del MECON y frena si difiere más de 10 % (señal de que cambió la unidad o la columna).
+4. Actualizar también el IPC (ver arriba): un mes sin IPC se muestra en pesos corrientes y con la barra rayada.
 
 ## Nuevo año en las series del MECON (una vez por año, cuando Nación publica el cuarto trimestre)
 

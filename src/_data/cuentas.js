@@ -631,6 +631,32 @@ function construir() {
     historia,
   };
   const anioInicial = ultimoCierre.anio;
+
+  // Coparticipación mensual (DNAP): validada contra la serie anual del MECON
+  const cm = leer('coparticipacion-mensual.json');
+  const copaAnual = historia.datos.copa;
+  const aniosM = [...new Set(Object.keys(cm.mensual).map((k) => Number(k.slice(0, 4))))].sort((a, b) => a - b);
+  const copaMensual = { anios: aniosM, v: {}, f: {}, baseTxt: ipc.baseTxt, hasta: cm.hasta, pagina: cm.pagina, archivos: cm.archivos };
+  for (const y of aniosM) {
+    copaMensual.v[y] = [];
+    copaMensual.f[y] = [];
+    for (let m = 1; m <= 12; m++) {
+      const x = cm.mensual[`${y}-${String(m).padStart(2, '0')}`];
+      copaMensual.v[y].push(x ? x.total : null);
+      const im = ipc.mes(y, m);
+      copaMensual.f[y].push(x && im ? Math.round((ipc.valorBase / im) * 1e6) / 1e6 : null);
+    }
+    const completos = copaMensual.v[y].filter((x) => x !== null).length === 12;
+    const i = historia.anios.indexOf(y);
+    if (completos && i >= 0) {
+      const suma = copaMensual.v[y].reduce((a, b) => a + b, 0);
+      const r = suma / copaAnual[i];
+      if (r < 0.9 || r > 1.1) fallar(`coparticipacion-mensual.json: ${y} suma ${suma.toFixed(1)} y la serie anual del MECON ${copaAnual[i]} (¿cambió la unidad de la planilla?)`);
+    }
+  }
+  const [hy, hm] = cm.hasta.split('-').map(Number);
+  copaMensual.hastaTxt = `${MESES[hm - 1]} de ${hy}`;
+  cliente.copaMensual = copaMensual;
   const fc = filasCambio.find((f) => f.id === 'copa');
   const copaParcial = fc ? { mes: ult.mes, anioA: comp.anio, anioB: ult.anio, real: fc.real, nom: fc.nom } : null;
   cliente.copaParcial = copaParcial;
@@ -653,9 +679,11 @@ function construir() {
     clienteJson: JSON.stringify(cliente).replace(/</g, '\\u003c'),
     fichaInicial: render.renderFicha(cliente, { anio: anioInicial }),
     funcionesInicial: render.renderFunciones(funciones, { anio: funciones.anios[funciones.anios.length - 1], modo: 'pct', grupo: 'educacion' }).html,
-    historiaInicial: render.renderHistoria(historia, { serie: 'total', ancho: 1000, alto: 380 }),
+    historiaInicial: render.renderHistoria(historia, { serie: 'total' }),
     composicionInicial: render.renderComposicion(historia, { modo: 'pct' }),
     copaInicial: render.renderCopa(historia, copaParcial, { modo: 'real' }),
+    copaMensual,
+    copaMensualInicial: render.renderCopaMensual(copaMensual, { modo: 'real' }).html,
     publico: JSON.stringify({
       titulo: 'Cuentas públicas de Corrientes · datos de ceciliagortari.com.ar/cuentas-publicas/',
       revisado: meta.revisado,

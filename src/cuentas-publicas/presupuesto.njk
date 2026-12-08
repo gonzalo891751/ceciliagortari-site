@@ -5,7 +5,7 @@ pagination:
   size: 1
   alias: pr
 permalink: "/cuentas-publicas/presupuesto-{{ pr.anio }}/"
-extraCSS: "/assets/css/cp.css?v=202612082100"
+extraCSS: "/assets/css/cp.css?v=202612091000"
 bodyClass: "cp-page pr-page"
 eleventyComputed:
   ogImage: "https://ceciliagortari.com.ar/assets/img/og-presupuesto-{{ pr.anio }}.jpg"
@@ -122,7 +122,7 @@ eleventyComputed:
                 <h2 class="cp-sec__titulo" id="pr-min-titulo">Distribución por ministerio</h2>
                 <p class="cp-sec__lead">Participación de cada ministerio y poder del Estado en el presupuesto de la Administración Central ({{ pr.totAc0Txt }} en {{ pr.base }}; {{ pr.totAc1Txt }} en {{ pr.anio }}). Tocá una porción para compararla.</p>
             </header>
-            <div class="pr-tortas-caja" data-pr-tortas>{{ pr.inicial.tortas | safe }}</div>
+            <div class="pr-tortas-caja" data-pr-tortas="min">{{ pr.inicial.tortas | safe }}</div>
 
             <div class="pr-bloque" data-pr-ranking>
                 <div class="pr-controles">
@@ -179,9 +179,9 @@ eleventyComputed:
             <header class="cp-sec__cabeza">
                 <p class="cp-sec__num" aria-hidden="true">03</p>
                 <h2 class="cp-sec__titulo" id="pr-areas-titulo">Gasto por finalidad y función</h2>
-                <p class="cp-sec__lead">El mismo presupuesto ordenado según para qué se usa, sin importar qué ministerio lo gasta.</p>
+                <p class="cp-sec__lead">El mismo presupuesto ordenado según para qué se usa, sin importar qué ministerio lo gasta ({{ pr.resumen.total0Txt }} en {{ pr.base }}; {{ pr.resumen.totalTxt }} en {{ pr.anio }}). Tocá una porción para compararla.</p>
             </header>
-            <div class="pr-destacadas" data-pr-destacadas>{{ pr.inicial.destacadas | safe }}</div>
+            <div class="pr-tortas-caja" data-pr-tortas="fun">{{ pr.inicial.tortasFun | safe }}</div>
             <div class="pr-bloque" data-pr-funciones>
                 <div class="pr-controles">
                     <div class="cp-seg" role="group" aria-label="Medida">
@@ -330,5 +330,5 @@ eleventyComputed:
     </main>
 
     <script type="application/json" id="pr-datos">{{ pr.clienteJson | safe }}</script>
-    <script defer src="/assets/js/cp-render.js?v=202612082100"></script>
-    <script defer src="/assets/js/presupuesto.js?v=202612082100"></script>
+    <script defer src="/assets/js/cp-render.js?v=202612091000"></script>
+    <script defer src="/assets/js/presupuesto.js?v=202612091000"></script>

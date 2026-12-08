@@ -407,101 +407,102 @@
     return '$' + num(v / 1000, 0) + ' mil M';
   }
 
-  /**
-   * Líneas en el tiempo, ajustadas por inflación.
-   * estado: { serie, anio, n (años visibles), fin (último año visible), ancho y alto en píxeles }.
-   * El eje vertical se ajusta a los años visibles, así las diferencias se ven grandes.
-   */
+  // ------------------------------------------------------------------------
+  // Evolución en el tiempo (ajustado por inflación): líneas + franja de resultado
+  // ------------------------------------------------------------------------
   function renderHistoria(H, estado) {
     var s = H.series.filter(function (x) { return x.id === estado.serie; })[0] || H.series[0];
-    var todos = H.anios.filter(function (a) { return H.factor[a]; });
-    var total = todos.length;
-    var n = Math.max(4, Math.min(total, estado.n || 11));
-    var iFin = estado.fin && todos.indexOf(estado.fin) >= 0 ? todos.indexOf(estado.fin) : total - 1;
-    iFin = Math.max(n - 1, iFin);
-    var anios = todos.slice(iFin - n + 1, iFin + 1);
+    var anios = H.anios.filter(function (a) { return H.factor[a]; });
     var lineas = s.lineas.map(function (l) {
       return { nombre: l.nombre, clase: l.clase, v: anios.map(function (a) { return H.datos[l.id][H.anios.indexOf(a)] * H.factor[a]; }) };
     });
+    var dos = lineas.length === 2;
     var vals = [];
     lineas.forEach(function (l) { vals = vals.concat(l.v); });
     var vmax = Math.max.apply(null, vals), vmin = Math.min.apply(null, vals);
-    var holgura = Math.max((vmax - vmin) * 0.12, vmax * 0.02);
-    var paso = pasoLindo((vmax - vmin + 2 * holgura) / 4);
-    var y0 = Math.max(0, Math.floor((vmin - holgura) / paso) * paso);
-    var y1 = Math.ceil((vmax + holgura) / paso) * paso;
-
-    var W = Math.max(300, Math.round(estado.ancho || 1000));
-    var Hh = Math.max(200, Math.round(estado.alto || 380));
-    var ml = 8, mr = 10, mt = 14, mb = 28;
-    var X = function (k) { return ml + 14 + (anios.length === 1 ? 0 : (k / (anios.length - 1)) * (W - ml - mr - 84)); };
-    var Y = function (v) { return mt + (1 - (v - y0) / (y1 - y0)) * (Hh - mt - mb); };
-    var sel = estado.anio && todos.indexOf(estado.anio) >= 0 ? estado.anio : todos[total - 1];
+    var paso = pasoLindo((vmax - vmin) / 5);
+    var y0 = dos ? Math.max(0, Math.floor(vmin * 0.96 / paso) * paso) : 0;
+    var y1 = Math.ceil(vmax * 1.03 / paso) * paso;
+    var W = Math.max(760, anios.length * 46 + 40), ml = 10, mr = 12;
+    var altoL = 360, mt = 14, gapEje = 26, altoR = dos ? 96 : 0, sep = dos ? 18 : 0;
+    var Hh = mt + altoL + gapEje + sep + altoR + (dos ? 8 : 0);
+    var X = function (k) { return ml + 18 + (k / (anios.length - 1)) * (W - ml - mr - 90); };
+    var Y = function (v) { return mt + (1 - (v - y0) / (y1 - y0)) * altoL; };
+    var sel = estado.anio && anios.indexOf(estado.anio) >= 0 ? estado.anio : anios[anios.length - 1];
     var ks = anios.indexOf(sel);
 
-    var g = '<svg class="cp-linea" width="' + W + '" height="' + Hh + '" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="' +
-      esc(s.nombre + ', ajustado por inflación, ' + anios[0] + ' a ' + anios[anios.length - 1] + ': ' + anios.map(function (a, k) { return a + ' ' + lineas.map(function (l) { return l.nombre + ' ' + corto(l.v[k]); }).join(', '); }).join('; ')) + '">';
+    var h = '<div class="cp-linea__scroll" data-cp-linea-scroll><svg class="cp-linea" viewBox="0 0 ' + W + ' ' + Hh + '" style="min-width:' + Math.min(W, 880) + 'px" role="img" aria-label="' +
+      esc(s.nombre + ', ajustado por inflación: ' + anios.map(function (a, k) { return a + ' ' + lineas.map(function (l) { return l.nombre + ' ' + corto(l.v[k]); }).join(', '); }).join('; ')) + '">';
     for (var gy = y0; gy <= y1 + paso / 1000; gy += paso) {
       var yy = Y(gy).toFixed(1);
-      g += '<line class="cp-linea__grilla" x1="' + ml + '" x2="' + (W - mr) + '" y1="' + yy + '" y2="' + yy + '"></line>';
-      if (gy > y0 || y0 === 0) g += '<text class="cp-linea__eje" x="' + (W - mr) + '" y="' + (Number(yy) - 5) + '" text-anchor="end">' + ejeTxt(gy) + '</text>';
+      h += '<line class="cp-linea__grilla" x1="' + ml + '" x2="' + (W - mr) + '" y1="' + yy + '" y2="' + yy + '"></line>';
+      if (gy > 0) h += '<text class="cp-linea__eje" x="' + (W - mr) + '" y="' + (Number(yy) - 5) + '" text-anchor="end">' + ejeTxt(gy) + '</text>';
     }
     var pts = function (v) { return v.map(function (x, k) { return X(k).toFixed(1) + ',' + Y(x).toFixed(1); }).join(' '); };
-    if (lineas.length === 2) {
+    if (dos) {
       var A = lineas[0].v, B = lineas[1].v;
       var poly = function (p, clase) { return '<polygon class="cp-linea__franja cp-linea__franja--' + clase + '" points="' + p.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ') + '"></polygon>'; };
       for (var k = 0; k < anios.length - 1; k++) {
         var d0 = A[k] - B[k], d1 = A[k + 1] - B[k + 1];
         if ((d0 >= 0) === (d1 >= 0)) {
-          g += poly([[X(k), Y(A[k])], [X(k + 1), Y(A[k + 1])], [X(k + 1), Y(B[k + 1])], [X(k), Y(B[k])]], d0 + d1 >= 0 ? 'pos' : 'neg');
+          h += poly([[X(k), Y(A[k])], [X(k + 1), Y(A[k + 1])], [X(k + 1), Y(B[k + 1])], [X(k), Y(B[k])]], d0 + d1 >= 0 ? 'pos' : 'neg');
         } else {
           var t = d0 / (d0 - d1);
           var xc = X(k) + t * (X(k + 1) - X(k));
           var yc = Y(A[k] + t * (A[k + 1] - A[k]));
-          g += poly([[X(k), Y(A[k])], [xc, yc], [X(k), Y(B[k])]], d0 >= 0 ? 'pos' : 'neg');
-          g += poly([[xc, yc], [X(k + 1), Y(A[k + 1])], [X(k + 1), Y(B[k + 1])]], d1 >= 0 ? 'pos' : 'neg');
+          h += poly([[X(k), Y(A[k])], [xc, yc], [X(k), Y(B[k])]], d0 >= 0 ? 'pos' : 'neg');
+          h += poly([[xc, yc], [X(k + 1), Y(A[k + 1])], [X(k + 1), Y(B[k + 1])]], d1 >= 0 ? 'pos' : 'neg');
         }
       }
     } else {
       var l0 = lineas[0];
-      g += '<polygon class="cp-linea__area cp-linea__area--' + l0.clase + '" points="' + X(0).toFixed(1) + ',' + Y(y0).toFixed(1) + ' ' + pts(l0.v) + ' ' + X(anios.length - 1).toFixed(1) + ',' + Y(y0).toFixed(1) + '"></polygon>';
+      h += '<polygon class="cp-linea__area cp-linea__area--' + l0.clase + '" points="' + X(0).toFixed(1) + ',' + Y(y0).toFixed(1) + ' ' + pts(l0.v) + ' ' + X(anios.length - 1).toFixed(1) + ',' + Y(y0).toFixed(1) + '"></polygon>';
     }
-    if (ks >= 0) g += '<line class="cp-linea__guia" x1="' + X(ks).toFixed(1) + '" x2="' + X(ks).toFixed(1) + '" y1="' + mt + '" y2="' + (Hh - mb) + '"></line>';
+    h += '<line class="cp-linea__guia" x1="' + X(ks).toFixed(1) + '" x2="' + X(ks).toFixed(1) + '" y1="' + mt + '" y2="' + (mt + altoL) + '"></line>';
     lineas.forEach(function (l) {
-      g += '<polyline class="cp-linea__trazo cp-linea__trazo--' + l.clase + '" points="' + pts(l.v) + '"></polyline>';
+      h += '<polyline class="cp-linea__trazo cp-linea__trazo--' + l.clase + '" points="' + pts(l.v) + '"></polyline>';
       l.v.forEach(function (v, k2) {
-        g += '<circle class="cp-linea__punto cp-linea__punto--' + l.clase + (k2 === ks ? ' is-sel' : '') + '" cx="' + X(k2).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="' + (k2 === ks ? 6 : 4) + '"></circle>';
+        h += '<circle class="cp-linea__punto cp-linea__punto--' + l.clase + (k2 === ks ? ' is-sel' : '') + '" cx="' + X(k2).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="' + (k2 === ks ? 6 : 3.5) + '"></circle>';
       });
     });
-    var corto2 = (W - ml - mr - 84) / Math.max(1, anios.length - 1) < 44;
+    // Años
+    var yAnio = mt + altoL + 18;
     anios.forEach(function (a, k2) {
-      g += '<text class="cp-linea__anio' + (k2 === ks ? ' is-sel' : '') + '" x="' + X(k2).toFixed(1) + '" y="' + (Hh - 8) + '" text-anchor="middle">' + (corto2 ? "'" + String(a).slice(2) : a) + '</text>';
+      h += '<text class="cp-linea__anio' + (k2 === ks ? ' is-sel' : '') + '" x="' + X(k2).toFixed(1) + '" y="' + yAnio + '" text-anchor="middle">' + "'" + String(a).slice(2) + '</text>';
+    });
+    // Franja de resultado: superávit hacia arriba, déficit hacia abajo
+    if (dos) {
+      var r0 = mt + altoL + gapEje + sep;
+      var res = anios.map(function (a, k3) { return lineas[0].v[k3] - lineas[1].v[k3]; });
+      var mxr = Math.max.apply(null, res.map(Math.abs));
+      var cero = r0 + altoR / 2;
+      var ancho = Math.min(26, (W - ml - mr - 90) / anios.length * 0.6);
+      h += '<text class="cp-linea__titres" x="' + ml + '" y="' + (r0 - 6) + '">Resultado de cada año</text>';
+      h += '<line class="cp-linea__cero" x1="' + ml + '" x2="' + (W - mr) + '" y1="' + cero + '" y2="' + cero + '"></line>';
+      res.forEach(function (r, k4) {
+        var hgt = Math.max(1.5, Math.abs(r) / mxr * (altoR / 2 - 4));
+        h += '<rect class="cp-linea__res cp-linea__res--' + (r >= 0 ? 'pos' : 'neg') + (k4 === ks ? ' is-sel' : '') + '" x="' + (X(k4) - ancho / 2).toFixed(1) + '" y="' + (r >= 0 ? cero - hgt : cero).toFixed(1) + '" width="' + ancho.toFixed(1) + '" height="' + hgt.toFixed(1) + '" rx="3"></rect>';
+      });
+    }
+    // Zonas para tocar
+    anios.forEach(function (a, k2) {
       var x0 = k2 === 0 ? 0 : (X(k2 - 1) + X(k2)) / 2;
       var x1 = k2 === anios.length - 1 ? W : (X(k2) + X(k2 + 1)) / 2;
-      g += '<rect class="cp-linea__zona" x="' + x0.toFixed(1) + '" y="0" width="' + (x1 - x0).toFixed(1) + '" height="' + Hh + '" data-cp-anio-hist="' + a + '"></rect>';
+      h += '<rect class="cp-linea__zona" x="' + x0.toFixed(1) + '" y="0" width="' + (x1 - x0).toFixed(1) + '" height="' + Hh + '" data-cp-anio-hist="' + a + '"><title>' + a + '</title></rect>';
     });
-    g += '</svg>';
+    h += '</svg></div>';
 
-    // Lectura del año elegido (sobre la serie completa)
-    var kt = todos.indexOf(sel);
-    var valor = function (l, k3) { return H.datos[l.id][H.anios.indexOf(todos[k3])] * H.factor[todos[k3]]; };
-    var lec = '<div class="cp-hist__lectura" aria-live="polite"><p class="cp-hist__lectura-anio">' + sel + '</p><dl>';
-    s.lineas.forEach(function (l) {
-      var v = valor(l, kt);
-      lec += '<div class="cp-hist__lectura-fila cp-hist__lectura-fila--' + l.clase + '"><dt>' + esc(l.nombre) + '</dt><dd>' + corto(v) +
-        (kt > 0 ? '<small>' + pct(v / valor(l, kt - 1) - 1) + ' contra ' + todos[kt - 1] + ' · ' + pct(v / valor(l, 0) - 1) + ' contra ' + todos[0] + '</small>' : '') + '</dd></div>';
+    h += '<div class="cp-hist__lectura" aria-live="polite"><p class="cp-hist__lectura-anio">' + sel + '</p><dl>';
+    lineas.forEach(function (l) {
+      h += '<div class="cp-hist__lectura-fila cp-hist__lectura-fila--' + l.clase + '"><dt>' + esc(l.nombre) + '</dt><dd>' + corto(l.v[ks]) +
+        (ks > 0 ? '<small>' + pct(l.v[ks] / l.v[ks - 1] - 1) + ' contra ' + anios[ks - 1] + ' · ' + pct(l.v[ks] / l.v[0] - 1) + ' contra ' + anios[0] + '</small>' : '') + '</dd></div>';
     });
-    if (s.lineas.length === 2) {
-      var res = valor(s.lineas[0], kt) - valor(s.lineas[1], kt);
-      lec += '<div class="cp-hist__lectura-res cp-tono--' + (res >= 0 ? 'pos' : 'neg') + '"><dt>' + (res >= 0 ? 'Superávit' : 'Déficit') + '</dt><dd>' + corto(Math.abs(res)) + '</dd></div>';
+    if (dos) {
+      var rr = lineas[0].v[ks] - lineas[1].v[ks];
+      h += '<div class="cp-hist__lectura-res cp-tono--' + (rr >= 0 ? 'pos' : 'neg') + '"><dt>' + (rr >= 0 ? 'Superávit' : 'Déficit') + '</dt><dd>' + corto(Math.abs(rr)) + '</dd></div>';
     }
-    lec += '</dl><p class="cp-hist__lectura-nota">Ajustado por inflación, a precios de ' + esc(H.baseTxt) + '.</p></div>';
-
-    return {
-      grafico: g, lectura: lec, n: n, total: total, fin: todos[iFin],
-      rango: anios[0] + '–' + anios[anios.length - 1], completo: n === total,
-      puedeAtras: iFin - n + 1 > 0, puedeAdelante: iFin < total - 1,
-    };
+    h += '</dl><p class="cp-hist__lectura-nota">Ajustado por inflación, a precios de ' + esc(H.baseTxt) + '.</p></div>';
+    return h;
   }
 
   // ------------------------------------------------------------------------
@@ -560,6 +561,88 @@
     h += '<div><dt>Peso en los ingresos</dt><dd>' + pctSin(H.datos.copa[iS] / H.datos.ingresos[iS], 0) + '</dd></div>';
     h += '</dl></div></div>';
     return h;
+  }
+
+  // ------------------------------------------------------------------------
+  // Coparticipación mes a mes (DNAP): cada mes contra el mismo mes del año anterior
+  // ------------------------------------------------------------------------
+  var MES_L = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+  var MES_N = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+  function renderCopaMensual(M, estado) {
+    var modo = estado.modo === 'nom' ? 'nom' : 'real';
+    var anio = estado.anio && M.v[estado.anio] ? estado.anio : M.anios[M.anios.length - 1];
+    var ant = M.v[anio - 1] ? anio - 1 : null;
+    var dato = function (y, m) {
+      var x = M.v[y] ? M.v[y][m] : null;
+      if (x === null || x === undefined) return null;
+      if (modo === 'nom') return x;
+      var f = M.f[y][m];
+      return f ? x * f : null;
+    };
+    var actual = [], previo = [];
+    for (var m = 0; m < 12; m++) { actual.push(dato(anio, m)); previo.push(ant ? dato(ant, m) : null); }
+    var hayNom = M.v[anio].map(function (x) { return x !== null && x !== undefined; });
+    var ultimoMes = hayNom.lastIndexOf(true);
+    var ultimoReal = actual.map(function (x) { return x !== null; }).lastIndexOf(true);
+    var porDefecto = modo === 'real' && ultimoReal >= 0 ? ultimoReal : ultimoMes;
+    var sel = estado.mes !== undefined && estado.mes !== null && hayNom[estado.mes] ? estado.mes : porDefecto;
+    var mx = Math.max.apply(null, actual.concat(previo).filter(function (x) { return x !== null; }));
+    var paso = pasoLindo(mx / 4);
+    var tope = Math.ceil(mx / paso) * paso;
+    var varDe = function (k) {
+      if (!ant) return null;
+      var a = M.v[anio][k], b = M.v[ant][k];
+      if (a === null || a === undefined || !b) return null;
+      if (modo === 'nom') return a / b - 1;
+      var fa = M.f[anio][k], fb = M.f[ant][k];
+      return fa && fb ? (a * fa) / (b * fb) - 1 : null;
+    };
+
+    var h = '<div class="cp-copa-mes__izq">';
+    if (ant) h += '<ul class="cp-leyenda cp-copa-mes__ley"><li><i class="cp-copa-mes__i-ant"></i>' + ant + '</li><li><i class="cp-copa-mes__i-act"></i>' + anio + '</li></ul>';
+    h += '<div class="cp-copa-mes__graf" role="group" aria-label="Coparticipación mensual ' + anio + (ant ? ' contra ' + ant : '') + '. Tocá un mes para ver su detalle.">';
+    h += '<div class="cp-copa__grillas cp-copa-mes__grillas" aria-hidden="true">';
+    for (var g = paso; g <= tope + paso / 1000; g += paso) h += '<span class="cp-copa__grilla" style="bottom:' + (g / tope * 100).toFixed(2) + '%"><b>' + ejeTxt(g) + '</b></span>';
+    h += '</div>';
+    for (var k = 0; k < 12; k++) {
+      var a = actual[k], b = previo[k], vr = varDe(k);
+      var pendiente = hayNom[k] && a === null;
+      h += '<button type="button" class="cp-copa-mes__mes' + (k === sel ? ' is-sel' : '') + '"' + (hayNom[k] ? ' data-cp-copa-mes="' + k + '"' : ' disabled') + ' aria-pressed="' + (k === sel) + '" aria-label="' + MES_N[k] + ' ' + anio + (a !== null ? ': ' + corto(a) : '') + (vr !== null ? ', ' + pct(vr) + ' contra ' + MES_N[k] + ' ' + ant : '') + '">' +
+        '<span class="cp-copa-mes__pista" aria-hidden="true">' +
+        (ant ? '<span class="cp-copa-mes__barra cp-copa-mes__barra--ant" style="height:' + (b ? Math.max(0.6, b / tope * 100) : 0).toFixed(2) + '%"></span>' : '') +
+        '<span class="cp-copa-mes__barra cp-copa-mes__barra--act' + (pendiente ? ' is-pend' : '') + '" style="height:' + (a ? Math.max(0.6, a / tope * 100) : (pendiente ? 4 : 0)).toFixed(2) + '%"></span></span>' +
+        '<span class="cp-copa-mes__letra" aria-hidden="true">' + MES_L[k] + '</span>' +
+        '<span class="cp-copa-mes__var' + (vr === null || Math.round(vr * 100) === 0 ? '' : vr > 0 ? ' cp-tono--pos' : ' cp-tono--neg') + '" aria-hidden="true">' + (vr === null ? '' : Math.round(vr * 100) === 0 ? '0%' : (vr > 0 ? '+' : '−') + num(Math.abs(vr) * 100, 0) + '%') + '</span></button>';
+    }
+    h += '</div></div>';
+
+    // Lectura del mes elegido y acumulado del año
+    var a1 = actual[sel], b1 = previo[sel], v1 = varDe(sel);
+    var vNom = ant && M.v[ant][sel] ? M.v[anio][sel] / M.v[ant][sel] - 1 : null;
+    var acA = 0, acB = 0, acAR = 0, acBR = 0, ok = true, okR = true, hasta = -1;
+    for (var j = 0; j <= sel; j++) {
+      var na = M.v[anio][j], nb = ant ? M.v[ant][j] : null;
+      if (na === null || na === undefined || !nb) { ok = false; break; }
+      acA += na; acB += nb; hasta = j;
+      if (M.f[anio][j] && M.f[ant][j]) { acAR += na * M.f[anio][j]; acBR += nb * M.f[ant][j]; } else okR = false;
+    }
+    h += '<div class="cp-copa__lectura cp-copa-mes__lectura" aria-live="polite">';
+    h += '<p class="cp-copa__lectura-anio">' + MES_N[sel].charAt(0).toUpperCase() + MES_N[sel].slice(1) + ' ' + anio + '</p>';
+    h += '<p class="cp-copa__lectura-valor">' + (a1 !== null ? corto(a1) : corto(M.v[anio][sel])) + '</p>';
+    h += '<p class="cp-copa__lectura-sub">' + (modo === 'real' && a1 !== null ? 'Ajustado por inflación, a precios de ' + esc(M.baseTxt) : 'Pesos corrientes') + (modo === 'real' && a1 === null ? ' · el IPC de ese mes todavía no se publicó' : '') + '</p>';
+    if (ant) {
+      h += '<dl class="cp-copa__comp">';
+      h += '<div><dt>' + MES_N[sel].charAt(0).toUpperCase() + MES_N[sel].slice(1) + ' ' + ant + '</dt><dd>' + (b1 !== null ? corto(b1, { abrev: true }) : corto(M.v[ant][sel], { abrev: true })) + '</dd></div>';
+      h += '<div><dt>Variación ajustada por inflación</dt><dd class="' + (v1 === null ? '' : v1 >= 0 ? 'cp-tono--pos' : 'cp-tono--neg') + '">' + (modo === 'real' ? (v1 === null ? 'IPC pendiente' : pct(v1)) : (M.f[anio][sel] && M.f[ant][sel] ? pct((M.v[anio][sel] * M.f[anio][sel]) / (M.v[ant][sel] * M.f[ant][sel]) - 1) : 'IPC pendiente')) + '</dd></div>';
+      h += '<div><dt>Variación en pesos corrientes</dt><dd>' + (vNom === null ? '—' : pct(vNom)) + '</dd></div>';
+      if (ok && hasta > 0) {
+        h += '<div class="cp-copa-mes__acum"><dt>Acumulado enero–' + MES_N[hasta] + ' contra ' + ant + '</dt><dd class="' + (okR ? (acAR >= acBR ? 'cp-tono--pos' : 'cp-tono--neg') : '') + '">' + (okR ? pct(acAR / acBR - 1) + ' <small>ajustado</small>' : pct(acA / acB - 1) + ' <small>en pesos</small>') + '</dd></div>';
+      }
+      h += '</dl>';
+    }
+    h += '</div>';
+    return { html: h, anio: anio };
   }
 
   // ------------------------------------------------------------------------
@@ -688,8 +771,8 @@
     return h + '</ol>';
   }
 
-  function tortaSvg(T, clave, sel, anio) {
-    var h = '<svg viewBox="0 0 220 220" role="group" aria-label="Distribución por ministerio ' + anio + '">';
+  function tortaSvg(T, clave, sel, anio, etiqueta) {
+    var h = '<svg viewBox="0 0 220 220" role="group" aria-label="' + esc(etiqueta || 'Distribución por ministerio') + ' ' + anio + '">';
     var a = -90;
     T.forEach(function (t) {
       var share = t[clave];
@@ -714,8 +797,8 @@
     var d = Math.round(t.s1 * 1000) - Math.round(t.s0 * 1000);
     var h = '<div class="pr-tortas">';
     h += '<p class="pr-tortas__lectura"><i style="background:' + t.color + '"></i><strong>' + esc(t.nombre) + '</strong>: ' + pctSin(t.s0) + ' en ' + C.base + ' → <strong class="' + (d > 0 ? 'cp-tono--pos' : d < 0 ? 'cp-tono--neg' : '') + '">' + pctSin(t.s1) + '</strong> en ' + C.anio + ' <span>(' + conSigno(d / 10, 1) + ' puntos)</span></p>';
-    h += '<div class="pr-tortas__par"><figure class="pr-tortas__una">' + tortaSvg(T, 's0', sel, C.base) + '<figcaption>' + C.base + '</figcaption></figure>';
-    h += '<figure class="pr-tortas__una">' + tortaSvg(T, 's1', sel, C.anio) + '<figcaption>' + C.anio + '</figcaption></figure></div>';
+    h += '<div class="pr-tortas__par"><figure class="pr-tortas__una">' + tortaSvg(T, 's0', sel, C.base, C.etiqueta) + '<figcaption>' + C.base + '</figcaption></figure>';
+    h += '<figure class="pr-tortas__una">' + tortaSvg(T, 's1', sel, C.anio, C.etiqueta) + '<figcaption>' + C.anio + '</figcaption></figure></div>';
     h += '<ol class="pr-tortas__leyenda">';
     T.forEach(function (x) {
       var dd = Math.round(x.s1 * 1000) - Math.round(x.s0 * 1000);
@@ -750,7 +833,7 @@
 
   return {
     renderFicha: renderFicha, normalizar: normalizar, resumenAnuncio: resumenAnuncio,
-    renderFunciones: renderFunciones, renderHistoria: renderHistoria, renderComposicion: renderComposicion, renderCopa: renderCopa,
+    renderFunciones: renderFunciones, renderHistoria: renderHistoria, renderComposicion: renderComposicion, renderCopa: renderCopa, renderCopaMensual: renderCopaMensual,
     renderRanking: renderRanking, renderTortasPr: renderTortasPr, renderFuncionesPr: renderFuncionesPr, renderDestacadas: renderDestacadas, renderPartidas: renderPartidas,
     num: num, conSigno: conSigno, pesos: pesos, pct: pct, pctSin: pctSin, corto: corto, signo: signo, esc: esc, flecha: flecha,
   };

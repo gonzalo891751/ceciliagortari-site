@@ -106,6 +106,27 @@ function armar(d, archivo) {
     })).sort((x, y) => y.p1 - x.p1),
   })).sort((x, y) => y.p1 - x.p1);
   const fn = (c) => d.funciones.find((x) => x.codigo === c);
+  // Torta por finalidad y función: grupos que suman el total
+  const GRUPOS_FUN = [
+    { id: 'g100', nombre: 'Administración gubernamental', codigos: [100], color: '#6250d6', ayuda: 'Incluye la coparticipación a municipios y la reserva sin asignar' },
+    { id: 'g304', nombre: 'Educación', codigos: [304], color: '#2a78d6' },
+    { id: 'g301', nombre: 'Salud', codigos: [301], color: '#1baf7a' },
+    { id: 'g200', nombre: 'Seguridad', codigos: [200], color: '#c98500' },
+    { id: 'g400', nombre: 'Servicios económicos', codigos: [400], color: '#008300' },
+    { id: 'g302', nombre: 'Asistencia social', codigos: [302], color: '#d55181' },
+    { id: 'g3xx', nombre: 'Otros servicios sociales', codigos: [303, 305, 306, 307, 308, 309, 310], color: '#eb6834', ayuda: 'Vivienda, agua, servicios urbanos, cultura, ciencia' },
+    { id: 'g500', nombre: 'Deuda pública', codigos: [500], color: '#8b8a99' },
+  ];
+  const tortaFun = GRUPOS_FUN.map((g) => {
+    const p0 = g.codigos.reduce((acc, c) => acc + k0(fn(c)), 0);
+    const p1 = g.codigos.reduce((acc, c) => acc + k(fn(c)), 0);
+    return { id: g.id, nombre: g.nombre, color: g.color, detalle: g.ayuda ? [g.ayuda] : null, p0, p1, s0: p0 / totF[B], s1: p1 / totF[A] };
+  });
+  for (const [clave, y] of [['s0', B], ['s1', A]]) {
+    const suma = tortaFun.reduce((acc, t) => acc + t[clave], 0);
+    if (!cerca(suma, 1, 0.0005)) fallar(`${archivo}: los grupos de la torta por función suman ${(suma * 100).toFixed(2)} % en ${y}`);
+  }
+  tortaFun.sort((x, y) => y.p1 - x.p1);
   const destacadas = [
     { codigo: 304, nombre: 'Educación', color: '#2a78d6' },
     { codigo: 301, nombre: 'Salud', color: '#1baf7a' },
@@ -237,7 +258,7 @@ function armar(d, archivo) {
 
   const cliente = {
     anio: A, base: B, escenarios: escenarios.map((e) => ({ id: e.id, nombre: e.nombre, promedio: e.promedio })),
-    jur, compHac, restoHac, organismos, funciones, destacadas, suben, bajan, torta,
+    jur, compHac, restoHac, organismos, funciones, destacadas, suben, bajan, torta, tortaFun,
   };
 
   return {
@@ -250,6 +271,7 @@ function armar(d, archivo) {
     inicial: {
       ranking: R.renderRanking(cliente, { vista: 'peso', esc: escenarios[0].id, abrirHac: false }),
       tortas: R.renderTortasPr(cliente, { sel: cliente.torta[0].id }),
+      tortasFun: R.renderTortasPr({ torta: tortaFun, base: B, anio: A, etiqueta: 'Gasto por finalidad y función' }, { sel: tortaFun[0].id }),
       funciones: R.renderFuncionesPr(cliente, { vista: 'peso', esc: escenarios[0].id, abiertas: {} }),
       destacadas: R.renderDestacadas(cliente, { esc: escenarios[0].id }),
       suben: R.renderPartidas(suben, { esc: escenarios[0].id }),

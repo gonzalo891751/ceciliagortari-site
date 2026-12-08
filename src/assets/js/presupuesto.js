@@ -78,23 +78,25 @@
     });
   }
 
-  // Tortas por ministerio
-  var tortas = document.querySelector('[data-pr-tortas]');
-  if (tortas) {
+  // Tortas (por ministerio y por finalidad y función)
+  todos('[data-pr-tortas]').forEach(function (caja) {
+    var datos = caja.getAttribute('data-pr-tortas') === 'fun'
+      ? { torta: C.tortaFun, base: C.base, anio: C.anio, etiqueta: 'Gasto por finalidad y función' }
+      : C;
     var elegir = function (id) {
-      tortas.innerHTML = R.renderTortasPr(C, { sel: id });
-      var b = tortas.querySelector('.cp-torta__item[data-pr-tajada="' + id + '"]');
+      caja.innerHTML = R.renderTortasPr(datos, { sel: id });
+      var b = caja.querySelector('.cp-torta__item[data-pr-tajada="' + id + '"]');
       if (b) b.focus({ preventScroll: true });
     };
-    tortas.addEventListener('click', function (ev) {
+    caja.addEventListener('click', function (ev) {
       var t = ev.target.closest('[data-pr-tajada]');
       if (t) elegir(t.getAttribute('data-pr-tajada'));
     });
-    tortas.addEventListener('keydown', function (ev) {
+    caja.addEventListener('keydown', function (ev) {
       var t = ev.target.closest('path[data-pr-tajada]');
       if (t && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); elegir(t.getAttribute('data-pr-tajada')); }
     });
-  }
+  });
 
   // Funciones
   if (fn) {
