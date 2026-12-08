@@ -67,9 +67,12 @@ Las planillas y los PDF no se copian al repositorio: se enlazan los originales o
 ## Inflación (cada mes, o al menos con cada actualización)
 
 ```
-python scripts/cuentas/extraer_ipc.py serie_ipc_divisiones.csv > datos/cuentas-de-corrientes/ipc-indec.json
+python scripts/cuentas/extraer_ipc.py serie_ipc_divisiones.csv --bcra inflacion_mensual_bcra.json > datos/cuentas-de-corrientes/ipc-indec.json
 ```
-La planilla está en <https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv>. Los «pesos de hoy» pasan solos al último mes publicado.
+- `serie_ipc_divisiones.csv`: <https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv> (IPC nacional desde diciembre de 2016).
+- `inflacion_mensual_bcra.json`: <https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/27?desde=2004-01-01&hasta=2016-12-31&limit=3000> (variación mensual del IPC del INDEC, Gran Buenos Aires hasta 2016). Se usa para encadenar 2005–2016 hacia atrás desde diciembre de 2016 = 100.
+
+Lo «ajustado por inflación» pasa solo al último mes publicado.
 
 ## Nuevo año en las series del MECON (una vez por año, cuando Nación publica el cuarto trimestre)
 
