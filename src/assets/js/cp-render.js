@@ -228,12 +228,12 @@
 
     var escala = Math.max(c.ingresos, c.gastos);
     h += '<div class="cp-pares">';
-    h += par('Funcionamiento del Estado', 'Sueldos, jubilaciones, servicios, transferencias a municipios', c.ingCorr, c.gasCorr, escala,
-      ['Ingresos corrientes', 'Gastos corrientes'], c.economico, function (v) { return v >= 0 ? 'Sobraron' : 'Faltaron'; });
-    h += par('Obras e inversiones', 'Obra pública, equipamiento, préstamos y aportes de capital', c.ingCap, c.gasCap, escala,
-      ['Ingresos de capital', 'Gastos de capital'], c.ingCap - c.gasCap, function (v) { return v >= 0 ? 'Sobraron' : 'Faltaron'; });
-    h += par('Total', 'Todo lo que entró contra todo lo que se gastó', c.ingresos, c.gastos, escala,
-      ['Ingresos totales', 'Gastos totales'], c.resultado, function (v) { return v >= 0 ? 'Superávit:' : 'Déficit:'; });
+    h += par('Cuenta corriente', 'Funcionamiento del Estado: sueldos, jubilaciones, servicios, transferencias a municipios', c.ingCorr, c.gasCorr, escala,
+      ['Ingresos corrientes', 'Gastos corrientes'], c.economico, function (v) { return v >= 0 ? 'Resultado económico: superávit de' : 'Resultado económico: déficit de'; });
+    h += par('Cuenta de capital', 'Obra pública, equipamiento, préstamos y aportes de capital', c.ingCap, c.gasCap, escala,
+      ['Ingresos de capital', 'Gastos de capital'], c.ingCap - c.gasCap, function (v) { return v >= 0 ? 'Resultado de capital: superávit de' : 'Resultado de capital: déficit de'; });
+    h += par('Total', 'Ingresos totales contra gastos totales', c.ingresos, c.gastos, escala,
+      ['Ingresos totales', 'Gastos totales'], c.resultado, function (v) { return v >= 0 ? 'Resultado financiero: superávit de' : 'Resultado financiero: déficit de'; });
     h += '</div>';
 
     h += '<dl class="cp-mini-res">';
@@ -258,9 +258,9 @@
       ingTot = por.VI.valor; gasTot = por.VII.valor;
     }
     h += '<div class="cp-detalles">';
-    h += '<details class="cp-detalle cp-detalle--ing"><summary><span>De dónde vino la plata</span><small>Ingresos por rubro</small></summary><ul class="cp-rubros">' +
+    h += '<details class="cp-detalle cp-detalle--ing"><summary><span>Ingresos por rubro</span><small>Ver detalle</small></summary><ul class="cp-rubros">' +
       ingNodos.map(function (n) { return nodoHtml(n, ingTot, 1); }).join('') + '</ul></details>';
-    h += '<details class="cp-detalle cp-detalle--gas"><summary><span>En qué se gastó</span><small>Gastos por rubro</small></summary><ul class="cp-rubros">' +
+    h += '<details class="cp-detalle cp-detalle--gas"><summary><span>Gastos por rubro</span><small>Ver detalle</small></summary><ul class="cp-rubros">' +
       gasNodos.map(function (n) { return nodoHtml(n, gasTot, 1); }).join('') + '</ul></details>';
     h += '</div>';
 
@@ -283,107 +283,227 @@
   }
 
   // ------------------------------------------------------------------------
-  // ¿En qué se gasta? (finalidad y función, serie del MECON)
+  // Gasto por finalidad y función (serie del MECON): torta + detalle
   // ------------------------------------------------------------------------
+  function arco(cx, cy, R, r, a0, a1) {
+    var g = Math.PI / 180;
+    var x = function (rad, a) { return (cx + rad * Math.cos(a * g)).toFixed(2); };
+    var y = function (rad, a) { return (cy + rad * Math.sin(a * g)).toFixed(2); };
+    var grande = a1 - a0 > 180 ? 1 : 0;
+    return 'M' + x(R, a0) + ' ' + y(R, a0) + ' A' + R + ' ' + R + ' 0 ' + grande + ' 1 ' + x(R, a1) + ' ' + y(R, a1) +
+      ' L' + x(r, a1) + ' ' + y(r, a1) + ' A' + r + ' ' + r + ' 0 ' + grande + ' 0 ' + x(r, a0) + ' ' + y(r, a0) + ' Z';
+  }
+
+  function partirNombre(t, max) {
+    var palabras = t.split(' '), lineas = [''];
+    palabras.forEach(function (p) {
+      var l = lineas[lineas.length - 1];
+      if ((l + ' ' + p).trim().length > max && l) lineas.push(p);
+      else lineas[lineas.length - 1] = (l + ' ' + p).trim();
+    });
+    return lineas.slice(0, 3);
+  }
+
   function renderFunciones(F, estado) {
     var i = F.anios.indexOf(estado.anio);
     if (i < 0) i = F.anios.length - 1;
     var anio = F.anios[i];
-    var modo = estado.modo === 'real' && F.factor[anio] ? 'real' : 'pct';
+    var modo = estado.modo === 'real' ? 'real' : 'pct';
     var total = F.total[i];
     var filas = F.grupos.map(function (g) {
       var v = g.v[i];
-      var share = v / total;
-      var prev = i > 0 ? g.v[i - 1] / F.total[i - 1] : null;
       var real = F.factor[anio] ? v * F.factor[anio] : null;
       var realPrev = i > 0 && F.factor[F.anios[i - 1]] ? g.v[i - 1] * F.factor[F.anios[i - 1]] : null;
       return {
-        g: g, v: v, share: share,
-        dShare: prev !== null ? share - prev : null,
-        real: real,
-        dReal: real !== null && realPrev ? real / realPrev - 1 : null,
+        g: g, v: v, share: v / total,
+        dShare: i > 0 ? v / total - g.v[i - 1] / F.total[i - 1] : null,
+        real: real, dReal: real !== null && realPrev ? real / realPrev - 1 : null,
       };
     }).sort(function (a, b) { return b.v - a.v; });
-    var max = filas[0][modo === 'real' ? 'real' : 'share'];
-    var h = '<ol class="cp-fun__lista">';
-    filas.forEach(function (f) {
-      var val = modo === 'real' ? f.real : f.share;
-      var w = Math.max(0.6, (val / max) * 100);
-      var etiqueta = modo === 'real' ? corto(f.real, { abrev: true }) : pctSin(f.share);
-      var delta = '';
-      if (modo === 'real' && f.dReal !== null) {
-        delta = '<span class="cp-delta cp-delta--' + (f.dReal >= 0 ? 'up' : 'down') + '">' + flecha(f.dReal) + ' ' + pct(f.dReal) + '</span>';
-      } else if (modo === 'pct' && f.dShare !== null) {
-        var pts = Math.round(f.dShare * 1000) / 10;
-        delta = pts === 0 ? '<span class="cp-delta">= igual</span>'
-          : '<span class="cp-delta cp-delta--' + (pts > 0 ? 'up' : 'down') + '">' + flecha(pts) + ' ' + conSigno(pts, 1) + ' pts</span>';
-      }
-      var sel = estado.grupo === f.g.id;
-      h += '<li><button type="button" class="cp-fun__fila" data-cp-grupo="' + f.g.id + '" aria-pressed="' + sel + '" style="--c:' + f.g.color + '">' +
-        '<span class="cp-fun__nombre">' + esc(f.g.nombre) + (f.g.ayuda ? '<small>' + esc(f.g.ayuda) + '</small>' : '') + '</span>' +
-        '<span class="cp-fun__pista" aria-hidden="true"><i style="width:' + w.toFixed(2) + '%"></i></span>' +
-        '<span class="cp-fun__valor">' + etiqueta + delta + '</span>' +
-        '</button></li>';
-    });
-    h += '</ol>';
+    var sel = filas.filter(function (f) { return f.g.id === estado.grupo; })[0] || filas[0];
 
-    // Evolución del grupo elegido
-    var g = F.grupos.filter(function (x) { return x.id === estado.grupo; })[0] || F.grupos[0];
-    var serie = F.anios.map(function (a, k) {
-      return { a: a, v: modo === 'real' ? (F.factor[a] ? g.v[k] * F.factor[a] : null) : g.v[k] / F.total[k] };
+    // Torta
+    var h = '<div class="cp-torta">';
+    h += '<div class="cp-torta__graf"><svg viewBox="0 0 220 220" role="group" aria-label="Distribución del gasto ' + anio + ' por finalidad y función">';
+    var a = -90;
+    filas.forEach(function (f) {
+      var ang = f.share * 360;
+      var a0 = a, a1 = a + Math.max(ang, 0.6);
+      var mid = (a0 + a1) / 2 * Math.PI / 180;
+      var esSel = f === sel;
+      var dx = esSel ? (7 * Math.cos(mid)).toFixed(2) : 0;
+      var dy = esSel ? (7 * Math.sin(mid)).toFixed(2) : 0;
+      h += '<path class="cp-torta__tajada' + (esSel ? ' is-sel' : '') + '" d="' + arco(110, 110, esSel ? 104 : 98, 58, a0, a1) + '" fill="' + f.g.color + '" transform="translate(' + dx + ' ' + dy + ')" data-cp-grupo="' + f.g.id + '" tabindex="0" role="button" aria-pressed="' + esSel + '" aria-label="' + esc(f.g.nombre + ': ' + pctSin(f.share) + ' del gasto. Ver el detalle.') + '"></path>';
+      if (f.share >= 0.06) {
+        var rl = 78;
+        h += '<text class="cp-torta__pct" x="' + (110 + rl * Math.cos(mid) + Number(dx)).toFixed(1) + '" y="' + (110 + rl * Math.sin(mid) + Number(dy) + 3.5).toFixed(1) + '" aria-hidden="true">' + num(f.share * 100, 0) + '%</text>';
+      }
+      a += ang;
+    });
+    var lineas = partirNombre(sel.g.nombre, 15);
+    h += '<text class="cp-torta__centro-pct" x="110" y="' + (104 - (lineas.length - 1) * 5) + '" aria-hidden="true">' + num(sel.share * 100, 1) + '%</text>';
+    lineas.forEach(function (l, k) {
+      h += '<text class="cp-torta__centro-txt" x="110" y="' + (122 - (lineas.length - 1) * 5 + k * 11) + '" aria-hidden="true">' + esc(l) + '</text>';
+    });
+    h += '</svg></div>';
+
+    // Leyenda: cada fila lleva al detalle
+    h += '<ol class="cp-torta__leyenda">';
+    filas.forEach(function (f) {
+      var d = f.dShare === null ? '' : (Math.round(f.dShare * 1000) / 10 === 0 ? '<small class="cp-delta">= igual que ' + (anio - 1) + '</small>'
+        : '<small class="cp-delta cp-delta--' + (f.dShare > 0 ? 'up' : 'down') + '">' + flecha(f.dShare) + ' ' + conSigno(Math.round(f.dShare * 1000) / 10, 1) + ' pts</small>');
+      h += '<li><button type="button" class="cp-torta__item" data-cp-grupo="' + f.g.id + '" aria-pressed="' + (f === sel) + '" style="--c:' + f.g.color + '">' +
+        '<i aria-hidden="true"></i><span class="cp-torta__nombre">' + esc(f.g.nombre) + '</span><span class="cp-torta__valor">' + pctSin(f.share) + d + '</span>' +
+        '<span class="cp-torta__ir" aria-hidden="true">›</span></button></li>';
+    });
+    h += '</ol></div>';
+
+    // Detalle del área elegida
+    var g = sel.g;
+    var serie = F.anios.map(function (y, k) {
+      return { a: y, v: modo === 'real' ? (F.factor[y] ? g.v[k] * F.factor[y] : null) : g.v[k] / F.total[k] };
     }).filter(function (x) { return x.v !== null; });
     var mx = Math.max.apply(null, serie.map(function (x) { return x.v; }));
-    h += '<div class="cp-fun__evol" style="--c:' + g.color + '">';
-    h += '<p class="cp-fun__evol-tit"><strong>' + esc(g.nombre) + '</strong> · ' + (modo === 'real' ? 'en pesos de ' + esc(F.baseTxt) + ', ' + serie[0].a + '–' + serie[serie.length - 1].a : 'porcentaje del gasto total, ' + serie[0].a + '–' + serie[serie.length - 1].a) + '</p>';
-    h += '<div class="cp-columnas" role="img" aria-label="' + esc(g.nombre + ': ' + serie.map(function (x) { return x.a + ' ' + (modo === 'real' ? corto(x.v) : pctSin(x.v)); }).join('; ')) + '">';
+    h += '<section class="cp-fun__detalle" id="cp-fun-detalle" style="--c:' + g.color + '" aria-labelledby="cp-fun-detalle-tit" tabindex="-1">';
+    h += '<p class="cp-fun__detalle-kicker">Detalle · ' + anio + '</p>';
+    h += '<h3 id="cp-fun-detalle-tit">' + esc(g.nombre) + '</h3>' + (g.ayuda ? '<p class="cp-fun__detalle-ayuda">' + esc(g.ayuda) + '</p>' : '');
+    h += '<dl class="cp-fun__nums">';
+    h += '<div><dt>Del gasto total</dt><dd>' + pctSin(sel.share) + '</dd>' + (sel.dShare !== null ? '<small>' + conSigno(Math.round(sel.dShare * 1000) / 10, 1) + ' pts contra ' + (anio - 1) + '</small>' : '') + '</div>';
+    h += '<div><dt>Pesos corrientes</dt><dd>' + corto(sel.v, { abrev: true }) + '</dd><small>millones de pesos de ' + anio + '</small></div>';
+    if (sel.real !== null) h += '<div><dt>Ajustado por inflación</dt><dd>' + corto(sel.real, { abrev: true }) + '</dd>' + (sel.dReal !== null ? '<small class="cp-tono--' + (sel.dReal >= 0 ? 'pos' : 'neg') + '">' + pct(sel.dReal) + ' contra ' + (anio - 1) + '</small>' : '<small>a precios de ' + esc(F.baseTxt) + '</small>') + '</div>';
+    h += '</dl>';
+    h += '<div class="cp-seg" role="group" aria-label="Medida de la evolución">' +
+      '<button type="button" class="cp-seg__btn" data-cp-fun-modo="pct" aria-pressed="' + (modo === 'pct') + '">Proporción del gasto</button>' +
+      '<button type="button" class="cp-seg__btn" data-cp-fun-modo="real" aria-pressed="' + (modo === 'real') + '">Ajustado por inflación</button></div>';
+    h += '<div class="cp-columnas" role="img" aria-label="' + esc(g.nombre + ', ' + serie.map(function (x) { return x.a + ' ' + (modo === 'real' ? corto(x.v) : pctSin(x.v)); }).join('; ')) + '">';
     serie.forEach(function (x) {
       h += '<span class="cp-columnas__col' + (x.a === anio ? ' is-sel' : '') + '" data-cp-anio-fun="' + x.a + '" title="' + x.a + ': ' + (modo === 'real' ? corto(x.v) : pctSin(x.v)) + '">' +
-        '<i style="height:' + Math.max(1.5, (x.v / mx) * 100).toFixed(2) + '%"></i><span>' + (x.a % 5 === 0 || x.a === serie[serie.length - 1].a || x.a === serie[0].a ? "'" + String(x.a).slice(2) : '') + '</span></span>';
+        '<i style="height:' + Math.max(1.5, (x.v / mx) * 100).toFixed(2) + '%"></i><span>' + (x.a % 5 === 0 || x.a === serie[serie.length - 1].a ? "'" + String(x.a).slice(2) : '') + '</span></span>';
     });
     h += '</div>';
     var ini = serie[0], fin = serie[serie.length - 1];
-    if (modo === 'real') {
-      h += '<p class="cp-fun__evol-dato">De ' + ini.a + ' a ' + fin.a + ': <strong>' + pct(fin.v / ini.v - 1) + '</strong> descontada la inflación.</p>';
-    } else {
-      h += '<p class="cp-fun__evol-dato">En ' + ini.a + ' era el ' + pctSin(ini.v) + ' del gasto; en ' + fin.a + ', el <strong>' + pctSin(fin.v) + '</strong>.</p>';
-    }
-    h += '</div>';
+    h += modo === 'real'
+      ? '<p class="cp-fun__evol-dato">Ajustado por inflación, de ' + ini.a + ' a ' + fin.a + ': <strong>' + pct(fin.v / ini.v - 1) + '</strong>.</p>'
+      : '<p class="cp-fun__evol-dato">En ' + ini.a + ' era el ' + pctSin(ini.v) + ' del gasto; en ' + fin.a + ', el <strong>' + pctSin(fin.v) + '</strong>.</p>';
+    h += '</section>';
     return { html: h, anio: anio, modo: modo };
   }
 
   // ------------------------------------------------------------------------
-  // La Provincia en el tiempo (pesos de hoy)
+  // Evolución en el tiempo (ajustado por inflación): líneas
   // ------------------------------------------------------------------------
+  function ejeTxt(v) {
+    if (v >= 1e6) return '$' + num(v / 1e6, v % 1e6 === 0 ? 0 : 1) + ' bill.';
+    return '$' + num(v / 1000, 0) + ' mil M';
+  }
+
   function renderHistoria(H, estado) {
     var s = H.series.filter(function (x) { return x.id === estado.serie; })[0] || H.series[0];
     var anios = H.anios.filter(function (a) { return H.factor[a]; });
     var lineas = s.lineas.map(function (l) {
       return { nombre: l.nombre, clase: l.clase, v: anios.map(function (a) { return H.datos[l.id][H.anios.indexOf(a)] * H.factor[a]; }) };
     });
-    var mx = 0;
-    lineas.forEach(function (l) { l.v.forEach(function (v) { if (v > mx) mx = v; }); });
-    var h = '<div class="cp-hist__graf" role="img" aria-label="' + esc(s.nombre + ' en pesos de ' + H.baseTxt + ': ' + anios.map(function (a, k) { return a + ' ' + lineas.map(function (l) { return l.nombre + ' ' + corto(l.v[k]); }).join(', '); }).join('; ')) + '">';
-    anios.forEach(function (a, k) {
-      h += '<div class="cp-hist__grupo' + (estado.anio === a ? ' is-sel' : '') + '" data-cp-anio-hist="' + a + '">';
-      h += '<div class="cp-hist__cols">';
-      lineas.forEach(function (l) {
-        h += '<i class="cp-hist__col cp-hist__col--' + l.clase + '" style="height:' + Math.max(1, (l.v[k] / mx) * 100).toFixed(2) + '%"></i>';
-      });
-      h += '</div><span class="cp-hist__anio">' + a + '</span></div>';
-    });
-    h += '</div>';
+    var todos = [];
+    lineas.forEach(function (l) { todos = todos.concat(l.v); });
+    var vmax = Math.max.apply(null, todos), vmin = Math.min.apply(null, todos);
+    // Escala: desde un piso redondo por debajo del mínimo, para que se vean las diferencias
+    var paso = Math.pow(10, Math.floor(Math.log(vmax) / Math.LN10));
+    if (vmax / paso < 2) paso /= 5; else if (vmax / paso < 5) paso /= 2;
+    var y0 = lineas.length > 1 ? Math.max(0, Math.floor(vmin * 0.8 / paso) * paso) : 0;
+    var y1 = Math.ceil(vmax * 1.05 / paso) * paso;
+    var W = Math.max(720, anios.length * 40), Hh = 300, ml = 8, mr = 8, mt = 16, mb = 30;
+    var X = function (k) { return ml + 16 + (k / (anios.length - 1)) * (W - ml - mr - 90); };
+    var Y = function (v) { return mt + (1 - (v - y0) / (y1 - y0)) * (Hh - mt - mb); };
     var sel = estado.anio && anios.indexOf(estado.anio) >= 0 ? estado.anio : anios[anios.length - 1];
-    var k = anios.indexOf(sel);
+    var ks = anios.indexOf(sel);
+
+    var h = '<div class="cp-linea__scroll" data-cp-linea-scroll><svg class="cp-linea" viewBox="0 0 ' + W + ' ' + Hh + '" style="min-width:' + Math.min(W, 760) + 'px" role="img" aria-label="' +
+      esc(s.nombre + ', ajustado por inflación: ' + anios.map(function (a, k) { return a + ' ' + lineas.map(function (l) { return l.nombre + ' ' + corto(l.v[k]); }).join(', '); }).join('; ')) + '">';
+    // Grilla
+    for (var gy = y0; gy <= y1 + 1e-9; gy += paso) {
+      var yy = Y(gy).toFixed(1);
+      h += '<line class="cp-linea__grilla" x1="' + ml + '" x2="' + (W - mr) + '" y1="' + yy + '" y2="' + yy + '"></line>';
+      if (gy > 0) h += '<text class="cp-linea__eje" x="' + (W - mr) + '" y="' + (Number(yy) - 5) + '" text-anchor="end">' + ejeTxt(gy) + '</text>';
+    }
+    // Franja entre ingresos y gastos
+    if (lineas.length === 2) {
+      var A = lineas[0].v, B = lineas[1].v;
+      for (var k = 0; k < anios.length - 1; k++) {
+        var d0 = A[k] - B[k], d1 = A[k + 1] - B[k + 1];
+        var poly = function (pts, clase) { return '<polygon class="cp-linea__franja cp-linea__franja--' + clase + '" points="' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '"></polygon>'; };
+        if ((d0 >= 0) === (d1 >= 0)) {
+          h += poly([[X(k), Y(A[k])], [X(k + 1), Y(A[k + 1])], [X(k + 1), Y(B[k + 1])], [X(k), Y(B[k])]], d0 + d1 >= 0 ? 'pos' : 'neg');
+        } else {
+          var t = d0 / (d0 - d1);
+          var xc = X(k) + t * (X(k + 1) - X(k));
+          var yc = Y(A[k] + t * (A[k + 1] - A[k]));
+          h += poly([[X(k), Y(A[k])], [xc, yc], [X(k), Y(B[k])]], d0 >= 0 ? 'pos' : 'neg');
+          h += poly([[xc, yc], [X(k + 1), Y(A[k + 1])], [X(k + 1), Y(B[k + 1])]], d1 >= 0 ? 'pos' : 'neg');
+        }
+      }
+    } else {
+      var l0 = lineas[0];
+      h += '<polygon class="cp-linea__area cp-linea__area--' + l0.clase + '" points="' + X(0).toFixed(1) + ',' + Y(y0).toFixed(1) + ' ' + l0.v.map(function (v, k2) { return X(k2).toFixed(1) + ',' + Y(v).toFixed(1); }).join(' ') + ' ' + X(anios.length - 1).toFixed(1) + ',' + Y(y0).toFixed(1) + '"></polygon>';
+    }
+    // Año elegido
+    h += '<line class="cp-linea__guia" x1="' + X(ks).toFixed(1) + '" x2="' + X(ks).toFixed(1) + '" y1="' + mt + '" y2="' + (Hh - mb) + '"></line>';
+    // Líneas y puntos
+    lineas.forEach(function (l) {
+      h += '<polyline class="cp-linea__trazo cp-linea__trazo--' + l.clase + '" points="' + l.v.map(function (v, k2) { return X(k2).toFixed(1) + ',' + Y(v).toFixed(1); }).join(' ') + '"></polyline>';
+      l.v.forEach(function (v, k2) {
+        h += '<circle class="cp-linea__punto cp-linea__punto--' + l.clase + (k2 === ks ? ' is-sel' : '') + '" cx="' + X(k2).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="' + (k2 === ks ? 6 : 3.5) + '"></circle>';
+      });
+    });
+    // Años y zonas para tocar
+    anios.forEach(function (a, k2) {
+      h += '<text class="cp-linea__anio' + (k2 === ks ? ' is-sel' : '') + '" x="' + X(k2).toFixed(1) + '" y="' + (Hh - 9) + '" text-anchor="middle">' + (anios.length > 14 ? "'" + String(a).slice(2) : a) + '</text>';
+      var x0 = k2 === 0 ? ml : (X(k2 - 1) + X(k2)) / 2;
+      var x1 = k2 === anios.length - 1 ? W - mr : (X(k2) + X(k2 + 1)) / 2;
+      h += '<rect class="cp-linea__zona" x="' + x0.toFixed(1) + '" y="' + mt + '" width="' + (x1 - x0).toFixed(1) + '" height="' + (Hh - mt) + '" data-cp-anio-hist="' + a + '"><title>' + a + '</title></rect>';
+    });
+    h += '</svg></div>';
+
+    // Lectura del año elegido
     h += '<div class="cp-hist__lectura" aria-live="polite"><p class="cp-hist__lectura-anio">' + sel + '</p><dl>';
     lineas.forEach(function (l) {
-      var base = l.v[0];
-      h += '<div class="cp-hist__lectura-fila cp-hist__lectura-fila--' + l.clase + '"><dt>' + esc(l.nombre) + '</dt><dd>' + corto(l.v[k]) +
-        (k > 0 ? '<small>' + pct(l.v[k] / base - 1) + ' contra ' + anios[0] + '</small>' : '') + '</dd></div>';
+      h += '<div class="cp-hist__lectura-fila cp-hist__lectura-fila--' + l.clase + '"><dt>' + esc(l.nombre) + '</dt><dd>' + corto(l.v[ks]) +
+        (ks > 0 ? '<small>' + pct(l.v[ks] / l.v[ks - 1] - 1) + ' contra ' + anios[ks - 1] + ' · ' + pct(l.v[ks] / l.v[0] - 1) + ' contra ' + anios[0] + '</small>' : '') + '</dd></div>';
     });
-    h += '</dl></div>';
+    if (lineas.length === 2) {
+      var res = lineas[0].v[ks] - lineas[1].v[ks];
+      h += '<div class="cp-hist__lectura-res cp-tono--' + (res >= 0 ? 'pos' : 'neg') + '"><dt>' + (res >= 0 ? 'Superávit' : 'Déficit') + '</dt><dd>' + corto(Math.abs(res)) + '</dd></div>';
+    }
+    h += '</dl><p class="cp-hist__lectura-nota">Ajustado por inflación, a precios de ' + esc(H.baseTxt) + '.</p></div>';
     return h;
   }
 
+  // ------------------------------------------------------------------------
+  // Composición del gasto (proporción o ajustada por inflación)
+  // ------------------------------------------------------------------------
+  function renderComposicion(H, estado) {
+    var modo = estado.modo === 'real' ? 'real' : 'pct';
+    var anio = estado.anio || H.anios[H.anios.length - 1];
+    var totReal = H.anios.map(function (a, k) { return H.factor[a] ? H.datos.gastos[k] * H.factor[a] : null; });
+    var maxReal = Math.max.apply(null, totReal.filter(function (x) { return x !== null; }));
+    var h = '<div class="cp-comp__graf" role="group" aria-label="Composición del gasto por año. Tocá un año para ver su detalle.">';
+    H.anios.forEach(function (a, k) {
+      var tot = H.datos.gastos[k];
+      var alto = modo === 'real' ? (totReal[k] / maxReal) * 100 : 100;
+      h += '<button type="button" class="cp-comp__col' + (a === anio ? ' is-sel' : '') + '" data-cp-comp-anio="' + a + '" aria-pressed="' + (a === anio) + '" aria-label="' + a + '">' +
+        '<span class="cp-comp__marco"><span class="cp-comp__pila" style="height:' + alto.toFixed(2) + '%" aria-hidden="true">';
+      H.comp.forEach(function (g) { h += '<i style="height:' + (g.v[k] / tot * 100).toFixed(2) + '%;background:' + g.color + '"></i>'; });
+      h += '</span></span><span class="cp-comp__anio" aria-hidden="true">' + H.cortos[k] + '</span></button>';
+    });
+    h += '</div>';
+    var i = H.anios.indexOf(anio);
+    var tot = H.datos.gastos[i];
+    h += '<div class="cp-comp__detalle" aria-live="polite"><h4>' + anio + ': cómo se repartió el gasto' + (modo === 'real' ? ' · total ' + corto(totReal[i]) : '') + '</h4><ul>';
+    H.comp.forEach(function (g) {
+      h += '<li><i style="background:' + g.color + '"></i><span>' + esc(g.nombre) + '</span><b>' + (modo === 'real' ? corto(g.v[i] * H.factor[anio], { abrev: true }) + ' <small>' + pctSin(g.v[i] / tot) + '</small>' : pctSin(g.v[i] / tot)) + '</b></li>';
+    });
+    h += '</ul></div>';
+    return h;
+  }
 
   // ------------------------------------------------------------------------
   // Presupuesto: rankings y tarjetas (cambian con la inflación elegida)
@@ -484,7 +604,7 @@
         '<h3>' + esc_(x.nombre) + '</h3>' +
         '<p class="pr-dest__monto">' + corto(x.p1) + '</p>' +
         '<p class="pr-dest__peso">De cada $100 del presupuesto: <strong>$' + num(x.s1 * 100, 1) + '</strong> <span>(antes $' + num(x.s0 * 100, 1) + ')</span></p>' +
-        '<p class="pr-dest__var">Contra el presupuesto anterior: <strong class="cp-tono--' + (r >= 0 ? 'pos' : 'neg') + '">' + pct(r) + '</strong> descontada la inflación · ' + pct(x.nom) + ' en pesos</p>' +
+        '<p class="pr-dest__var">Contra el presupuesto anterior: <strong class="cp-tono--' + (r >= 0 ? 'pos' : 'neg') + '">' + pct(r) + '</strong> ajustado por inflación · ' + pct(x.nom) + ' en pesos corrientes</p>' +
         '</article>';
     }).join('');
   }
@@ -493,13 +613,13 @@
     return lista.map(function (x) {
       var r = x.real[estado.esc];
       return '<li class="pr-item"><span class="pr-item__nombre">' + esc_(x.nombre) + '<small>' + esc_(x.jurisdiccion) + ' · ' + corto(x.p0, { abrev: true }) + ' → ' + corto(x.p1, { abrev: true }) + '</small></span>' +
-        '<span class="pr-item__valor cp-tono--' + (x.nom >= 0 ? 'pos' : 'neg') + '">' + pct(x.nom) + '<small>' + (r === null ? '' : pct(r) + ' descontada la inflación') + '</small></span></li>';
+        '<span class="pr-item__valor cp-tono--' + (x.nom >= 0 ? 'pos' : 'neg') + '">' + pct(x.nom) + '<small>' + (r === null ? '' : pct(r) + ' ajustado por inflación') + '</small></span></li>';
     }).join('');
   }
 
   return {
     renderFicha: renderFicha, normalizar: normalizar, resumenAnuncio: resumenAnuncio,
-    renderFunciones: renderFunciones, renderHistoria: renderHistoria,
+    renderFunciones: renderFunciones, renderHistoria: renderHistoria, renderComposicion: renderComposicion,
     renderRanking: renderRanking, renderFuncionesPr: renderFuncionesPr, renderDestacadas: renderDestacadas, renderPartidas: renderPartidas,
     num: num, conSigno: conSigno, pesos: pesos, pct: pct, pctSin: pctSin, corto: corto, signo: signo, esc: esc, flecha: flecha,
   };

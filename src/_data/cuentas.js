@@ -251,13 +251,13 @@ function armarIpc(ipc) {
     return s / (hasta - desde + 1);
   };
   const factor = {};
-  for (let y = 2017; y <= by; y++) {
+  for (let y = Number(meses[0].slice(0, 4)); y <= by; y++) {
     const p = prom(y);
     if (p) factor[y] = m[base] / p;
   }
   return {
     base, baseTxt: `${MESES[bm - 1]} de ${by}`, valorBase: m[base], mes, prom, factor,
-    fuente: ipc.fuente, url: ipc.url,
+    fuente: ipc.fuente, url: ipc.url, tramos: ipc.tramos || [],
   };
 }
 
@@ -633,7 +633,7 @@ function construir() {
   return {
     meta,
     revisado: { iso: meta.revisado, texto: fechaLarga(meta.revisado), corto: fechaCorta(meta.revisado) },
-    ipc: { base: ipc.base, baseTxt: ipc.baseTxt, url: ipc.url },
+    ipc: { base: ipc.base, baseTxt: ipc.baseTxt, url: ipc.url, tramos: ipc.tramos, desde: Object.keys(ipc.factor)[0] },
     portada,
     cambios,
     serie,
@@ -649,6 +649,7 @@ function construir() {
     fichaInicial: render.renderFicha(cliente, { anio: anioInicial }),
     funcionesInicial: render.renderFunciones(funciones, { anio: funciones.anios[funciones.anios.length - 1], modo: 'pct', grupo: 'educacion' }).html,
     historiaInicial: render.renderHistoria(historia, { serie: 'total' }),
+    composicionInicial: render.renderComposicion(historia, { modo: 'pct' }),
     publico: JSON.stringify({
       titulo: 'Cuentas públicas de Corrientes · datos de ceciliagortari.com.ar/cuentas-publicas/',
       revisado: meta.revisado,

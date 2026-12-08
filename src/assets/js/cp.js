@@ -91,70 +91,84 @@
     if (m && D.anios.indexOf(Number(m[1])) >= 0) { estado = { anio: Number(m[1]) }; pintarFicha(false); }
   }
 
-  // ---- En qué se gasta -------------------------------------------------------
+  var suave = movimiento ? 'smooth' : 'auto';
+
+  // ---- Gasto por finalidad y función -------------------------------------
   var fun = document.querySelector('[data-cp-funciones]');
   if (fun && D.funciones) {
     var F = D.funciones;
     var ef = { anio: F.anios[F.anios.length - 1], modo: 'pct', grupo: 'educacion' };
     var fCuerpo = fun.querySelector('[data-cp-fun-cuerpo]');
     var fSelect = fun.querySelector('[data-cp-fun-anio]');
-    var fModos = todos('[data-cp-fun-modo]', fun);
-    var fAviso = fun.querySelector('[data-cp-fun-aviso]');
     var pintarFun = function () {
-      var r = R.renderFunciones(F, ef);
-      fCuerpo.innerHTML = r.html;
-      fAviso.hidden = !(ef.modo === 'real' && r.modo !== 'real');
+      fCuerpo.innerHTML = R.renderFunciones(F, ef).html;
       fSelect.value = String(ef.anio);
     };
+    var irAlDetalle = function () {
+      var d = document.getElementById('cp-fun-detalle');
+      if (!d) return;
+      var r = d.getBoundingClientRect();
+      if (r.top < 80 || r.top > window.innerHeight * 0.5) d.scrollIntoView({ behavior: suave, block: 'start' });
+      d.focus({ preventScroll: true });
+    };
+    var elegirGrupo = function (id) { ef.grupo = id; pintarFun(); irAlDetalle(); };
     fSelect.addEventListener('change', function () { ef.anio = Number(fSelect.value); pintarFun(); });
-    fModos.forEach(function (b) {
-      b.addEventListener('click', function () { ef.modo = b.getAttribute('data-cp-fun-modo'); presionar(fModos, b); pintarFun(); });
-    });
     fCuerpo.addEventListener('click', function (ev) {
       var g = ev.target.closest('[data-cp-grupo]');
+      var m = ev.target.closest('[data-cp-fun-modo]');
       var a = ev.target.closest('[data-cp-anio-fun]');
-      if (g) { ef.grupo = g.getAttribute('data-cp-grupo'); pintarFun(); }
+      if (g) elegirGrupo(g.getAttribute('data-cp-grupo'));
+      else if (m) { ef.modo = m.getAttribute('data-cp-fun-modo'); pintarFun(); }
       else if (a) { ef.anio = Number(a.getAttribute('data-cp-anio-fun')); pintarFun(); }
+    });
+    fCuerpo.addEventListener('keydown', function (ev) {
+      var g = ev.target.closest('path[data-cp-grupo]');
+      if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); elegirGrupo(g.getAttribute('data-cp-grupo')); }
     });
   }
 
-  // ---- En el tiempo ------------------------------------------------------------
+  // ---- Evolución (líneas) ------------------------------------------------------
   var hist = document.querySelector('[data-cp-historia]');
   if (hist && D.historia) {
     var eh = { serie: 'total', anio: null };
     var hCuerpo = hist.querySelector('[data-cp-hist-cuerpo]');
+    var hLeyenda = hist.querySelector('[data-cp-hist-leyenda]');
     var hBotones = todos('[data-cp-hist-serie]', hist);
-    var pintarHist = function () { hCuerpo.innerHTML = R.renderHistoria(D.historia, eh); };
+    var alFinal = function () {
+      var sc = hCuerpo.querySelector('[data-cp-linea-scroll]');
+      if (sc) sc.scrollLeft = sc.scrollWidth;
+    };
+    var pintarHist = function (mantener) {
+      var sc = hCuerpo.querySelector('[data-cp-linea-scroll]');
+      var x = sc ? sc.scrollLeft : 0;
+      hCuerpo.innerHTML = R.renderHistoria(D.historia, eh);
+      if (hLeyenda) hLeyenda.hidden = eh.serie !== 'total';
+      var nuevo = hCuerpo.querySelector('[data-cp-linea-scroll]');
+      if (nuevo) { if (mantener) nuevo.scrollLeft = x; else nuevo.scrollLeft = nuevo.scrollWidth; }
+    };
     hBotones.forEach(function (b) {
-      b.addEventListener('click', function () { eh.serie = b.getAttribute('data-cp-hist-serie'); presionar(hBotones, b); pintarHist(); });
+      b.addEventListener('click', function () { eh.serie = b.getAttribute('data-cp-hist-serie'); presionar(hBotones, b); pintarHist(true); });
     });
     hCuerpo.addEventListener('click', function (ev) {
       var g = ev.target.closest('[data-cp-anio-hist]');
-      if (g) { eh.anio = Number(g.getAttribute('data-cp-anio-hist')); pintarHist(); }
+      if (g) { eh.anio = Number(g.getAttribute('data-cp-anio-hist')); pintarHist(true); }
     });
+    alFinal();
   }
 
-  // ---- De cada $100 ------------------------------------------------------------
+  // ---- Composición del gasto ----------------------------------------------------
   var compo = document.querySelector('[data-cp-composicion]');
   if (compo && D.historia) {
-    var H = D.historia;
-    var det = compo.querySelector('[data-cp-comp-detalle]');
-    var cols = todos('[data-cp-comp-anio]', compo);
-    var pintarComp = function (anio) {
-      var i = H.anios.indexOf(anio);
-      var tot = H.datos.gastos[i];
-      var html = '<h4>' + anio + ': de cada $100 gastados</h4><ul>';
-      H.comp.forEach(function (g) {
-        html += '<li><i style="background:' + g.color + '"></i><span>' + R.esc(g.nombre) + '</span><b>$' + R.num(g.v[i] / tot * 100, 1) + '</b></li>';
-      });
-      det.innerHTML = html + '</ul>';
-      cols.forEach(function (c) {
-        var sel = Number(c.getAttribute('data-cp-comp-anio')) === anio;
-        c.classList.toggle('is-sel', sel);
-        c.setAttribute('aria-pressed', String(sel));
-      });
-    };
-    cols.forEach(function (c) { c.addEventListener('click', function () { pintarComp(Number(c.getAttribute('data-cp-comp-anio'))); }); });
-    pintarComp(H.anios[H.anios.length - 1]);
+    var ec = { modo: 'pct', anio: D.historia.anios[D.historia.anios.length - 1] };
+    var cCuerpo = compo.querySelector('[data-cp-comp-cuerpo]');
+    var cModos = todos('[data-cp-comp-modo]', compo);
+    var pintarComp = function () { cCuerpo.innerHTML = R.renderComposicion(D.historia, ec); };
+    cModos.forEach(function (b) {
+      b.addEventListener('click', function () { ec.modo = b.getAttribute('data-cp-comp-modo'); presionar(cModos, b); pintarComp(); });
+    });
+    cCuerpo.addEventListener('click', function (ev) {
+      var c = ev.target.closest('[data-cp-comp-anio]');
+      if (c) { ec.anio = Number(c.getAttribute('data-cp-comp-anio')); pintarComp(); }
+    });
   }
 }());

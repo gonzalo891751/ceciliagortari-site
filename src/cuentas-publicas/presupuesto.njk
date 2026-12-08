@@ -5,7 +5,7 @@ pagination:
   size: 1
   alias: pr
 permalink: "/cuentas-publicas/presupuesto-{{ pr.anio }}/"
-extraCSS: "/assets/css/cp.css?v=202612080005"
+extraCSS: "/assets/css/cp.css?v=202612081330"
 bodyClass: "cp-page pr-page"
 eleventyComputed:
   ogImage: "https://ceciliagortari.com.ar/assets/img/og-presupuesto-{{ pr.anio }}.jpg"
@@ -30,7 +30,7 @@ eleventyComputed:
             <nav class="cp-indice" aria-label="En esta página">
                 <a href="#cuenta">La cuenta</a>
                 <a href="#ministerios">Por ministerio</a>
-                <a href="#areas">Por área</a>
+                <a href="#areas">Finalidad y función</a>
                 <a href="#prioridades">Sube y baja</a>
                 <a href="#obras">Obras</a>
                 <a href="#prestamos">Préstamos</a>
@@ -93,7 +93,7 @@ eleventyComputed:
                     <div class="cp-seg" role="group" aria-label="Qué mostrar">
                         <button type="button" class="cp-seg__btn" data-pr-vista="peso" aria-pressed="true">Peso en el total</button>
                         <button type="button" class="cp-seg__btn" data-pr-vista="real" aria-pressed="false">Cuánto crece</button>
-                        <button type="button" class="cp-seg__btn" data-pr-vista="pesos" aria-pressed="false">En pesos</button>
+                        <button type="button" class="cp-seg__btn" data-pr-vista="pesos" aria-pressed="false">Pesos corrientes</button>
                     </div>
                     <button type="button" class="cp-chips__btn" data-pr-hacienda aria-pressed="false">Abrir Hacienda</button>
                 </div>
@@ -121,8 +121,8 @@ eleventyComputed:
     <section class="cp-sec cp-sec--claro" id="areas" aria-labelledby="pr-areas-titulo">
         <div class="container">
             <header class="cp-sec__cabeza">
-                <p class="cp-eyebrow">Finalidad y función</p>
-                <h2 class="cp-sec__titulo" id="pr-areas-titulo">¿Para qué se usa la plata?</h2>
+                <p class="cp-eyebrow">Para qué se usa cada peso</p>
+                <h2 class="cp-sec__titulo" id="pr-areas-titulo">Gasto por finalidad y función</h2>
                 <p class="cp-sec__lead">El mismo presupuesto ordenado por lo que se hace con él, sin importar qué ministerio lo gasta.</p>
             </header>
             <div class="pr-destacadas" data-pr-destacadas>{{ pr.inicial.destacadas | safe }}</div>
@@ -132,7 +132,7 @@ eleventyComputed:
                     <div class="cp-seg" role="group" aria-label="Qué mostrar">
                         <button type="button" class="cp-seg__btn" data-pr-vista="peso" aria-pressed="true">Peso en el total</button>
                         <button type="button" class="cp-seg__btn" data-pr-vista="real" aria-pressed="false">Cuánto crece</button>
-                        <button type="button" class="cp-seg__btn" data-pr-vista="pesos" aria-pressed="false">En pesos</button>
+                        <button type="button" class="cp-seg__btn" data-pr-vista="pesos" aria-pressed="false">Pesos corrientes</button>
                     </div>
                 </div>
                 <p class="pr-leyenda-mini" data-pr-leyenda><span><i style="background:#BDBBD3"></i>{{ pr.base }}</span><span><i style="background:#11103B"></i>{{ pr.anio }}</span></p>
@@ -290,5 +290,5 @@ eleventyComputed:
     </main>
 
     <script type="application/json" id="pr-datos">{{ pr.clienteJson | safe }}</script>
-    <script defer src="/assets/js/cp-render.js?v=202612080005"></script>
-    <script defer src="/assets/js/presupuesto.js?v=202612080005"></script>
+    <script defer src="/assets/js/cp-render.js?v=202612081330"></script>
+    <script defer src="/assets/js/presupuesto.js?v=202612081330"></script>
