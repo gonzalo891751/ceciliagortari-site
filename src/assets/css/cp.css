@@ -861,6 +861,10 @@ details[open] > summary.cp-rubro__fila .cp-rubro__nombre::before { transform: ro
 /* ---------- Coparticipación mes a mes ---------- */
 .cp-copa-mes { margin-top: 1.5rem; padding: 1rem; border-radius: var(--cp-r); background: #fff; border: 1px solid var(--cp-line); }
 .cp-copa-mes__cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .6rem 1rem; margin-bottom: .4rem; }
+.cp-copa-mes__controles { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.cp-copa-mes__medida { margin: .2rem 0 .5rem; padding: .55rem .75rem; border-radius: 12px; font-size: .84rem; line-height: 1.45; color: var(--cp-ink); }
+.cp-copa-mes__medida--real { background: #E9F6EF; box-shadow: inset 3px 0 0 var(--cp-pos); }
+.cp-copa-mes__medida--nom { background: #F1F0F8; box-shadow: inset 3px 0 0 #8B8A99; }
 .cp-copa-mes__bajada { margin: 0; font-size: .86rem; color: var(--cp-muted); }
 .cp-copa-mes__cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .cp-copa-mes__ley { margin: .2rem 0 0; }
@@ -876,6 +880,16 @@ details[open] > summary.cp-rubro__fila .cp-rubro__nombre::before { transform: ro
 .cp-copa-mes__area { fill: url(#cp-copa-mes-relleno); }
 .cp-copa-mes__linea { fill: none; stroke: var(--cp-pos); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .cp-copa-mes__ant { fill: none; stroke: #B3B1C4; stroke-width: 1.6; stroke-dasharray: 5 4; stroke-linejoin: round; }
+.cp-copa-mes__prom { fill: none; stroke: #6D4BD8; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.cp-copa-mes__prom-nota { font-size: .78rem; font-style: italic; }
+.cp-copa-mes__i-prom { display: inline-block; width: 18px !important; height: 2px !important; border-radius: 2px !important; background: #6D4BD8; vertical-align: middle; }
+.cp-copa-mes__prom-grupo { display: flex !important; flex-wrap: wrap; align-items: center; gap: .3rem .35rem; }
+.cp-copa-mes__prom-etq { display: inline-flex; align-items: center; gap: .4rem; margin-right: .15rem; color: #4B35B0; font-weight: 800; }
+.cp-copa-mes__prom-btn { appearance: none; min-height: 32px; padding: .2rem .65rem; border-radius: 999px; border: 1.5px solid #DAD3F6; background: #fff; color: #5A4F8A; font: inherit; font-size: .78rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+.cp-copa-mes__prom-btn:hover { border-color: #6D4BD8; }
+.cp-copa-mes__prom-btn[aria-pressed="true"] { background: #6D4BD8; border-color: #6D4BD8; color: #fff; }
+.cp-copa-mes__prom-btn:focus-visible { outline: 3px solid #6D4BD8; outline-offset: 2px; }
+.cp-copa-mes__vsprom dt { display: inline-flex; align-items: center; gap: .4rem; }
 .cp-copa-mes__guia { position: absolute; bottom: 0; width: 0; border-left: 1.5px dashed rgba(10, 115, 65, .45); transform: translateX(-.75px); }
 .cp-copa-mes__punto { position: absolute; width: 9px; height: 9px; margin: 0 0 -4.5px -4.5px; border-radius: 50%; background: #8B8A99; box-shadow: 0 0 0 2px #fff; transition: transform .2s var(--cp-ease); }
 .cp-copa-mes__punto--pos { background: var(--cp-pos); }

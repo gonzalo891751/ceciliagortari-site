@@ -162,19 +162,31 @@
     var mesCaja = copa.querySelector('[data-cp-copa-mensual]');
     var mesCuerpo = copa.querySelector('[data-cp-copa-mes-cuerpo]');
     var mesSelect = copa.querySelector('[data-cp-copa-mes-anio]');
-    var ecm = { anio: null, mes: null };
+    var ecm = { anio: null, mes: null, prom: '5' };
     var pintarMes = function () {
       if (!mesCuerpo || !D.copaMensual) return;
-      mesCuerpo.innerHTML = R.renderCopaMensual(D.copaMensual, { modo: eco.modo, anio: ecm.anio, mes: ecm.mes }).html;
+      mesCuerpo.innerHTML = R.renderCopaMensual(D.copaMensual, { modo: eco.modo, anio: ecm.anio, mes: ecm.mes, prom: ecm.prom }).html;
     };
     var pintarCopa = function () { coCuerpo.innerHTML = R.renderCopa(D.historia, D.copaParcial, eco); pintarMes(); };
     if (mesSelect) mesSelect.addEventListener('change', function () { ecm.anio = Number(mesSelect.value); ecm.mes = null; pintarMes(); });
     if (mesCuerpo) mesCuerpo.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-cp-copa-mes]');
-      if (b) { ecm.mes = Number(b.getAttribute('data-cp-copa-mes')); pintarMes(); }
+      if (b) { ecm.mes = Number(b.getAttribute('data-cp-copa-mes')); pintarMes(); return; }
+      var pb = ev.target.closest('[data-cp-copa-mes-prom]');
+      if (pb) {
+        ecm.prom = pb.getAttribute('data-cp-copa-mes-prom');
+        pintarMes();
+        var nb = mesCuerpo.querySelector('[data-cp-copa-mes-prom="' + ecm.prom + '"]');
+        if (nb) nb.focus();
+      }
     });
     coModos.forEach(function (b) {
-      b.addEventListener('click', function () { eco.modo = b.getAttribute('data-cp-copa-modo'); presionar(coModos, b); pintarCopa(); });
+      b.addEventListener('click', function () {
+        eco.modo = b.getAttribute('data-cp-copa-modo');
+        // Hay dos selectores (arriba de la sección y en «Mes a mes»): los dos muestran la misma medida
+        coModos.forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-cp-copa-modo') === eco.modo)); });
+        pintarCopa();
+      });
     });
     coCuerpo.addEventListener('click', function (ev) {
       var c = ev.target.closest('[data-cp-copa-anio]');
