@@ -5,7 +5,7 @@ pagination:
   size: 1
   alias: pr
 permalink: "/cuentas-publicas/presupuesto-{{ pr.anio }}/"
-extraCSS: "/assets/css/cp.css?v=202612082300"
+extraCSS: "/assets/css/cp.css?v=202612091100"
 bodyClass: "cp-page pr-page"
 eleventyComputed:
   ogImage: "https://ceciliagortari.com.ar/assets/img/og-presupuesto-{{ pr.anio }}.jpg"
@@ -57,17 +57,6 @@ eleventyComputed:
             </nav>
         </div>
     </header>
-
-    <div class="pr-deflactor" data-pr-deflactor>
-        <div class="container pr-deflactor__in">
-            <span class="pr-deflactor__lbl">Inflación para ajustar:</span>
-            <div class="cp-seg" role="group" aria-label="Inflación para ajustar las comparaciones">
-                {%- for e in pr.escenarios %}
-                <button type="button" class="cp-seg__btn" data-pr-esc="{{ e.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ e.nombre }}: {{ e.promedio | replace('.', ',') }} %</button>
-                {%- endfor %}
-            </div>
-        </div>
-    </div>
 
     <main id="contenido" class="cp-main">
 
@@ -319,7 +308,7 @@ eleventyComputed:
                 <summary>Criterios de comparación con {{ pr.base }}</summary>
                 <div class="cp-desplegable__cuerpo cp-criterios__grid">
                     <div><h3>Base de comparación</h3><p>El Presupuesto {{ pr.base }} aprobado ({{ pr.d.comparado_con.norma }}), porque es el mismo tipo de documento, con la misma clasificación. Lo efectivamente gastado en {{ pr.base }} se conocerá con la Cuenta de Inversión.</p></div>
-                    <div><h3>Ajuste por inflación</h3><p>Inflación promedio de {{ pr.anio }} frente al promedio de {{ pr.base }}, porque el gasto se realiza a lo largo de todo el año. {% for e in pr.escenarios %}«{{ e.nombre }}»: {{ e.texto }} {% endfor %}</p></div>
+                    <div><h3>Ajuste por inflación</h3><p>Inflación promedio de {{ pr.anio }} frente al promedio de {{ pr.base }}, porque el gasto se realiza a lo largo de todo el año. Se toma la pauta oficial: {{ pr.escenarios[0].texto }}</p></div>
                     <div><h3>Alcance</h3><p>{{ pr.d.universo }}. Los organismos autofinanciados (como el IPS, el IOSCOR o la DPEC) tienen presupuesto propio y se muestran aparte.</p></div>
                     <div><h3>Datos</h3><p>Cada cifra figura con su página de origen en las planillas. Revisado el {{ pr.d.revisado | replace('-', '/') }}.</p></div>
                 </div>
@@ -330,5 +319,5 @@ eleventyComputed:
     </main>
 
     <script type="application/json" id="pr-datos">{{ pr.clienteJson | safe }}</script>
-    <script defer src="/assets/js/cp-render.js?v=202612082300"></script>
-    <script defer src="/assets/js/presupuesto.js?v=202612091000"></script>
+    <script defer src="/assets/js/cp-render.js?v=202612091100"></script>
+    <script defer src="/assets/js/presupuesto.js?v=202612091100"></script>

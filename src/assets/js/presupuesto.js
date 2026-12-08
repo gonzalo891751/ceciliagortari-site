@@ -1,5 +1,5 @@
 /**
- * Presupuesto AAAA — interacción: inflación para comparar, vistas de los rankings,
+ * Presupuesto AAAA — interacción: vistas de los rankings, tortas,
  * abrir Hacienda y desplegar funciones. Todo llega armado en el HTML.
  */
 (function () {
@@ -19,13 +19,9 @@
 
   var rk = document.querySelector('[data-pr-ranking]');
   var fn = document.querySelector('[data-pr-funciones]');
-  var dest = document.querySelector('[data-pr-destacadas]');
-  var suben = document.querySelector('[data-pr-suben]');
-  var bajan = document.querySelector('[data-pr-bajan]');
-
   var AYUDA = {
     peso: 'Participación en el total de cada año. En verde, las que ganan peso; en rojo, las que pierden.',
-    real: 'Variación frente a ' + C.base + ', ajustada por la inflación elegida arriba. Ordenado de mayor a menor.',
+    real: 'Variación frente a ' + C.base + ', descontada la inflación de la pauta oficial (' + String(C.escenarios[0].promedio).replace('.', ',') + ' % promedio anual). Ordenado de mayor a menor.',
     pesos: 'Monto asignado, en pesos corrientes de cada año.',
   };
   function leyenda(cont, vista) {
@@ -40,21 +36,6 @@
     fn.querySelector('[data-pr-funciones-cuerpo]').innerHTML = R.renderFuncionesPr(C, { vista: est.fun.vista, esc: est.esc, abiertas: est.fun.abiertas });
     leyenda(fn, est.fun.vista);
   }
-  function pintarTodo() {
-    pintarMin();
-    pintarFun();
-    if (dest) dest.innerHTML = R.renderDestacadas(C, { esc: est.esc });
-    if (suben) suben.innerHTML = R.renderPartidas(C.suben, { esc: est.esc });
-    if (bajan) bajan.innerHTML = R.renderPartidas(C.bajan, { esc: est.esc });
-    todos('[data-pr-real]').forEach(function (s) { var v = s.getAttribute('data-' + est.esc); if (v) s.textContent = v; });
-  }
-
-  // Inflación elegida
-  var escs = todos('[data-pr-esc]');
-  escs.forEach(function (b) {
-    b.addEventListener('click', function () { est.esc = b.getAttribute('data-pr-esc'); presionar(escs, b); pintarTodo(); });
-  });
-
   // Ministerios
   if (rk) {
     var vMin = todos('[data-pr-vista]', rk);
