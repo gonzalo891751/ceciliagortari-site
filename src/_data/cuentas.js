@@ -1,5 +1,5 @@
 /**
- * CUENTAS DE CORRIENTES — cargador de datos para /cuentas-de-corrientes/
+ * CUENTAS PÚBLICAS DE CORRIENTES — cargador de datos para /cuentas-publicas/
  * =======================================================================
  * Lee los archivos versionados de /datos/cuentas-de-corrientes/, verifica que las
  * cifras cierren y arma el modelo que usan la página, la entrada de Inicio y el
@@ -13,7 +13,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const render = require('../assets/js/cuentas-render.js');
+const render = require('../assets/js/cp-render.js');
 
 const DIR = path.join(__dirname, '..', '..', 'datos', 'cuentas-de-corrientes');
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -233,6 +233,123 @@ function validarAif(p) {
 }
 
 // --------------------------------------------------------------------------
+// IPC del INDEC: llevar pesos de cada año a pesos de hoy
+// --------------------------------------------------------------------------
+function armarIpc(ipc) {
+  const m = ipc.mensual;
+  const meses = Object.keys(m).sort();
+  const base = meses[meses.length - 1];
+  const [by, bm] = base.split('-').map(Number);
+  const mes = (y, mm) => m[`${y}-${String(mm).padStart(2, '0')}`];
+  const prom = (y, desde = 1, hasta = 12) => {
+    let s = 0;
+    for (let k = desde; k <= hasta; k++) {
+      const v = mes(y, k);
+      if (typeof v !== 'number') return null;
+      s += v;
+    }
+    return s / (hasta - desde + 1);
+  };
+  const factor = {};
+  for (let y = 2017; y <= by; y++) {
+    const p = prom(y);
+    if (p) factor[y] = m[base] / p;
+  }
+  return {
+    base, baseTxt: `${MESES[bm - 1]} de ${by}`, valorBase: m[base], mes, prom, factor,
+    fuente: ipc.fuente, url: ipc.url,
+  };
+}
+
+// --------------------------------------------------------------------------
+// Series anuales del MECON (2005 en adelante)
+// --------------------------------------------------------------------------
+function filaSerie(serie, fila, patron) {
+  const r = serie.rubros.find((x) => x.fila === fila);
+  if (!r || !patron.test(r.rotulo)) fallar(`${serie._archivo}: la fila ${fila} no es «${patron}» (es «${r ? r.rotulo : 'nada'}»). ¿Cambió el formato de la planilla?`);
+  return r.valores;
+}
+
+const GRUPOS_FUNCION = [
+  { id: 'educacion', nombre: 'Educación y cultura', filas: [[16, /^educaci/i]], color: '#2a78d6' },
+  { id: 'adm', nombre: 'Administración del Estado', ayuda: 'Gobierno, Justicia, Legislatura, Hacienda y coparticipación a municipios', filas: [[10, /^administraci/i]], color: '#6250d6' },
+  { id: 'jubilaciones', nombre: 'Jubilaciones y pensiones', ayuda: 'Seguridad social', filas: [[15, /^seguridad social/i]], color: '#eb6834' },
+  { id: 'salud', nombre: 'Salud', filas: [[13, /^salud/i]], color: '#1baf7a' },
+  { id: 'seguridad', nombre: 'Seguridad', ayuda: 'Policía y servicio penitenciario', filas: [[11, /^servicios de seguridad/i]], color: '#c98500' },
+  { id: 'social', nombre: 'Asistencia social', ayuda: 'Promoción y asistencia social', filas: [[14, /^promoci/i]], color: '#d55181' },
+  { id: 'economia', nombre: 'Servicios económicos', ayuda: 'Rutas, energía, producción, turismo', filas: [[22, /^servicios econ/i]], color: '#008300' },
+  { id: 'urbano', nombre: 'Vivienda, agua y servicios urbanos', filas: [[19, /^vivienda/i], [20, /^agua/i], [21, /^otros servicios urbanos/i]], color: '#e34948' },
+  { id: 'otros', nombre: 'Otros', ayuda: 'Ciencia y técnica, trabajo e intereses de la deuda', filas: [[17, /^ciencia/i], [18, /^trabajo/i], [23, /^deuda/i]], color: '#8b8a99' },
+];
+
+function armarFunciones(ff, apnfCierres, ipc) {
+  const total = filaSerie(ff, 24, /^total$/i);
+  const sociales = filaSerie(ff, 12, /^servicios sociales/i);
+  const socialesSuma = [13, 14, 15, 16, 17, 18, 19, 20, 21].map((f) => ff.rubros.find((x) => x.fila === f).valores);
+  const grupos = GRUPOS_FUNCION.map((g) => {
+    const v = ff.anios.map((_, i) => g.filas.reduce((a, [f, re]) => a + filaSerie(ff, f, re)[i], 0));
+    return { id: g.id, nombre: g.nombre, ayuda: g.ayuda || null, color: g.color, v: v.map((x) => Math.round(x * 100) / 100) };
+  });
+  const difs = new Map((ff.diferencias_con_aif || []).map((d) => [d.anio, d.nota]));
+  ff.anios.forEach((y, i) => {
+    const s = grupos.reduce((a, g) => a + g.v[i], 0);
+    if (!cerca(s, total[i], 1)) fallar(`${ff._archivo}: en ${y} los grupos suman ${s.toFixed(2)} y el total es ${total[i]}`);
+    const ss = socialesSuma.reduce((a, r) => a + r[i], 0);
+    if (!cerca(ss, sociales[i], 1)) fallar(`${ff._archivo}: en ${y} las funciones sociales suman ${ss.toFixed(2)} y su finalidad ${sociales[i]}`);
+    const ap = apnfCierres.get(y);
+    if (ap && !cerca(ap.v.F51, total[i], 1) && !difs.has(y)) {
+      fallar(`${ff._archivo}: en ${y} el total por funciones (${total[i]}) no coincide con el gasto de la ejecución APNF (${ap.v.F51}). Si la diferencia está en la planilla, documentala en diferencias_con_aif.`);
+    }
+  });
+  const factor = {};
+  ff.anios.forEach((y) => { if (ipc.factor[y]) factor[y] = ipc.factor[y]; });
+  return {
+    anios: ff.anios, grupos, total, factor, baseTxt: ipc.baseTxt,
+    url: ff.url, notas: ff.notas, diferencias: [...difs].map(([anio, nota]) => ({ anio, nota })),
+  };
+}
+
+function armarHistoria(ec, ipc) {
+  const f = (fila, re) => filaSerie(ec, fila, re);
+  const datos = {
+    ingresos: f(49, /^VI\. INGRESOS TOTALES/i),
+    gastos: f(50, /^VII\. GASTOS TOTALES/i),
+    personal: f(27, /^personal$/i),
+    ird: f(43, /^inversi.n real directa/i),
+    prestaciones: f(31, /^prestaciones de la seguridad social/i),
+    copa: f(16, /^sub\s*-\s*total/i),
+    trib_prov: f(12, /^de or.gen provincial/i),
+  };
+  const comp = [
+    { id: 'personal', nombre: 'Sueldos', color: '#2a78d6', v: datos.personal },
+    { id: 'jub', nombre: 'Jubilaciones y pensiones', color: '#eb6834', v: datos.prestaciones },
+    { id: 'transf', nombre: 'Transferencias', ayuda: 'A municipios, escuelas privadas, subsidios', color: '#1baf7a', v: f(32, /^transferencias corrientes/i) },
+    { id: 'bys', nombre: 'Bienes y servicios', color: '#c98500', v: f(28, /^bienes de consumo/i).map((x, i) => x + f(29, /^servicios$/i)[i]) },
+    { id: 'obra', nombre: 'Obra pública', ayuda: 'Inversión real directa', color: '#d55181', v: datos.ird },
+    { id: 'otros', nombre: 'Otros', ayuda: 'Intereses, transferencias de capital e inversión financiera', color: '#8b8a99',
+      v: f(30, /^rentas de la propiedad/i).map((x, i) => x + f(44, /^transferencias de capital/i)[i] + f(48, /^inversi.n financiera/i)[i]) },
+  ];
+  ec.anios.forEach((y, i) => {
+    const s = comp.reduce((a, c) => a + c.v[i], 0);
+    if (!cerca(s, datos.gastos[i], 1)) fallar(`${ec._archivo}: en ${y} los componentes del gasto suman ${s.toFixed(2)} y el total es ${datos.gastos[i]}`);
+  });
+  const factor = {};
+  ec.anios.forEach((y) => { if (ipc.factor[y]) factor[y] = ipc.factor[y]; });
+  const series = [
+    { id: 'total', nombre: 'Ingresos y gastos', lineas: [{ id: 'ingresos', nombre: 'Ingresos totales', clase: 'ing' }, { id: 'gastos', nombre: 'Gastos totales', clase: 'gas' }] },
+    { id: 'personal', nombre: 'Sueldos', lineas: [{ id: 'personal', nombre: 'Gasto en personal', clase: 'c1' }] },
+    { id: 'obra', nombre: 'Obra pública', lineas: [{ id: 'ird', nombre: 'Obra pública y equipamiento', clase: 'c5' }] },
+    { id: 'jub', nombre: 'Jubilaciones', lineas: [{ id: 'prestaciones', nombre: 'Jubilaciones y pensiones', clase: 'c2' }] },
+    { id: 'copa', nombre: 'Coparticipación', lineas: [{ id: 'copa', nombre: 'Coparticipación federal recibida', clase: 'c3' }] },
+    { id: 'propios', nombre: 'Impuestos provinciales', lineas: [{ id: 'trib_prov', nombre: 'Impuestos provinciales cobrados', clase: 'c4' }] },
+  ];
+  const r2 = (a) => a.map((x) => Math.round(x * 100) / 100);
+  Object.keys(datos).forEach((k) => { datos[k] = r2(datos[k]); });
+  comp.forEach((c) => { c.v = r2(c.v); });
+  return { anios: ec.anios, cortos: ec.anios.map((y) => `'${String(y).slice(2)}`), datos, comp, series, factor, baseTxt: ipc.baseTxt, url: ec.url };
+}
+
+// --------------------------------------------------------------------------
 // Modelo
 // --------------------------------------------------------------------------
 function construir() {
@@ -242,10 +359,13 @@ function construir() {
   const deuda = leer('deuda.json');
   const inst = leer('institucional.json');
   const catalogo = leer('documentos.json');
+  const ipc = armarIpc(leer('ipc-indec.json'));
+  const ec = { ...leer('serie-mecon/clasificacion-economica.json'), _archivo: 'serie-mecon/clasificacion-economica.json' };
+  const ff = { ...leer('serie-mecon/finalidad-funcion.json'), _archivo: 'serie-mecon/finalidad-funcion.json' };
 
   const docs = new Map(catalogo.documentos.map((d) => [d.id, d]));
 
-  // ---- Series ----------------------------------------------------------
+  // ---- Cortes ------------------------------------------------------------
   const apnfPorClave = new Map();
   for (const p of apnf) {
     const v = validarApnf(p);
@@ -260,43 +380,49 @@ function construir() {
     aifPorClave.set(c.clave, { ...c, r, p, doc: docs.get(`aif-${c.clave}`) });
     if (!docs.get(`aif-${c.clave}`)) fallar(`documentos.json no tiene el PDF aif-${c.clave}`);
   }
+  const apnfCierres = new Map([...apnfPorClave.values()].filter((x) => x.cierre).map((x) => [x.anio, x]));
 
-  // ---- Portada: último corte de Contaduría ----------------------------
+  // La serie anual del MECON tiene que coincidir con las planillas trimestrales ya cargadas
+  for (const [y, x] of apnfCierres) {
+    const i = ec.anios.indexOf(y);
+    if (i < 0) continue;
+    const ing = filaSerie(ec, 49, /^VI\. INGRESOS TOTALES/i)[i];
+    const gas = filaSerie(ec, 50, /^VII\. GASTOS TOTALES/i)[i];
+    if (!cerca(ing, x.v.F50, 0.06) || !cerca(gas, x.v.F51, 0.06)) fallar(`serie-mecon/clasificacion-economica.json: ${y} no coincide con nacion-apnf/${y}-t4.json (ingresos ${ing} vs ${x.v.F50}; gastos ${gas} vs ${x.v.F51})`);
+  }
+
+  // ---- Portada: último corte de Contaduría ------------------------------
   const aifOrden = [...aifPorClave.values()].sort((a, b) => a.anio - b.anio || a.trimestre - b.trimestre);
   const ult = aifOrden[aifOrden.length - 1];
   const comp = aifPorClave.get(`${ult.anio - 1}-t${ult.trimestre}`);
   const cierreAnt = ult.cierre ? null : aifPorClave.get(`${ult.anio - 1}-t4`);
   if (!comp) fallar(`falta el corte de Contaduría ${ult.anio - 1}-t${ult.trimestre} para comparar con ${ult.clave}`);
 
-  const cifras = (x) => {
+  const cifrasAif = (x) => {
     const s = signo(x.r.XIII);
     return {
-      corte: { anio: x.anio, trimestre: x.trimestre, texto: x.texto, largo: x.largo, corto: x.corto, cierre: x.cierre },
-      ingresos: x.r.VI, gastos: x.r.VII, resultado: x.r.XIII,
-      ingresosTxt: num(x.r.VI), gastosTxt: num(x.r.VII), resultadoTxt: conSigno(x.r.XIII),
-      resultadoAbsTxt: num(Math.abs(x.r.XIII)),
+      corte: { anio: x.anio, trimestre: x.trimestre, texto: x.texto, largo: x.largo, corto: x.corto, cierre: x.cierre, mes: x.mes },
+      ingresos: x.r.VI, gastos: x.r.VII, resultado: x.r.XIII, ratio: x.r.XIII / x.r.VI,
+      ingresosCorto: render.corto(x.r.VI), gastosCorto: render.corto(x.r.VII), resultadoCorto: render.corto(Math.abs(x.r.XIII)),
+      ingresosTxt: num(x.r.VI), gastosTxt: num(x.r.VII), resultadoTxt: conSigno(x.r.XIII), resultadoAbsTxt: num(Math.abs(x.r.XIII)),
       ...s,
       url: x.p.url, paginaResultado: x.p.pagina_resultado, publicado: x.p.publicado_portal ? fechaCorta(x.p.publicado_portal) : null,
     };
   };
-  const p0 = cifras(ult);
-  const p1 = cifras(comp);
-  const mesUlt = ult.mes;
-  const frase = (x, tiempo) => {
-    if (x.clase === 'cero') return tiempo === 'pres' ? 'hubo equilibrio' : 'había equilibrio';
-    return tiempo === 'pres' ? `hubo ${x.minuscula}` : `había ${x.minuscula}`;
-  };
-  const titular = ult.cierre
-    ? `${ult.anio} cerró con ${p0.minuscula}. ${comp.anio} había cerrado con ${p1.minuscula}.`
-    : `A ${mesUlt} de ${ult.anio} ${frase(p0, 'pres')}. Al mismo corte de ${comp.anio} ${frase(p1, 'pas')}.`;
-
+  const p0 = cifrasAif(ult);
+  const p1 = cifrasAif(comp);
   const r = ult.r;
+  const maxIG = Math.max(p0.ingresos, p0.gastos);
   const portada = {
     ...p0,
-    titular,
     parcial: !ult.cierre,
+    titulo: ult.cierre ? `Año ${ult.anio}` : `Enero a ${ult.mes} de ${ult.anio}`,
+    descripcion: `${ult.cierre ? `En ${ult.anio}` : `De enero a ${ult.mes} de ${ult.anio}`} la Provincia de Corrientes ingresó ${p0.ingresosCorto} y gastó ${p0.gastosCorto}.`,
+    anchoIng: ((p0.ingresos / maxIG) * 100).toFixed(2),
+    anchoGas: ((p0.gastos / maxIG) * 100).toFixed(2),
+    ratioTxt: render.pctSin(Math.abs(p0.ratio)),
     comparacion: p1,
-    cierreAnterior: cierreAnt ? { ...cifras(cierreAnt), texto: `${cierreAnt.anio} cerró con ${signo(cierreAnt.r.XIII).minuscula} de $${num(Math.abs(cierreAnt.r.XIII))} millones` } : null,
+    cierreAnterior: cierreAnt ? cifrasAif(cierreAnt) : null,
     calculo: {
       VI: num(r.VI), VII: num(r.VII), IX: conSigno(r.IX), X: num(r.X), XI: num(r.XI), XIII: conSigno(r.XIII),
       IXcalc: conSigno(r.VI - r.VII), XIIIcalc: conSigno(r.IX + r.X - r.XI),
@@ -304,50 +430,82 @@ function construir() {
       redondeoXIII: !cerca(r.XIII, Math.round((r.IX + r.X - r.XI) * 100) / 100, 0.005),
       url: ult.p.url, pagina: ult.p.pagina_resultado,
     },
-    escala: Math.max(Math.abs(p0.resultado), Math.abs(p1.resultado)),
   };
-  portada.barras = [p1, p0].map((x) => ({ ...x, alto: Math.abs(x.resultado) / portada.escala }));
 
-  // ---- Serie histórica: cierres APNF -----------------------------------
-  const cierres = [...apnfPorClave.values()].filter((x) => x.cierre).sort((a, b) => a.anio - b.anio);
+  // ---- Qué cambió contra el mismo período del año anterior --------------
+  const nodoAif = (x, seccion, re) => {
+    const { nodos } = arbolAif(x.p);
+    const n = nodos.find((k) => k.seccion === seccion && re.test(k.f.etiqueta));
+    return n ? n.f.valor : null;
+  };
+  const mesesCorte = ult.trimestre * 3;
+  const pA = ipc.prom(comp.anio, 1, mesesCorte);
+  const pB = ipc.prom(ult.anio, 1, mesesCorte);
+  const inflacion = pA && pB ? pB / pA - 1 : null;
+  const RUBROS_CAMBIO = [
+    { id: 'ingresos', nombre: 'Ingresos totales', s: 'VI' },
+    { id: 'copa', nombre: 'Coparticipación de Nación', ayuda: 'Distribución secundaria', s: 'I', re: /distribuci.n secundaria/i },
+    { id: 'propios', nombre: 'Impuestos provinciales', ayuda: 'Ingresos Brutos, Sellos, Inmobiliario', s: 'I', re: /de origen provincial/i },
+    { id: 'gastos', nombre: 'Gastos totales', s: 'VII' },
+    { id: 'personal', nombre: 'Sueldos', ayuda: 'Gasto en personal', s: 'II', re: /^-\s*personal/i },
+    { id: 'jub', nombre: 'Jubilaciones y pensiones', ayuda: 'Prestaciones de la seguridad social', s: 'II', re: /prestaciones de la seguridad social/i },
+    { id: 'municipios', nombre: 'Coparticipación a municipios', s: 'II', re: /coparticipacion a municipios/i },
+    { id: 'obra', nombre: 'Obra pública y equipamiento', ayuda: 'Inversión real directa', s: 'V', re: /inversi.n real directa/i },
+  ];
+  const filasCambio = RUBROS_CAMBIO.map((k) => {
+    const a = k.re ? nodoAif(comp, k.s, k.re) : comp.r[k.s];
+    const b = k.re ? nodoAif(ult, k.s, k.re) : ult.r[k.s];
+    if (typeof a !== 'number' || typeof b !== 'number') fallar(`no encontré «${k.nombre}» en los cuadros ${comp.clave} y ${ult.clave}`);
+    const nom = b / a - 1;
+    const real = inflacion !== null ? (1 + nom) / (1 + inflacion) - 1 : null;
+    return { ...k, re: undefined, a, b, nom, real, aTxt: render.corto(a, { abrev: true }), bTxt: render.corto(b, { abrev: true }), nomTxt: render.pct(nom), realTxt: real !== null ? render.pct(real) : null };
+  });
+  const maxCambio = Math.max(...filasCambio.map((f) => Math.abs(f.real !== null ? f.real : f.nom)), ...filasCambio.map((f) => Math.abs(f.nom)));
+  filasCambio.forEach((f) => {
+    f.wReal = f.real !== null ? ((Math.abs(f.real) / maxCambio) * 100).toFixed(2) : '0';
+    f.wNom = ((Math.abs(f.nom) / maxCambio) * 100).toFixed(2);
+  });
+  const flotA = nodoAif(comp, 'XIV', /aumento.*deuda flotante/i);
+  const flotB = nodoAif(ult, 'XIV', /aumento.*deuda flotante/i);
+  const cambios = {
+    corte: ult.texto, largo: ult.largo, anioA: comp.anio, anioB: ult.anio, mes: ult.mes,
+    inflacion, inflacionTxt: inflacion !== null ? render.pctSin(inflacion) : null,
+    filas: filasCambio,
+    resultadoA: p1, resultadoB: p0,
+    flotante: flotA !== null && flotB !== null ? { a: flotA, b: flotB, aTxt: render.corto(flotA), bTxt: render.corto(flotB), veces: num(flotB / flotA, 1) } : null,
+    urlA: comp.p.url, urlB: ult.p.url,
+  };
+
+  // ---- Serie de cierres (Nación) y año en curso (Contaduría) -------------
+  const cierres = [...apnfCierres.values()].sort((a, b) => a.anio - b.anio);
   const serie = cierres.map((x) => {
     const s = signo(x.v.F53);
     const ratio = x.v.F53 / x.v.F50;
+    const real = ipc.factor[x.anio] ? x.v.F53 * ipc.factor[x.anio] : null;
     return {
-      anio: x.anio, ingresos: x.v.F50, gastos: x.v.F51, resultado: x.v.F53, ratio,
-      primario: x.v.F55, economico: x.v.F37,
-      ingresosTxt: num(x.v.F50), gastosTxt: num(x.v.F51), resultadoTxt: conSigno(x.v.F53), resultadoAbsTxt: num(Math.abs(x.v.F53)),
-      primarioTxt: conSigno(x.v.F55), economicoTxt: conSigno(x.v.F37),
-      ratioTxt: pct(ratio), ...s,
-      doc: x.doc.url, hoja: x.p.hoja,
+      anio: x.anio, resultado: x.v.F53, ratio, real, parcial: false,
+      ratioTxt: render.pct(ratio), realTxt: real !== null ? render.corto(real, { signo: true, abrev: true }) : '—',
+      ...s,
     };
   });
-  const maxRatio = Math.max(...serie.map((s) => Math.abs(s.ratio)));
-  const maxNominal = Math.max(...serie.map((s) => Math.abs(s.resultado)));
-  const posMaxR = Math.max(0, ...serie.map((s) => s.ratio));
-  const negMaxR = Math.max(0, ...serie.map((s) => -s.ratio));
-  const posMaxN = Math.max(0, ...serie.map((s) => s.resultado));
-  const negMaxN = Math.max(0, ...serie.map((s) => -s.resultado));
-  for (const s of serie) {
-    // Alto de cada barra como fracción de su mitad del gráfico (arriba o abajo del cero)
-    s.hR = (Math.abs(s.ratio) / (s.ratio >= 0 ? posMaxR || 1 : negMaxR || 1)).toFixed(4);
-    s.hN = (Math.abs(s.resultado) / (s.resultado >= 0 ? posMaxN || 1 : negMaxN || 1)).toFixed(4);
-    s.ariaLabel = `${s.anio}: ${s.minuscula} de ${num(Math.abs(s.resultado))} millones de pesos, ${pct(s.ratio)} de los ingresos`;
-  }
-  const ultimoCierre = serie[serie.length - 1];
-
-  // ---- Año en curso ------------------------------------------------------
   const anioCurso = Math.max(...[...apnfPorClave.values(), ...aifPorClave.values()].map((x) => x.anio));
-  const enCurso = (() => {
-    if (cierres.some((c) => c.anio === anioCurso)) return null;
-    const ap = [...apnfPorClave.values()].filter((x) => x.anio === anioCurso).sort((a, b) => b.trimestre - a.trimestre)[0];
-    const ai = [...aifPorClave.values()].filter((x) => x.anio === anioCurso).sort((a, b) => b.trimestre - a.trimestre)[0];
-    return {
-      anio: anioCurso,
-      apnf: ap ? { corte: ap.texto, corto: ap.corto, resultado: ap.v.F53, resultadoTxt: conSigno(ap.v.F53), ratioTxt: pct(ap.v.F53 / ap.v.F50), ...signo(ap.v.F53) } : null,
-      aif: ai ? { corte: ai.texto, corto: ai.corto, resultado: ai.r.XIII, resultadoTxt: conSigno(ai.r.XIII), ...signo(ai.r.XIII) } : null,
-    };
-  })();
+  if (!apnfCierres.has(anioCurso) && ult.anio === anioCurso && !ult.cierre) {
+    const pr = ipc.prom(ult.anio, 1, ult.trimestre * 3);
+    const real = pr ? ult.r.XIII * (ipc.valorBase / pr) : null;
+    serie.push({
+      anio: ult.anio, resultado: ult.r.XIII, ratio: ult.r.XIII / ult.r.VI, real, parcial: true, corto: ult.corto,
+      ratioTxt: render.pct(ult.r.XIII / ult.r.VI), realTxt: real !== null ? render.corto(real, { signo: true, abrev: true }) : '—',
+      ...signo(ult.r.XIII),
+    });
+  }
+  const maxR = Math.max(...serie.map((s) => Math.abs(s.ratio)));
+  const maxReal = Math.max(...serie.filter((s) => s.real !== null).map((s) => Math.abs(s.real)));
+  for (const s of serie) {
+    s.wR = ((Math.abs(s.ratio) / maxR) * 100).toFixed(2);
+    s.wReal = s.real !== null ? ((Math.abs(s.real) / maxReal) * 100).toFixed(2) : '0';
+    s.aria = `${s.anio}${s.parcial ? ` (${s.corto}, parcial)` : ''}: ${s.min} de ${num(Math.abs(s.resultado), 0)} millones de pesos, ${render.pctSin(Math.abs(s.ratio))} de los ingresos`;
+  }
+  const ultimoCierre = serie.filter((s) => !s.parcial).pop();
 
   // ---- Deuda ---------------------------------------------------------------
   for (const s of deuda.stocks) {
@@ -356,188 +514,150 @@ function construir() {
   }
   const comp25 = deuda.composicion;
   const totFinal = comp25.cuentas.reduce((a, c) => a + c.saldo_final, 0);
-  const totInicial = comp25.cuentas.reduce((a, c) => a + c.saldo_inicial, 0);
   const stockComp = deuda.stocks.find((s) => s.anio === comp25.anio);
   const stockAnt = deuda.stocks.find((s) => s.anio === comp25.anio - 1);
+  const totInicial = comp25.cuentas.reduce((a, c) => a + c.saldo_inicial, 0);
   if (!cerca(totFinal, stockComp.flotante, 0.1)) fallar(`deuda.json: la composición ${comp25.anio} suma ${totFinal.toFixed(2)} y el saldo es ${stockComp.flotante}`);
   if (stockAnt && !cerca(totInicial, stockAnt.flotante, 0.1)) fallar(`deuda.json: el saldo inicial de la composición (${totInicial.toFixed(2)}) no coincide con el cierre anterior (${stockAnt.flotante})`);
-  const maxFlot = Math.max(...deuda.stocks.map((s) => Math.max(s.flotante, s.consolidada)));
-  const stocks = deuda.stocks.map((s) => ({
-    ...s,
-    flotanteTxt: num(s.flotante), consolidadaTxt: num(s.consolidada), otrasTxt: num(s.otras_largo_plazo), totalTxt: num(s.total),
-    altoFlotante: s.flotante / maxFlot, altoConsolidada: s.consolidada / maxFlot,
-  }));
+  const stocks = deuda.stocks.map((s) => {
+    const fDic = ipc.mes(s.anio, 12) ? ipc.valorBase / ipc.mes(s.anio, 12) : null;
+    return {
+      ...s,
+      flotanteReal: fDic ? s.flotante * fDic : null, consolidadaReal: fDic ? s.consolidada * fDic : null, totalReal: fDic ? s.total * fDic : null,
+      flotanteTxt: num(s.flotante), consolidadaTxt: num(s.consolidada), totalTxt: num(s.total),
+    };
+  });
+  const maxNom = Math.max(...stocks.map((s) => Math.max(s.flotante, s.consolidada)));
+  const maxRealD = Math.max(...stocks.map((s) => Math.max(s.flotanteReal || 0, s.consolidadaReal || 0)));
+  for (const s of stocks) {
+    s.hFN = ((s.flotante / maxNom) * 100).toFixed(2); s.hCN = ((s.consolidada / maxNom) * 100).toFixed(2);
+    s.hFR = s.flotanteReal ? ((s.flotanteReal / maxRealD) * 100).toFixed(2) : '0'; s.hCR = s.consolidadaReal ? ((s.consolidadaReal / maxRealD) * 100).toFixed(2) : '0';
+    s.fNC = render.corto(s.flotante, { abrev: true }); s.cNC = render.corto(s.consolidada, { abrev: true });
+    s.fRC = s.flotanteReal ? render.corto(s.flotanteReal, { abrev: true }) : '—'; s.cRC = s.consolidadaReal ? render.corto(s.consolidadaReal, { abrev: true }) : '—';
+  }
+  const dPrim = stocks[0];
+  const dUlt = stocks[stocks.length - 1];
   const nombreCuenta = (n) => {
     const t = n.toLowerCase()
-      .replace(/\ba c\.p\./g, 'a corto plazo')
-      .replace(/\bp\//g, 'para ')
-      .replace(/\bterc\./g, 'terceros')
-      .replace(/\bf\.g\.d\.s\b/g, 'F.G.D.S.')
-      .replace(/\borg\.descent\./g, 'organismos descentralizados')
-      .replace(/\btransf\./g, 'transferencias')
-      .replace(/yacireta/g, 'Yacyretá')
-      .replace(/regalias/g, 'regalías')
-      .replace(/\s+/g, ' ')
-      .trim();
+      .replace(/\ba c\.p\./g, 'a corto plazo').replace(/\bp\//g, 'para ').replace(/\bterc\./g, 'terceros')
+      .replace(/\bf\.g\.d\.s\b/g, 'F.G.D.S.').replace(/\borg\.descent\./g, 'organismos descentralizados')
+      .replace(/\btransf\./g, 'transferencias').replace(/yacireta/g, 'Yacyretá').replace(/regalias/g, 'regalías')
+      .replace(/\s+/g, ' ').trim();
     return t.charAt(0).toUpperCase() + t.slice(1);
   };
   const cuentasOrd = [...comp25.cuentas].sort((a, b) => b.saldo_final - a.saldo_final);
-  const principales = cuentasOrd.slice(0, 8);
-  const resto = cuentasOrd.slice(8);
-  const maxCta = principales[0].saldo_final;
+  const principales = cuentasOrd.slice(0, 7);
+  const resto = cuentasOrd.slice(7);
+  const restoFinal = resto.reduce((a, c) => a + c.saldo_final, 0);
   const composicion = {
-    ...comp25,
-    principales: principales.map((c) => ({
-      ...c, nombre: nombreCuenta(c.cuenta), finalTxt: num(c.saldo_final), inicialTxt: num(c.saldo_inicial),
-      variacionTxt: conSigno(c.saldo_final - c.saldo_inicial), alto: c.saldo_final / maxCta, participacion: num((c.saldo_final / totFinal) * 100, 1),
-    })),
-    resto: {
-      cantidad: resto.length,
-      final: resto.reduce((a, c) => a + c.saldo_final, 0),
-      inicial: resto.reduce((a, c) => a + c.saldo_inicial, 0),
-      detalle: resto.map((c) => ({ ...c, nombre: nombreCuenta(c.cuenta), finalTxt: num(c.saldo_final), inicialTxt: num(c.saldo_inicial) })),
-    },
-    // Totales tal como los publica el cuadro (la suma de filas redondeadas puede diferir en centavos)
-    totalFinalTxt: num(stockComp.flotante), totalInicialTxt: num(stockAnt ? stockAnt.flotante : totInicial),
+    anio: comp25.anio, url: comp25.url, paginas: comp25.paginas,
+    filas: [
+      ...principales.map((c) => ({ nombre: nombreCuenta(c.cuenta), valor: c.saldo_final, txt: render.corto(c.saldo_final), w: ((c.saldo_final / principales[0].saldo_final) * 100).toFixed(2), share: render.pctSin(c.saldo_final / totFinal) })),
+      { nombre: `Otras ${resto.length} cuentas`, valor: restoFinal, txt: render.corto(restoFinal), w: ((restoFinal / principales[0].saldo_final) * 100).toFixed(2), share: render.pctSin(restoFinal / totFinal), resto: true },
+    ],
+    totalTxt: render.corto(stockComp.flotante),
   };
-  composicion.resto.finalTxt = num(composicion.resto.final);
-  composicion.resto.inicialTxt = num(composicion.resto.inicial);
+  const deudaModelo = {
+    stocks, composicion, fuente: deuda.fuente || null,
+    primero: dPrim, ultimo: dUlt,
+    vecesNom: num(dUlt.flotante / dPrim.flotante, 1),
+    vecesReal: dUlt.flotanteReal && dPrim.flotanteReal ? num(dUlt.flotanteReal / dPrim.flotanteReal, 1) : null,
+    ultimoTotalCorto: render.corto(dUlt.total), ultimoFlotanteCorto: render.corto(dUlt.flotante), ultimoConsolidadaCorto: render.corto(dUlt.consolidada),
+  };
 
-  // Flujos de deuda flotante en el AIF (financiamiento del período)
-  const flujos = [];
-  for (const x of aifOrden) {
-    if (!(x.cierre || x.anio === ult.anio)) continue;
-    const { nodos } = arbolAif(x.p);
-    const aum = nodos.find((n) => n.seccion === 'XIV' && /aumento.*deuda flotante/i.test(n.f.etiqueta));
-    const dis = nodos.find((n) => n.seccion === 'XV' && /disminuci.n de deuda flotante/i.test(n.f.etiqueta));
-    if (!aum || !dis) continue;
-    flujos.push({
-      clave: x.clave, corte: x.texto, corto: x.corto, anio: x.anio, cierre: x.cierre,
-      aumento: aum.f.valor, disminucion: dis.f.valor,
-      aumentoTxt: num(aum.f.valor), disminucionTxt: num(dis.f.valor), netoTxt: conSigno(aum.f.valor - dis.f.valor),
-      etiquetaAumento: limpiarEtiqueta(aum.f.etiqueta), etiquetaDisminucion: limpiarEtiqueta(dis.f.etiqueta),
-      url: x.p.url, pagina: aum.f.pagina,
-    });
-  }
-
-  // ---- Institucional ------------------------------------------------------
+  // ---- Cuentas de Inversión y Legislatura --------------------------------
+  const sinConstancia = inst.ejercicios.filter((e) => e.estado === 'sin_constancia').map((e) => e.ejercicio).sort();
+  const listaAnios = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}` : String(xs[0] || ''));
   const institucional = {
-    ...inst,
-    revisadoTxt: fechaLarga(inst.revisado),
+    cita: inst.cita,
+    revisado: inst.revisado,
+    revisadoTxt: fechaCorta(inst.revisado),
+    sinConstancia,
+    sinConstanciaTxt: listaAnios(sinConstancia),
+    desde: sinConstancia[0],
+    cuantosTxt: ['ningún', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'][sinConstancia.length] || String(sinConstancia.length),
+    cuantos: sinConstancia.length,
     ejercicios: inst.ejercicios.map((e) => ({
-      ...e,
-      pedidos: e.pedidos.map((p) => ({ ...p, fechaTxt: fechaCorta(p.fecha) })),
+      ejercicio: e.ejercicio, estado: e.estado, plazo: e.plazo,
+      legislatura: e.legislatura || null,
     })),
-    cronologia: inst.cronologia.map((c) => ({ ...c, fechaTxt: fechaCorta(c.fecha), anio: c.fecha.slice(0, 4) })),
-    planteo: { ...inst.planteo, fechaTxt: fechaCorta(inst.planteo.fecha) },
-    sinConstancia: inst.ejercicios.filter((e) => e.estado === 'sin_constancia').map((e) => e.ejercicio),
   };
 
-  // ---- Biblioteca -----------------------------------------------------------
+  // ---- Fuentes y descargas -------------------------------------------------
   const tam = (b) => (b ? (b >= 1048576 ? `${num(b / 1048576, 1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`) : null);
-  const docVista = (d) => d && ({
-    ...d,
-    tamano: tam(d.bytes),
-    detalle: [d.formato, d.paginas ? `${d.paginas} págs.` : null, tam(d.bytes)].filter(Boolean).join(' · '),
-    origen: d.url ? new URL(d.url).host.replace(/^www\./, '') + (/nportal\.cgpc\.gob\.ar/.test(d.url) ? ' · se descarga' : '') : null,
-  });
+  const docVista = (d) => d && ({ ...d, tamano: tam(d.bytes) });
   const anios = [...new Set(catalogo.documentos.map((d) => d.anio))].sort((a, b) => b - a);
   const ejecuciones = anios
     .filter((y) => catalogo.documentos.some((d) => d.grupo === 'ejecucion' && d.anio === y))
     .map((y, i) => ({
       anio: y,
-      abierto: i < 2,
-      cortes: [1, 2, 3, 4].map((t) => ({
+      abierto: i === 0,
+      cortes: [4, 3, 2, 1].map((t) => ({
         ...corte(y, t),
         apnf: docVista(docs.get(`apnf-${y}-t${t}`)),
         aif: docVista(docs.get(`aif-${y}-t${t}`)),
-      })).filter((c) => c.apnf || c.aif),
+      })).filter((c) => (c.aif && c.aif.estado === 'disponible') || (c.apnf && c.apnf.estado === 'disponible')),
     }));
   const cuentasBib = anios
     .filter((y) => catalogo.documentos.some((d) => d.grupo === 'cuenta' && d.anio === y))
-    .map((y, i) => ({
-      anio: y,
-      abierto: i < 2,
-      cuenta: docVista(docs.get(`cuenta-${y}`)),
-      otros: catalogo.documentos.filter((d) => d.grupo === 'cuenta' && d.anio === y && d.tipo !== 'cuenta').map(docVista),
-    }));
+    .map((y) => ({ anio: y, cuenta: docVista(docs.get(`cuenta-${y}`)), dictamen: docVista(docs.get(`dictamen-${y}`)) }));
 
-  // ---- Datos para el navegador (explorador) -------------------------------
-  // Compactos: los valores APNF van en el orden de CELDAS y los rótulos de la
-  // planilla se toman de la última publicada (son los mismos en todas, cambia la caja).
+  // ---- Datos para el navegador ------------------------------------------
   const CELDAS = [...APNF_ESQUEMA.map((x) => x.c), ...APNF_RESULTADOS.map((x) => x.c), 'F17', 'F52'];
-  const ultApnf = [...apnfPorClave.values()].sort((a, b) => a.anio - b.anio || a.trimestre - b.trimestre).pop();
-  const rotulos = Object.fromEntries(ultApnf.p.filas.map((f) => [f.celda, f.etiqueta.trim()]));
+  const funciones = armarFunciones(ff, apnfCierres, ipc);
+  const historia = armarHistoria(ec, ipc);
   const cliente = {
     revisado: meta.revisado,
     celdas: CELDAS,
-    esquema: APNF_ESQUEMA.map((x) => ({ c: x.c, l: x.l, r: x.r || null, p: x.p, eq: x.eq || null })),
-    resultados: APNF_RESULTADOS,
-    rotulos,
+    esquema: APNF_ESQUEMA.map((x) => ({ c: x.c, l: x.l, p: x.p })),
     apnf: [...apnfPorClave.values()].sort((a, b) => a.anio - b.anio || a.trimestre - b.trimestre).map((x) => ({
-      k: x.clave, a: x.anio, t: x.trimestre, corte: x.texto, corto: x.corto,
-      v: CELDAS.map((c) => x.v[c]),
-      url: x.doc.url, hoja: x.p.hoja, formato: x.doc.formato,
+      k: x.clave, a: x.anio, t: x.trimestre, corte: x.texto, v: CELDAS.map((c) => x.v[c]), url: x.doc.url, formato: x.doc.formato,
     })),
-    // Detalle de Contaduría solo para los años que muestra el explorador (último cierre y año en curso)
-    aif: aifOrden.filter((x) => x.anio >= ultimoCierre.anio).map((x) => ({
-      k: x.clave, a: x.anio, t: x.trimestre, corte: x.texto, corto: x.corto,
-      url: x.p.url, publicado: x.p.publicado_portal, pag: x.p.pagina_resultado,
-      filas: x.p.filas.map((f) => [f.nivel, f.etiqueta, f.valor, f.pagina]),
-      dif: (x.p.diferencias_de_origen || []).map((d) => ({ e: d.etiqueta, p: d.pagina, n: d.nota })),
+    aif: aifOrden.map((x) => ({
+      k: x.clave, a: x.anio, t: x.trimestre, corte: x.texto, url: x.p.url, pag: x.p.pagina_resultado,
+      filas: x.p.filas.map((f) => [f.nivel, f.etiqueta, f.valor]),
     })),
     anios: serie.map((x) => x.anio),
-    enCurso: enCurso ? enCurso.anio : null,
+    enCurso: serie.some((s) => s.parcial) ? anioCurso : null,
+    funciones,
+    historia,
   };
-
-  // Dos resultados para el último cierre: APNF de Nación y AIF de Contaduría
-  const dosResultados = (() => {
-    const y = ultimoCierre.anio;
-    const a = apnfPorClave.get(`${y}-t4`);
-    const c = aifPorClave.get(`${y}-t4`);
-    if (!a || !c) return null;
-    return {
-      anio: y,
-      apnf: conSigno(a.v.F53), apnfIng: num(a.v.F50), apnfGas: num(a.v.F51),
-      aifIX: conSigno(c.r.IX), aifXIII: conSigno(c.r.XIII), aifIng: num(c.r.VI), aifGas: num(c.r.VII),
-      nota: ((a.p.notas || []).find((n) => /^Nota 2/i.test(n)) || '').replace(/^Nota 2:\s*/i, '').replace(/\s+/g, ' ').trim() || null,
-      urlApnf: a.doc.url, urlAif: c.p.url, paginaAif: c.p.pagina_resultado, hoja: a.p.hoja,
-    };
-  })();
-  cliente.dosResultados = dosResultados;
-  delete cliente.nota2025;
+  const anioInicial = ultimoCierre.anio;
 
   return {
     meta,
     revisado: { iso: meta.revisado, texto: fechaLarga(meta.revisado), corto: fechaCorta(meta.revisado) },
+    ipc: { base: ipc.base, baseTxt: ipc.baseTxt, url: ipc.url },
     portada,
+    cambios,
     serie,
     ultimoCierre,
-    escala: {
-      posR: (posMaxR / (posMaxR + negMaxR)).toFixed(4), negR: (negMaxR / (posMaxR + negMaxR)).toFixed(4),
-      posN: (posMaxN / (posMaxN + negMaxN)).toFixed(4), negN: (negMaxN / (posMaxN + negMaxN)).toFixed(4),
-    },
-    enCurso,
-    deuda: { ...deuda, stocks, composicion, movimientos: flujos, ultimo: stocks[stocks.length - 1] },
+    anioInicial,
+    deuda: deudaModelo,
     institucional,
     biblioteca: { verificado: fechaCorta(catalogo.verificado), portales: catalogo.portales, ejecuciones, cuentas: cuentasBib },
-    dosResultados,
+    funciones,
+    historia,
     cliente,
     clienteJson: JSON.stringify(cliente).replace(/</g, '\\u003c'),
-    fichaInicial: render.renderFicha(cliente, { anio: ultimoCierre.anio }),
-    // Archivo público /cuentas-de-corrientes/datos.json: los datos tal como están versionados
+    fichaInicial: render.renderFicha(cliente, { anio: anioInicial }),
+    funcionesInicial: render.renderFunciones(funciones, { anio: funciones.anios[funciones.anios.length - 1], modo: 'pct', grupo: 'educacion' }).html,
+    historiaInicial: render.renderHistoria(historia, { serie: 'total' }),
     publico: JSON.stringify({
-      titulo: 'Cuentas de Corrientes · datos de ceciliagortari.com.ar/cuentas-de-corrientes/',
+      titulo: 'Cuentas públicas de Corrientes · datos de ceciliagortari.com.ar/cuentas-publicas/',
       revisado: meta.revisado,
       unidad: meta.unidad,
       nota: 'Cifras tomadas de los originales oficiales. Cada período indica su fuente, su archivo y la celda o página de origen.',
       nacion_apnf: apnf.map(({ archivo, ...x }) => x),
       contaduria_aif: aif.map(({ archivo, ...x }) => x),
+      serie_mecon_clasificacion_economica: (({ _archivo, ...x }) => x)(ec),
+      serie_mecon_finalidad_funcion: (({ _archivo, ...x }) => x)(ff),
+      ipc_indec: leer('ipc-indec.json'),
       deuda,
       control_institucional: inst,
       documentos: catalogo,
     }),
-    fmt: { num, conSigno, pct, pesos: render.pesos },
+    fmt: { num, conSigno, pct, pesos: render.pesos, corto: render.corto },
   };
 }
 

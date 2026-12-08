@@ -1,0 +1,454 @@
+---
+layout: layouts/base.njk
+title: "Cuentas públicas de Corrientes | Cecilia Gortari"
+ogImage: "https://ceciliagortari.com.ar/assets/img/og-cuentas-publicas.jpg"
+extraCSS: "/assets/css/cp.css?v=202612072300"
+bodyClass: "cp-page"
+eleventyComputed:
+  description: "{{ cuentas.portada.descripcion }} Cómo cerró cada año desde 2017, en qué se gasta, la deuda y el Presupuesto 2027, con los documentos oficiales."
+  jsonLd: |
+    {
+      "@context": "https://schema.org",
+      "@type": "Dataset",
+      "name": "Cuentas públicas de Corrientes: ingresos, gastos y resultado de la Provincia de Corrientes",
+      "description": "Ingresos, gastos, resultado, gasto por finalidad y función y deuda de la Administración Pública No Financiera de Corrientes, con enlaces a las planillas de la Secretaría de Hacienda de la Nación y a los cuadros y Cuentas de Inversión de la Contaduría General de la Provincia.",
+      "url": "https://ceciliagortari.com.ar/cuentas-publicas/",
+      "inLanguage": "es-AR",
+      "dateModified": "{{ cuentas.revisado.iso }}",
+      "creator": { "@type": "Person", "name": "Cecilia Gortari", "url": "https://ceciliagortari.com.ar/" },
+      "distribution": [{ "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://ceciliagortari.com.ar/cuentas-publicas/datos.json" }]
+    }
+---
+{%- set c = cuentas -%}
+{%- set P = c.portada -%}
+{%- set K = c.cambios -%}
+{%- set I = c.institucional -%}
+{%- set Dd = c.deuda -%}
+{%- set Bb = c.biblioteca -%}
+
+    <!-- ======================================================================
+         1. PORTADA: cuánto entró y cuánto se gastó en el último período
+         ====================================================================== -->
+    <header class="cp-hero" id="resumen">
+        <div class="container">
+            <p class="cp-eyebrow cp-eyebrow--claro">Provincia de Corrientes</p>
+            <h1 class="cp-hero__titulo">Cuentas públicas de Corrientes</h1>
+
+            <section class="cp-resumen" aria-labelledby="cp-resumen-titulo">
+                <div class="cp-resumen__top">
+                    <h2 class="cp-resumen__periodo" id="cp-resumen-titulo">{{ P.titulo }}</h2>
+                    {% if P.parcial %}<span class="cp-chip cp-chip--parcial">Dato parcial</span>{% endif %}
+                </div>
+
+                <dl class="cp-ig">
+                    <div class="cp-ig__col cp-ig__col--ing">
+                        <dt>Ingresos totales</dt>
+                        <dd>
+                            <span class="cp-ig__cifra"><data value="{{ P.ingresos }}">{{ P.ingresosCorto }}</data></span>
+                            <span class="cp-ig__exacto">${{ P.ingresosTxt }} millones</span>
+                            <span class="cp-ig__barra" aria-hidden="true"><i style="width: {{ P.anchoIng }}%"></i></span>
+                        </dd>
+                    </div>
+                    <div class="cp-ig__col cp-ig__col--gas">
+                        <dt>Gastos totales</dt>
+                        <dd>
+                            <span class="cp-ig__cifra"><data value="{{ P.gastos }}">{{ P.gastosCorto }}</data></span>
+                            <span class="cp-ig__exacto">${{ P.gastosTxt }} millones</span>
+                            <span class="cp-ig__barra" aria-hidden="true"><i style="width: {{ P.anchoGas }}%"></i></span>
+                        </dd>
+                    </div>
+                </dl>
+
+                <p class="cp-saldo">Saldo del período: <strong class="cp-tono--{{ P.clase }}">{{ P.minuscula }} de {{ P.resultadoCorto }}</strong> <span>({{ P.ratioTxt }} de los ingresos)</span></p>
+
+                <details class="cp-calculo">
+                    <summary>Cómo se calcula</summary>
+                    <div class="cp-calculo__cuerpo">
+                        <ol class="cp-puente">
+                            <li><span class="cp-puente__op" aria-hidden="true"></span><span class="cp-puente__txt">Ingresos totales <small>(fila VI)</small></span><span class="cp-puente__num">{{ P.calculo.VI }}</span></li>
+                            <li><span class="cp-puente__op">−</span><span class="cp-puente__txt">Gastos totales <small>(fila VII)</small></span><span class="cp-puente__num">{{ P.calculo.VII }}</span></li>
+                            <li class="cp-puente__sub"><span class="cp-puente__op">=</span><span class="cp-puente__txt">Resultado antes de los movimientos entre organismos <small>(fila IX){% if P.calculo.redondeoIX %} · la resta da {{ P.calculo.IXcalc }}: redondeo del cuadro{% endif %}</small></span><span class="cp-puente__num">{{ P.calculo.IX }}</span></li>
+                            <li><span class="cp-puente__op">+</span><span class="cp-puente__txt">Contribuciones figurativas <small>(fila X)</small></span><span class="cp-puente__num">{{ P.calculo.X }}</span></li>
+                            <li><span class="cp-puente__op">−</span><span class="cp-puente__txt">Gastos figurativos <small>(fila XI)</small></span><span class="cp-puente__num">{{ P.calculo.XI }}</span></li>
+                            <li class="cp-puente__total cp-tono--{{ P.clase }}"><span class="cp-puente__op">=</span><span class="cp-puente__txt">Resultado financiero publicado <small>(fila XIII){% if P.calculo.redondeoXIII %} · la cuenta da {{ P.calculo.XIIIcalc }}: redondeo de origen{% endif %}</small></span><span class="cp-puente__num">{{ P.calculo.XIII }}</span></li>
+                        </ol>
+                        <p>Las filas X y XI son transferencias entre organismos del propio Estado provincial: uno paga y otro cobra. El cuadro las suma para llegar al resultado publicado. Millones de pesos de cada año. Las cifras son lo efectivamente ejecutado; las proyecciones al cierre del año no forman parte del dato.</p>
+                        <p><a class="cp-link" href="{{ P.calculo.url }}#page={{ P.calculo.pagina }}" rel="noopener" target="_blank">Descargar el cuadro de la Contaduría (PDF, pág. {{ P.calculo.pagina }})</a></p>
+                    </div>
+                </details>
+
+                <p class="cp-resumen__fuente">Fuente: Contaduría General de la Provincia, cuadro Ahorro–Inversión–Financiamiento consolidado{% if P.publicado %}, publicado el {{ P.publicado }}{% endif %}. Página actualizada el <time datetime="{{ c.revisado.iso }}">{{ c.revisado.texto }}</time>.</p>
+            </section>
+
+            <a class="cp-presu-cta" href="/cuentas-publicas/presupuesto-2027/">
+                <span class="cp-presu-cta__kicker">Nuevo</span>
+                <span class="cp-presu-cta__titulo">Presupuesto 2027</span>
+                <span class="cp-presu-cta__texto">Cómo se reparten $4,87 billones: ministerios, educación, salud, obras y préstamos, comparados con 2026.</span>
+                <span class="cp-presu-cta__flecha" aria-hidden="true">→</span>
+            </a>
+
+            <nav class="cp-indice" aria-label="En esta página">
+                <a href="#cambios">Qué cambió</a>
+                <a href="#cuentas-de-inversion">Cuentas de Inversión</a>
+                <a href="#por-anio">Año por año</a>
+                <a href="#en-que-se-gasta">En qué se gasta</a>
+                <a href="#en-el-tiempo">En el tiempo</a>
+                <a href="#deuda">Deudas</a>
+                <a href="#fuentes">Descargas</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="contenido" class="cp-main">
+
+    <!-- ======================================================================
+         2. QUÉ CAMBIÓ: mismo período, año contra año
+         ====================================================================== -->
+    <section class="cp-sec cp-sec--claro" id="cambios" aria-labelledby="cp-cambios-titulo">
+        <div class="container">
+            <header class="cp-sec__cabeza">
+                <p class="cp-eyebrow">Enero a {{ K.mes }}: {{ K.anioB }} contra {{ K.anioA }}</p>
+                <h2 class="cp-sec__titulo" id="cp-cambios-titulo">¿Qué cambió en un año?</h2>
+                {% if K.inflacionTxt %}<p class="cp-sec__lead">Los precios subieron {{ K.inflacionTxt }} entre los dos períodos. Todo lo que creció menos que eso, en realidad alcanza para menos.</p>{% endif %}
+            </header>
+
+            <div class="cp-cambios" data-cp-cambios data-modo="real">
+                <div class="cp-seg" role="group" aria-label="Cómo medir el cambio">
+                    <button type="button" class="cp-seg__btn" data-cp-cambios-modo="real" aria-pressed="true">Descontada la inflación</button>
+                    <button type="button" class="cp-seg__btn" data-cp-cambios-modo="nom" aria-pressed="false">En pesos</button>
+                </div>
+                <ol class="cp-cambios__lista">
+                    {%- for f in K.filas %}
+                    <li class="cp-cambio{% if f.id == 'ingresos' or f.id == 'gastos' %} cp-cambio--total{% endif %}">
+                        <span class="cp-cambio__nombre">{{ f.nombre }}{% if f.ayuda %}<small>{{ f.ayuda }}</small>{% endif %}</span>
+                        <span class="cp-cambio__graf" aria-hidden="true">
+                            <span class="cp-cambio__mitad cp-cambio__mitad--neg">{% if f.real < 0 %}<i class="cp-v-real" style="width: {{ f.wReal }}%"></i>{% endif %}{% if f.nom < 0 %}<i class="cp-v-nom" style="width: {{ f.wNom }}%"></i>{% endif %}</span>
+                            <span class="cp-cambio__mitad cp-cambio__mitad--pos">{% if f.real >= 0 %}<i class="cp-v-real" style="width: {{ f.wReal }}%"></i>{% endif %}{% if f.nom >= 0 %}<i class="cp-v-nom" style="width: {{ f.wNom }}%"></i>{% endif %}</span>
+                        </span>
+                        <span class="cp-cambio__valor">
+                            <strong class="cp-v-real cp-tono--{{ 'pos' if f.real >= 0 else 'neg' }}">{{ f.realTxt }}</strong>
+                            <strong class="cp-v-nom cp-tono--{{ 'pos' if f.nom >= 0 else 'neg' }}">{{ f.nomTxt }}</strong>
+                            <small>{{ f.aTxt }} → {{ f.bTxt }}</small>
+                        </span>
+                    </li>
+                    {%- endfor %}
+                </ol>
+            </div>
+
+            <div class="cp-datos-dos">
+                <div class="cp-dato">
+                    <p class="cp-dato__tit">Resultado del período</p>
+                    <p class="cp-dato__linea"><span>{{ K.anioA }}</span> <strong class="cp-tono--{{ K.resultadoA.clase }}">{{ K.resultadoA.minuscula }} de {{ K.resultadoA.resultadoCorto }}</strong></p>
+                    <p class="cp-dato__linea"><span>{{ K.anioB }}</span> <strong class="cp-tono--{{ K.resultadoB.clase }}">{{ K.resultadoB.minuscula }} de {{ K.resultadoB.resultadoCorto }}</strong></p>
+                </div>
+                {% if K.flotante %}
+                <div class="cp-dato cp-dato--alerta">
+                    <p class="cp-dato__tit">Lo que quedó sin pagar</p>
+                    <p class="cp-dato__grande">×{{ K.flotante.veces }}</p>
+                    <p>Las deudas nuevas con proveedores, contratistas y otros (deuda flotante) sumaron <strong>{{ K.flotante.bTxt }}</strong> de enero a {{ K.mes }} de {{ K.anioB }}, contra {{ K.flotante.aTxt }} en el mismo período de {{ K.anioA }}.</p>
+                </div>
+                {% endif %}
+            </div>
+            <p class="cp-nota">Fuente: Contaduría General de la Provincia, cuadros Ahorro–Inversión–Financiamiento consolidados de <a href="{{ K.urlA }}" rel="noopener" target="_blank">{{ K.anioA }}</a> y <a href="{{ K.urlB }}" rel="noopener" target="_blank">{{ K.anioB }}</a>. Inflación: INDEC, IPC nacional, promedio enero–{{ K.mes }} de cada año.</p>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         3. CUENTAS DE INVERSIÓN: lo que manda la Constitución
+         ====================================================================== -->
+    <section class="cp-sec cp-sec--oscuro" id="cuentas-de-inversion" aria-labelledby="cp-ci-titulo">
+        <div class="container cp-ci">
+            <figure class="cp-ci__cita">
+                <p class="cp-ci__fuente-arriba">Constitución de Corrientes · artículo 118, inciso 8</p>
+                <blockquote><p>«Corresponde al Poder Legislativo […] <mark>aprobar, observar o desechar anualmente las cuentas de inversión</mark> que le remitirá el Poder Ejecutivo en todo el mes de mayo de cada año».</p></blockquote>
+                <figcaption><a href="{{ I.cita.url }}" rel="noopener" target="_blank">Ver la Constitución (PDF oficial)</a></figcaption>
+            </figure>
+            <div class="cp-ci__texto">
+                <h2 class="cp-ci__titulo" id="cp-ci-titulo">Hace {{ I.cuantosTxt }} año{{ "s" if I.cuantos != 1 }} que el Gobierno provincial no envía a la Legislatura las Cuentas de Inversión</h2>
+                <p class="cp-ci__bajada">Es el informe oficial de en qué se gastó cada peso. Faltan las de {{ I.sinConstanciaTxt }}.</p>
+                <ol class="cp-ci__anios">
+                    {%- for e in I.ejercicios %}
+                    <li class="cp-ci__anio cp-ci__anio--{{ 'ok' if e.estado == 'remitida' else 'falta' }}">
+                        <span class="cp-ci__anio-y">{{ e.ejercicio }}</span>
+                        <span class="cp-ci__anio-icono" aria-hidden="true">{{ '✓' if e.estado == 'remitida' else '✕' }}</span>
+                        <span class="cp-ci__anio-estado">{{ 'Enviada' if e.estado == 'remitida' else 'No enviada' }}</span>
+                    </li>
+                    {%- endfor %}
+                </ol>
+                <p class="cp-ci__nota">Sin constancia de envío en los registros oficiales de la Legislatura consultados al {{ I.revisadoTxt }}. Las cuentas que la Contaduría publicó se pueden descargar en <a href="#fuentes">Descargas</a>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         4. AÑO POR AÑO: cómo cerró cada ejercicio
+         ====================================================================== -->
+    <section class="cp-sec" id="por-anio" aria-labelledby="cp-anios-titulo">
+        <div class="container">
+            <header class="cp-sec__cabeza">
+                <p class="cp-eyebrow">{{ c.serie[0].anio }} a hoy</p>
+                <h2 class="cp-sec__titulo" id="cp-anios-titulo">¿Cómo cerró cada año?</h2>
+                <p class="cp-sec__lead">Verde: entró más de lo que se gastó (superávit). Rojo: se gastó más de lo que entró (déficit). Tocá un año para ver el detalle.</p>
+            </header>
+
+            <div class="cp-explorador" data-cp-explorador data-escala="ratio">
+                <div class="cp-explorador__graf">
+                    <div class="cp-seg" role="group" aria-label="Escala del gráfico">
+                        <button type="button" class="cp-seg__btn" data-cp-escala="ratio" aria-pressed="true">% de los ingresos</button>
+                        <button type="button" class="cp-seg__btn" data-cp-escala="real" aria-pressed="false">Pesos de hoy</button>
+                    </div>
+                    <div class="cp-anios" role="group" aria-label="Resultado de cada año. Elegí uno para ver su detalle.">
+                        <div class="cp-anios__eje" aria-hidden="true"><span>Déficit</span><span>Superávit</span></div>
+                        {%- for s in c.serie %}
+                        <button type="button" class="cp-anio cp-tono--{{ s.clase }}{% if s.parcial %} cp-anio--parcial{% endif %}" data-cp-anio="{{ s.anio }}" aria-pressed="{{ 'true' if s.anio == c.anioInicial else 'false' }}" aria-label="{{ s.aria }}">
+                            <span class="cp-anio__y">{{ s.anio }}{% if s.parcial %}<small>{{ s.corto }}</small>{% endif %}</span>
+                            <span class="cp-anio__pista" aria-hidden="true">
+                                <span class="cp-anio__mitad cp-anio__mitad--neg">{% if s.resultado < 0 %}<i style="--wr: {{ s.wR }}%; --wn: {{ s.wReal }}%"></i>{% endif %}</span>
+                                <span class="cp-anio__mitad cp-anio__mitad--pos">{% if s.resultado >= 0 %}<i style="--wr: {{ s.wR }}%; --wn: {{ s.wReal }}%"></i>{% endif %}</span>
+                            </span>
+                            <span class="cp-anio__v" aria-hidden="true"><span class="cp-e-ratio">{{ s.ratioTxt }}</span><span class="cp-e-real">{{ s.realTxt }}</span></span>
+                        </button>
+                        {%- endfor %}
+                    </div>
+                    <p class="cp-nota">Años completos: Secretaría de Hacienda de la Nación. {% if c.cliente.enCurso %}{{ c.cliente.enCurso }}: Contaduría de Corrientes, dato parcial. {% endif %}«Pesos de hoy»: ajustado por inflación a precios de {{ c.ipc.baseTxt }}.</p>
+                </div>
+
+                <article class="cp-ficha" id="ficha" aria-labelledby="cp-ficha-titulo" data-cp-ficha>
+                    <div class="cp-ficha__chips" role="group" aria-label="Elegir año">
+                        {%- for s in c.serie %}
+                        <button type="button" class="cp-ficha__chip cp-tono--{{ s.clase }}" data-cp-anio="{{ s.anio }}" aria-pressed="{{ 'true' if s.anio == c.anioInicial else 'false' }}">{{ s.anio }}</button>
+                        {%- endfor %}
+                    </div>
+                    <div class="cp-ficha__cuerpo" data-cp-ficha-cuerpo>{{ c.fichaInicial | safe }}</div>
+                </article>
+                <p class="cp-sr" aria-live="polite" data-cp-anuncio></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         5. EN QUÉ SE GASTA: finalidad y función
+         ====================================================================== -->
+    {%- set F = c.funciones %}
+    <section class="cp-sec cp-sec--claro" id="en-que-se-gasta" aria-labelledby="cp-fun-titulo">
+        <div class="container">
+            <header class="cp-sec__cabeza">
+                <p class="cp-eyebrow">Gasto por finalidad · {{ F.anios[0] }} a {{ F.anios | last }}</p>
+                <h2 class="cp-sec__titulo" id="cp-fun-titulo">¿En qué se gasta la plata?</h2>
+                <p class="cp-sec__lead">Cuánto se llevó cada área del gasto total de la Provincia, año por año. Tocá un área para ver cómo cambió en el tiempo.</p>
+            </header>
+            <div class="cp-fun" data-cp-funciones>
+                <div class="cp-fun__controles">
+                    <label class="cp-select"><span>Año</span>
+                        <select data-cp-fun-anio>
+                            {%- for a in F.anios | reverse %}<option value="{{ a }}"{% if loop.first %} selected{% endif %}>{{ a }}</option>{%- endfor %}
+                        </select>
+                    </label>
+                    <div class="cp-seg" role="group" aria-label="Medida">
+                        <button type="button" class="cp-seg__btn" data-cp-fun-modo="pct" aria-pressed="true">% del gasto</button>
+                        <button type="button" class="cp-seg__btn" data-cp-fun-modo="real" aria-pressed="false">Pesos de hoy</button>
+                    </div>
+                </div>
+                <p class="cp-fun__aviso" data-cp-fun-aviso hidden>«Pesos de hoy» está disponible desde 2017, cuando empieza la serie actual de inflación del INDEC. Para años anteriores se muestra el porcentaje.</p>
+                <div class="cp-fun__cuerpo" data-cp-fun-cuerpo>{{ c.funcionesInicial | safe }}</div>
+                <p class="cp-nota">Fuente: Secretaría de Hacienda de la Nación, <a href="{{ F.url }}" rel="noopener" target="_blank">gasto por finalidad y función de Corrientes, 2005–{{ F.anios | last }}</a>. Las flechas comparan con el año anterior: en «% del gasto», puntos de participación; en «pesos de hoy», variación descontada la inflación. {{ F.notas[0] }}</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         6. EN EL TIEMPO: serie a precios constantes y composición del gasto
+         ====================================================================== -->
+    {%- set H = c.historia %}
+    <section class="cp-sec" id="en-el-tiempo" aria-labelledby="cp-hist-titulo">
+        <div class="container">
+            <header class="cp-sec__cabeza">
+                <p class="cp-eyebrow">Ajustado por inflación</p>
+                <h2 class="cp-sec__titulo" id="cp-hist-titulo">¿La Provincia tiene más o menos plata que antes?</h2>
+                <p class="cp-sec__lead">Cada año, llevado a pesos de {{ c.ipc.baseTxt }}. Así se puede comparar 2017 con 2025 sin el efecto de la inflación.</p>
+            </header>
+            <div class="cp-hist" data-cp-historia>
+                <div class="cp-chips" role="group" aria-label="Qué mostrar">
+                    {%- for s in H.series %}
+                    <button type="button" class="cp-chips__btn" data-cp-hist-serie="{{ s.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ s.nombre }}</button>
+                    {%- endfor %}
+                </div>
+                <div class="cp-hist__cuerpo" data-cp-hist-cuerpo>{{ c.historiaInicial | safe }}</div>
+                <p class="cp-nota">Tocá una columna para ver su valor. Fuente: Secretaría de Hacienda de la Nación, <a href="{{ H.url }}" rel="noopener" target="_blank">ejecución presupuestaria de Corrientes 2005–{{ H.anios | last }}</a>; inflación: <a href="{{ c.ipc.url }}" rel="noopener" target="_blank">INDEC, IPC nacional</a> (promedio de cada año).</p>
+            </div>
+
+            <div class="cp-comp" data-cp-composicion>
+                <h3 class="cp-sub">De cada $100 que gasta la Provincia</h3>
+                <p class="cp-comp__lead">Cómo se repartió el gasto entre {{ H.anios[0] }} y {{ H.anios | last }}. Es una proporción, así que no la afecta la inflación.</p>
+                <ul class="cp-leyenda">
+                    {%- for g in H.comp %}<li><i style="background: {{ g.color }}"></i>{{ g.nombre }}</li>{%- endfor %}
+                </ul>
+                <div class="cp-comp__graf" role="group" aria-label="Composición del gasto por año. Tocá un año para ver su detalle.">
+                    {%- for a in H.anios %}
+                    {%- set ia = loop.index0 %}
+                    {%- set tot = H.datos.gastos[ia] %}
+                    <button type="button" class="cp-comp__col{% if loop.last %} is-sel{% endif %}" data-cp-comp-anio="{{ a }}" aria-pressed="{{ 'true' if loop.last else 'false' }}" aria-label="{{ a }}">
+                        <span class="cp-comp__pila" aria-hidden="true">{%- for g in H.comp %}<i style="height: {{ (g.v[ia] / tot * 100) | round(2) }}%; background: {{ g.color }}"></i>{%- endfor %}</span>
+                        <span class="cp-comp__anio" aria-hidden="true">{{ H.cortos[ia] }}</span>
+                    </button>
+                    {%- endfor %}
+                </div>
+                <div class="cp-comp__detalle" data-cp-comp-detalle aria-live="polite"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         7. DEUDAS Y OBLIGACIONES DEL TESORO
+         ====================================================================== -->
+    <section class="cp-sec cp-sec--claro" id="deuda" aria-labelledby="cp-deuda-titulo">
+        <div class="container">
+            <header class="cp-sec__cabeza">
+                <p class="cp-eyebrow">Saldo al 31 de diciembre de cada año</p>
+                <h2 class="cp-sec__titulo" id="cp-deuda-titulo">Deudas y obligaciones del Tesoro</h2>
+                <p class="cp-sec__lead">Al cierre de {{ Dd.ultimo.anio }} la Provincia debía <strong>{{ Dd.ultimoTotalCorto }}</strong>. De eso, {{ Dd.ultimoFlotanteCorto }} es deuda flotante: sueldos, facturas y obras ya registrados que todavía no se pagaron.</p>
+            </header>
+            <div class="cp-deuda" data-cp-deuda data-modo="nom">
+                <div class="cp-deuda__graf">
+                    <div class="cp-seg" role="group" aria-label="Medida">
+                        <button type="button" class="cp-seg__btn" data-cp-deuda-modo="nom" aria-pressed="true">Pesos de cada año</button>
+                        <button type="button" class="cp-seg__btn" data-cp-deuda-modo="real" aria-pressed="false">Pesos de hoy</button>
+                    </div>
+                    <ul class="cp-leyenda">
+                        <li><i class="cp-leyenda__flot"></i>Deuda flotante (con proveedores y otros)</li>
+                        <li><i class="cp-leyenda__cons"></i>Deuda consolidada (préstamos y bonos)</li>
+                    </ul>
+                    <div class="cp-deuda__cols" role="img" aria-label="{% for s in Dd.stocks %}{{ s.anio }}: deuda flotante {{ s.fNC }}, consolidada {{ s.cNC }}. {% endfor %}">
+                        {%- for s in Dd.stocks %}
+                        <div class="cp-deuda__anio">
+                            <div class="cp-deuda__par">
+                                <span class="cp-deuda__col cp-deuda__col--flot" style="--hn: {{ s.hFN }}%; --hr: {{ s.hFR }}%"><b class="cp-e-nom">{{ s.fNC }}</b><b class="cp-e-real">{{ s.fRC }}</b></span>
+                                <span class="cp-deuda__col cp-deuda__col--cons" style="--hn: {{ s.hCN }}%; --hr: {{ s.hCR }}%"><b class="cp-e-nom">{{ s.cNC }}</b><b class="cp-e-real">{{ s.cRC }}</b></span>
+                            </div>
+                            <span class="cp-deuda__y">{{ s.anio }}</span>
+                        </div>
+                        {%- endfor %}
+                    </div>
+                </div>
+                <div class="cp-deuda__datos">
+                    <div class="cp-dato cp-dato--alerta">
+                        <p class="cp-dato__tit">Deuda flotante {{ Dd.primero.anio }} → {{ Dd.ultimo.anio }}</p>
+                        <p class="cp-dato__grande">×{{ Dd.vecesNom }}</p>
+                        <p>Pasó de {{ Dd.primero.fNC }} a {{ Dd.ultimo.fNC }}.{% if Dd.vecesReal %} Descontada la inflación, se multiplicó por {{ Dd.vecesReal }}.{% endif %}</p>
+                    </div>
+                    <table class="cp-tabla">
+                        <caption>Saldo al 31/12, millones de pesos de cada año</caption>
+                        <thead><tr><th scope="col">Año</th><th scope="col">Flotante</th><th scope="col">Consolidada</th><th scope="col">Total</th></tr></thead>
+                        <tbody>
+                            {%- for s in Dd.stocks | reverse %}
+                            <tr><th scope="row"><a href="{{ s.url }}" rel="noopener" target="_blank" title="Cuenta de Inversión {{ s.anio }}, pág. {{ s.pagina }}">{{ s.anio }}</a></th><td>{{ s.flotanteTxt }}</td><td>{{ s.consolidadaTxt }}</td><td>{{ s.totalTxt }}</td></tr>
+                            {%- endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {%- set C = Dd.composicion %}
+            <details class="cp-desplegable">
+                <summary>¿De qué se compone la deuda flotante de {{ C.anio }}?</summary>
+                <div class="cp-desplegable__cuerpo">
+                    <ol class="cp-barras-h">
+                        {%- for k in C.filas %}
+                        <li{% if k.resto %} class="is-resto"{% endif %}><span class="cp-barras-h__nombre">{{ k.nombre }}</span><span class="cp-barras-h__pista" aria-hidden="true"><i style="width: {{ k.w }}%"></i></span><span class="cp-barras-h__valor">{{ k.txt }} <small>{{ k.share }}</small></span></li>
+                        {%- endfor %}
+                    </ol>
+                    <p class="cp-nota">Saldo total: {{ C.totalTxt }}. Fuente: <a href="{{ C.url }}" rel="noopener" target="_blank">Cuenta de Inversión {{ C.anio }}, estado de la deuda flotante (págs. {{ C.paginas | join('–') }})</a>.</p>
+                </div>
+            </details>
+            <p class="cp-nota">Fuente: Contaduría General de la Provincia, Cuentas de Inversión de cada año, situación de la deuda provincial. «Pesos de hoy»: saldos de diciembre ajustados por el IPC del INDEC a {{ c.ipc.baseTxt }}.</p>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         8. DESCARGAS
+         ====================================================================== -->
+    <section class="cp-sec" id="fuentes" aria-labelledby="cp-fuentes-titulo">
+        <div class="container">
+            <header class="cp-sec__cabeza">
+                <p class="cp-eyebrow">Documentos oficiales</p>
+                <h2 class="cp-sec__titulo" id="cp-fuentes-titulo">Descargas</h2>
+            </header>
+            <div class="cp-bib">
+                <section class="cp-bib__col cp-bib__col--presu" aria-labelledby="cp-bib-pres">
+                    <h3 class="cp-bib__tit" id="cp-bib-pres">Presupuestos</h3>
+                    <p class="cp-bib__ayuda">Lo que el Gobierno planea gastar cada año, explicado con gráficos.</p>
+                    <ul class="cp-bib__lista">
+                        <li class="cp-bib__fila">
+                            <span class="cp-bib__anio">2027</span>
+                            <span class="cp-bib__docs">
+                                <a class="cp-doc cp-doc--destacado" href="/cuentas-publicas/presupuesto-2027/">Ver el análisis</a>
+                                <a class="cp-doc cp-doc--sec" href="/assets/docs/presupuesto-2027/planillas-proyecto-presupuesto-2027.pdf" target="_blank"><span class="cp-doc__tipo">PDF</span>Proyecto</a>
+                            </span>
+                        </li>
+                        <li class="cp-bib__fila">
+                            <span class="cp-bib__anio">2026</span>
+                            <span class="cp-bib__docs">
+                                <a class="cp-doc cp-doc--sec" href="https://hcdcorrientes.gov.ar/wp-content/uploads/2025/12/Ley-6745-.pdf" rel="noopener" target="_blank"><span class="cp-doc__tipo">PDF</span>Ley 6745</a>
+                                <a class="cp-doc cp-doc--sec" href="https://www.hcdcorrientes.gov.ar/boletin/Expte%2019656%20Planillas.pdf" rel="noopener" target="_blank"><span class="cp-doc__tipo">PDF</span>Planillas</a>
+                            </span>
+                        </li>
+                    </ul>
+                </section>
+                <section class="cp-bib__col" aria-labelledby="cp-bib-ci">
+                    <h3 class="cp-bib__tit" id="cp-bib-ci">Cuentas de Inversión</h3>
+                    <p class="cp-bib__ayuda">El balance anual del Estado provincial y el informe del Tribunal de Cuentas sobre cada una.</p>
+                    {%- macro filaCuenta(y) %}
+                        <li class="cp-bib__fila" id="cuenta-{{ y.anio }}">
+                            <span class="cp-bib__anio">{{ y.anio }}</span>
+                            <span class="cp-bib__docs">
+                                {% if y.cuenta and y.cuenta.estado == 'disponible' %}<a class="cp-doc" href="{{ y.cuenta.url }}" rel="noopener" target="_blank"><span class="cp-doc__tipo">PDF</span>Cuenta de Inversión</a>{% endif %}
+                                {% if y.dictamen and y.dictamen.estado == 'disponible' %}<a class="cp-doc cp-doc--sec" href="{{ y.dictamen.url }}" rel="noopener" target="_blank"><span class="cp-doc__tipo">PDF</span>Tribunal de Cuentas</a>{% elif y.dictamen %}<span class="cp-doc cp-doc--off">Tribunal de Cuentas: enlace oficial caído</span>{% endif %}
+                            </span>
+                        </li>
+                    {%- endmacro %}
+                    <ul class="cp-bib__lista">
+                        {%- for y in Bb.cuentas %}{% if loop.index <= 4 %}{{ filaCuenta(y) }}{% endif %}{% endfor %}
+                    </ul>
+                    <details class="cp-bib__anio-ej">
+                        <summary>Años anteriores</summary>
+                        <ul class="cp-bib__lista">
+                            {%- for y in Bb.cuentas %}{% if loop.index > 4 %}{{ filaCuenta(y) }}{% endif %}{% endfor %}
+                        </ul>
+                    </details>
+                </section>
+                <section class="cp-bib__col" aria-labelledby="cp-bib-ej">
+                    <h3 class="cp-bib__tit" id="cp-bib-ej">Ejecución durante el año</h3>
+                    <p class="cp-bib__ayuda">Informes trimestrales con lo gastado y lo cobrado hasta cada fecha. <span class="cp-doc__tag cp-doc__tag--prov">Provincia</span> PDF de la Contaduría de Corrientes. <span class="cp-doc__tag cp-doc__tag--nac">Nación</span> planilla de la Secretaría de Hacienda.</p>
+                    {%- for y in Bb.ejecuciones %}
+                    <details class="cp-bib__anio-ej"{% if y.abierto %} open{% endif %}>
+                        <summary>{{ y.anio }}</summary>
+                        <ul class="cp-bib__lista">
+                            {%- for k in y.cortes %}
+                            <li class="cp-bib__fila">
+                                <span class="cp-bib__corte">{{ 'Año completo' if k.cierre else 'Enero–' + k.mes }}</span>
+                                <span class="cp-bib__docs">
+                                    {% if k.aif and k.aif.estado == 'disponible' %}<a class="cp-doc" href="{{ k.aif.url }}" rel="noopener" target="_blank"><span class="cp-doc__tag cp-doc__tag--prov">Provincia</span>PDF</a>{% endif %}
+                                    {% if k.apnf and k.apnf.estado == 'disponible' %}<a class="cp-doc cp-doc--sec" href="{{ k.apnf.url }}" rel="noopener" target="_blank"><span class="cp-doc__tag cp-doc__tag--nac">Nación</span>Excel</a>{% elif k.apnf and k.apnf.estado == 'pendiente' %}<span class="cp-doc cp-doc--off"><span class="cp-doc__tag cp-doc__tag--nac">Nación</span>aún no publicado</span>{% endif %}
+                                </span>
+                            </li>
+                            {%- endfor %}
+                        </ul>
+                    </details>
+                    {%- endfor %}
+                </section>
+            </div>
+            <details class="cp-desplegable cp-criterios">
+                <summary>Cómo se arma esta página</summary>
+                <div class="cp-desplegable__cuerpo cp-criterios__grid">
+                    <div><h3>Años completos</h3><p>Ejecución de la Administración Pública No Financiera publicada por la Secretaría de Hacienda de la Nación: ingresos percibidos y gastos devengados. Es la misma serie para todas las provincias.</p></div>
+                    <div><h3>Año en curso</h3><p>Cuadro Ahorro–Inversión–Financiamiento de la Contaduría de Corrientes, que se publica antes que el de Nación. Siempre se compara con el mismo período del año anterior, en el mismo cuadro.</p></div>
+                    <div><h3>Inflación</h3><p>Los «pesos de hoy» ajustan cada año por el IPC nacional del INDEC (promedio del año para ingresos y gastos; diciembre para los saldos de deuda), a precios de {{ c.ipc.baseTxt }}. La serie del INDEC empieza en 2017.</p></div>
+                    <div><h3>Datos abiertos</h3><p>Todas las cifras, con su fuente y su celda o página, están en un archivo para descargar. Última revisión: {{ c.revisado.texto }}.</p><p><a class="cp-link" href="/cuentas-publicas/datos.json" download>Descargar los datos (JSON)</a></p></div>
+                </div>
+            </details>
+        </div>
+    </section>
+    </main>
+
+    <script type="application/json" id="cp-datos">{{ c.clienteJson | safe }}</script>
+    <script defer src="/assets/js/cp-render.js?v=202612072300"></script>
+    <script defer src="/assets/js/cp.js?v=202612072300"></script>

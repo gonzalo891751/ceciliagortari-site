@@ -198,34 +198,33 @@ jsonLd: |
     </section>
 
     <!-- ========================================================================
-         A.2 CUENTAS DE CORRIENTES (entrada a /cuentas-de-corrientes/)
+         A.2 CUENTAS PÚBLICAS (entrada a /cuentas-publicas/)
          Cifras tomadas de los datos versionados (src/_data/cuentas.js)
          ======================================================================== -->
     {%- set cp = cuentas.portada %}
-    <section class="cc-home" id="cuentas-de-corrientes" aria-labelledby="cc-home-titulo">
+    <section class="cc-home" id="cuentas-publicas" aria-labelledby="cc-home-titulo">
         <div class="container">
             <div class="cc-home__card">
                 <div class="cc-home__texto">
                     <p class="inicio-eyebrow">Cuentas públicas</p>
                     <h2 class="cc-home__titulo" id="cc-home-titulo">¿Cómo vienen las cuentas de Corrientes?</h2>
-                    <p class="cc-home__lead">Superávit o déficit, ingresos y gastos de la Provincia año por año, la deuda que quedó sin pagar y las Cuentas de Inversión que el Ejecutivo debe enviar a la Legislatura. Con los documentos oficiales.</p>
-                    <a href="/cuentas-de-corrientes/" class="cc-home__btn">
+                    <p class="cc-home__lead">Cuánto entra y cuánto gasta la Provincia, en qué se gasta, cuánto debe y qué propone el Presupuesto 2027. Con gráficos y los documentos oficiales.</p>
+                    <a href="/cuentas-publicas/" class="cc-home__btn">
                         Ver las cuentas
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
                     </a>
                 </div>
-                <a class="cc-home__dato cc-home__dato--{{ cp.clase }}" href="/cuentas-de-corrientes/#resumen" aria-label="{{ cp.palabra }} de {{ cp.resultadoAbsTxt }} millones de pesos, {{ cp.corte.largo }}{% if cp.parcial %}, dato parcial{% endif %}. Ver el detalle.">
-                    <span class="cc-home__chip">{% if cp.parcial %}Dato parcial · {% endif %}{{ cp.corte.texto }}</span>
-                    <span class="cc-home__palabra">{{ cp.palabra }}</span>
-                    <span class="cc-home__cifra">{{ cuentas.fmt.pesos(cp.resultado) }} <small>millones</small></span>
-                    <span class="cc-home__comp">Al mismo corte de {{ cp.comparacion.corte.anio }}: {{ cp.comparacion.minuscula }} de ${{ cp.comparacion.resultadoAbsTxt }} millones.</span>
-                    {% if cp.cierreAnterior %}<span class="cc-home__comp">{{ cp.cierreAnterior.texto }}.</span>{% endif %}
-                    <span class="cc-home__fuente">Contaduría General de la Provincia · resultado financiero (fila XIII)</span>
+                <a class="cc-home__dato" href="/cuentas-publicas/#resumen" aria-label="{{ cp.titulo }}{% if cp.parcial %}, dato parcial{% endif %}: ingresos {{ cp.ingresosCorto }}, gastos {{ cp.gastosCorto }}. Ver el detalle.">
+                    <span class="cc-home__chip">{% if cp.parcial %}Dato parcial · {% endif %}{{ cp.titulo }}</span>
+                    <span class="cc-home__palabra" style="color:#0A7341">Ingresos: {{ cp.ingresosCorto }}</span>
+                    <span class="cc-home__palabra" style="color:#B8243A">Gastos: {{ cp.gastosCorto }}</span>
+                    <span class="cc-home__comp">Saldo del período: {{ cp.minuscula }} de {{ cp.resultadoCorto }}.</span>
+                    <span class="cc-home__fuente">Contaduría General de la Provincia</span>
                 </a>
             </div>
-            <a class="cc-home__alerta" href="/cuentas-de-corrientes/#control">
-                <span class="cc-home__alerta-etq">Control constitucional</span>
-                <span>{{ cuentas.institucional.titulo }}</span>
+            <a class="cc-home__alerta" href="/cuentas-publicas/presupuesto-2027/">
+                <span class="cc-home__alerta-etq">Nuevo</span>
+                <span>Presupuesto 2027: cómo se reparte la plata, ministerio por ministerio</span>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
             </a>
         </div>

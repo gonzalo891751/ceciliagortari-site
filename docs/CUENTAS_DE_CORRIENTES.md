@@ -1,7 +1,9 @@
-# Cuentas de Corrientes · cómo se actualiza
+# Cuentas públicas de Corrientes · cómo se actualiza
 
-Sección pública: <https://ceciliagortari.com.ar/cuentas-de-corrientes/> (`src/cuentas-de-corrientes/index.njk`).
-Entrada en Inicio: bloque `#cuentas-de-corrientes` de `src/index.njk`. Menús: `src/_includes/partials/navbar.njk`.
+Sección pública: <https://ceciliagortari.com.ar/cuentas-publicas/> (`src/cuentas-publicas/index.njk`). La dirección vieja `/cuentas-de-corrientes/` redirige (ver `src/_redirects`).
+Presupuesto de cada año: <https://ceciliagortari.com.ar/cuentas-publicas/presupuesto-2027/> (`src/cuentas-publicas/presupuesto.njk`, una página por cada `datos/presupuestos/AAAA.json`).
+Entrada en Inicio: bloque `#cuentas-publicas` de `src/index.njk`. Menús: `src/_includes/partials/navbar.njk`.
+Estilos: `src/assets/css/cp.css`. Gráficos: `src/assets/js/cp-render.js` (los usan el build y el navegador). Interacción: `cp.js` y `presupuesto.js`.
 
 El diseño no se toca para actualizar. Todo sale de los archivos de `datos/cuentas-de-corrientes/`:
 
@@ -13,8 +15,12 @@ El diseño no se toca para actualizar. Todo sale de los archivos de `datos/cuent
 | `institucional.json` | Estado de cada ejercicio (Contaduría, Tribunal de Cuentas, Legislatura), pedidos, cronología, alcance de la revisión y planteo en sesión. |
 | `documentos.json` | Catálogo de originales para «Fuentes y descargas», con estado verificado (`disponible`, `pendiente`, `error`) y alternativa oficial. |
 | `meta.json` | Fecha editorial de revisión (`revisado`) y unidad. |
+| `serie-mecon/clasificacion-economica.json` | Serie anual 2005–AAAA de Nación (ingresos, gastos, sueldos, obra pública, coparticipación…). Gráficos «¿La Provincia tiene más o menos plata que antes?» y «De cada $100». |
+| `serie-mecon/finalidad-funcion.json` | Serie anual 2005–AAAA de Nación del gasto por finalidad y función. Gráfico «¿En qué se gasta la plata?». |
+| `ipc-indec.json` | IPC nacional mensual del INDEC (base dic-2016). Pasa todo a «pesos de hoy». |
+| `../presupuestos/AAAA.json` | Un presupuesto por año, con cada cifra y su página de las planillas. Genera `/cuentas-publicas/presupuesto-AAAA/`. |
 
-`src/_data/cuentas.js` lee esos archivos y **frena el build** si algo no cierra: identidades de la planilla nacional (VI = I + IV, IX = VI − VII, etc.), identidades del cuadro AIF (VI = I + IV, VII = II + V, IX = VI − VII, XIII = IX + X − XI), sumas de rubros, totales de deuda y documentos faltantes en el catálogo. La portada usa automáticamente el último corte de Contaduría, el mismo corte del año anterior y el cierre del año anterior.
+`src/_data/cuentas.js` y `src/_data/presupuestos.js` leen esos archivos y **frenan el build** si algo no cierra: identidades de la planilla nacional (VI = I + IV, IX = VI − VII, etc.), identidades del cuadro AIF (VI = I + IV, VII = II + V, IX = VI − VII, XIII = IX + X − XI), sumas de rubros, totales de deuda, documentos faltantes en el catálogo, que la serie anual del MECON coincida con las planillas trimestrales, que los grupos de funciones sumen el total y, en el presupuesto, el esquema AIF, la suma de finalidades y funciones y los componentes de Hacienda. La portada usa automáticamente el último corte de Contaduría, el mismo corte del año anterior y el cierre del año anterior.
 
 Comprobación rápida sin build completo: `npm run cuentas:verificar`.
 
@@ -25,6 +31,8 @@ Las planillas y los PDF no se copian al repositorio: se enlazan los originales o
 - Python 3 con `pymupdf` (PDF) y `xlrd` / `openpyxl` (Excel): `pip install pymupdf xlrd openpyxl`.
 - `scripts/cuentas/extraer_apnf.py`: lee la planilla, busca la columna «Corrientes» y falla si cambió el formato.
 - `scripts/cuentas/extraer_aif.py`: toma la columna total del PDF por su posición, exige las 5 columnas y avisa si no se cumplen las identidades.
+- `scripts/cuentas/extraer_series_mecon.py`: lee las series anuales 2005–AAAA del MECON (hoja «Corrientes»).
+- `scripts/cuentas/extraer_ipc.py`: lee el IPC del INDEC (`serie_ipc_divisiones.csv`).
 
 ## Nuevo trimestre de Nación (planilla APNF)
 
@@ -56,13 +64,40 @@ Las planillas y los PDF no se copian al repositorio: se enlazan los originales o
 2. En `deuda.json`, sumar el stock al 31/12 (punto 4 del breve análisis: consolidada, flotante, otras a largo plazo y total) y, si corresponde, reemplazar la `composicion` con el Estado de la Deuda Flotante del año (el build comprueba que la composición sume el saldo y que el saldo inicial sea el cierre anterior).
 3. En `institucional.json`, actualizar el ejercicio: publicación de Contaduría, acordada del Tribunal y, cuando exista, la remisión a la Legislatura.
 
+## Inflación (cada mes, o al menos con cada actualización)
+
+```
+python scripts/cuentas/extraer_ipc.py serie_ipc_divisiones.csv > datos/cuentas-de-corrientes/ipc-indec.json
+```
+La planilla está en <https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv>. Los «pesos de hoy» pasan solos al último mes publicado.
+
+## Nuevo año en las series del MECON (una vez por año, cuando Nación publica el cuarto trimestre)
+
+1. Bajar `serie_aif-apnf-AAAA.xlsx` desde [Ejecuciones](https://www.argentina.gob.ar/economia/sechacienda/coordinacion-fiscal-provincial/ejecucion-presupuestaria-provincial/ejecuciones) y `serie_ff-apnf*.xlsx` desde [Gastos por finalidad y función](https://www.argentina.gob.ar/economia/sechacienda/coordinacion-fiscal-provincial/ejecucion-presupuestaria-provincial/gastos-por).
+2. Extraer:
+   ```
+   python scripts/cuentas/extraer_series_mecon.py aif serie_aif-apnf-AAAA.xlsx --url "URL" > datos/cuentas-de-corrientes/serie-mecon/clasificacion-economica.json
+   python scripts/cuentas/extraer_series_mecon.py funciones serie_ff-apnf.xlsx --url "URL" > datos/cuentas-de-corrientes/serie-mecon/finalidad-funcion.json
+   ```
+3. Volver a agregar en `finalidad-funcion.json` el bloque `diferencias_con_aif` (hoy documenta 2024). El build compara cada año con `nacion-apnf/AAAA-t4.json` y frena si no coinciden.
+
+## Presupuesto de un año nuevo (por ejemplo, 2028)
+
+1. Copiar `datos/presupuestos/2027.json` como `2028.json` y reemplazar las cifras con las planillas del proyecto 2028 y el presupuesto 2027 aprobado. Las claves `p2027`/`p2028` y `pagina_2027`/`pagina_2028` siguen al año. Cada cifra lleva su página.
+2. Subir los PDF del expediente a `src/assets/docs/presupuesto-2028/` si no tienen enlace oficial estable, y listarlos en `documentos`.
+3. Generar la imagen para redes `src/assets/img/og-presupuesto-2028.jpg` (1200 × 630).
+4. Actualizar el botón de la portada y la fila «Presupuestos» de Descargas en `src/cuentas-publicas/index.njk`, y el enlace de Inicio.
+5. `npm run build`: la página `/cuentas-publicas/presupuesto-2028/` se crea sola. Si una suma no cierra, el build dice qué fila revisar.
+
+Criterio de comparación: proyecto contra el presupuesto aprobado del año anterior (mismo tipo de documento y clasificación). Para descontar inflación se usa el promedio anual: la pauta oficial del Mensaje convertida a promedio y un escenario alternativo con el ritmo mensual reciente. La vista principal es el **peso en el total**, que no depende de la inflación.
+
 ## Remisión de una Cuenta a la Legislatura
 
 Solo con constancia oficial (expediente de ingreso, versión taquigráfica, nota de Mesa de Entradas o de la Comisión Parlamentaria Mixta Revisora de Cuentas):
 
 1. En `institucional.json`, para ese ejercicio: `"estado": "remitida"`, `"estado_texto": "Remisión documentada"` y el objeto `legislatura` con `texto`, `url` y `fuente`.
 2. Sumar el hecho a `cronologia` y actualizar `alcance.texto` y `revisado`.
-3. Revisar el título del bloque (`titulo`): hoy dice «desde el ejercicio 2023». Si se remite 2023, el título debe cambiar.
+3. El título del bloque se arma solo con los ejercicios en estado `sin_constancia` («Hace tres años que…» y «Faltan las de 2023, 2024 y 2025»).
 
 ## Verificación antes de publicar
 
@@ -71,7 +106,7 @@ npm run cuentas:verificar
 npm run build
 ```
 
-Luego abrir `/cuentas-de-corrientes/` y revisar portada, un año con déficit, un año con superávit, el año en curso, los cortes trimestrales y los enlaces nuevos. Publicar con un PR a `main`: Cloudflare Pages despliega al mergear.
+Luego abrir `/cuentas-publicas/` y revisar portada, un año con déficit, un año con superávit, el año en curso, los cortes trimestrales y los enlaces nuevos. Publicar con un PR a `main`: Cloudflare Pages despliega al mergear.
 
 ## Criterios que no hay que cambiar sin decisión editorial
 

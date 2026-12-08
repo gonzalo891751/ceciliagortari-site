@@ -28,7 +28,7 @@
             <ul class="navbar__menu">
                 <li><a href="/" class="navbar__link {{ 'navbar__link--active' if page.url == '/' }}">Inicio</a></li>
                 <li><a href="/novedades/" class="navbar__link {{ 'navbar__link--active' if '/novedades/' in page.url }}">Novedades</a></li>
-                <li><a href="/cuentas-de-corrientes/" class="navbar__link navbar__link--cuentas {{ 'navbar__link--active' if '/cuentas-de-corrientes/' in page.url }}"{% if '/cuentas-de-corrientes/' in page.url %} aria-current="page"{% endif %}>Cuentas<span class="navbar__link-cuentas"> de Corrientes</span></a></li>
+                <li><a href="/cuentas-publicas/" class="navbar__link navbar__link--cuentas {{ 'navbar__link--active' if '/cuentas-publicas/' in page.url }}"{% if '/cuentas-publicas/' in page.url %} aria-current="page"{% endif %}>Cuentas<span class="navbar__link-cuentas"> públicas</span></a></li>
                 <li><a href="/escuela/" class="navbar__link {{ 'navbar__link--active' if '/escuela/' in page.url }}">Escuela<span class="navbar__link-extra"> de Emprendedores</span></a></li>
                 <li><a href="/biografia/" class="navbar__link {{ 'navbar__link--active' if '/biografia/' in page.url }}">Biografía</a></li>
                 <li><a href="/prensa/" class="navbar__link {{ 'navbar__link--active' if '/prensa/' in page.url }}">Prensa</a></li>
@@ -53,7 +53,7 @@
                 <li><a href="/proyectos/" class="navbar__mobile-destacado"{% if '/proyectos/' in page.url %} aria-current="page"{% endif %}>Proyectos legislativos</a></li>
                 <li><a href="/"{% if page.url == '/' %} aria-current="page"{% endif %}>Inicio</a></li>
                 <li><a href="/novedades/"{% if '/novedades/' in page.url %} aria-current="page"{% endif %}>Novedades</a></li>
-                <li><a href="/cuentas-de-corrientes/" class="navbar__mobile-cuentas"{% if '/cuentas-de-corrientes/' in page.url %} aria-current="page"{% endif %}>Cuentas de Corrientes</a></li>
+                <li><a href="/cuentas-publicas/" class="navbar__mobile-cuentas"{% if '/cuentas-publicas/' in page.url %} aria-current="page"{% endif %}>Cuentas públicas</a></li>
                 <li><a href="/biografia/"{% if '/biografia/' in page.url %} aria-current="page"{% endif %}>Biografía</a></li>
                 <li><a href="/prensa/"{% if '/prensa/' in page.url %} aria-current="page"{% endif %}>Prensa</a></li>
                 <li><a href="/contacto/"{% if '/contacto/' in page.url %} aria-current="page"{% endif %}>Contacto</a></li>
