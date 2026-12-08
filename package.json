@@ -6,7 +6,7 @@
         "dev": "eleventy --serve",
         "build": "eleventy",
         "deploy:pages": "wrangler pages deploy dist",
-        "cuentas:verificar": "node -e \"const c=require('./src/_data/cuentas.js')(); console.log('Cuentas de Corrientes: datos verificados. Portada:', c.portada.titular)\""
+        "cuentas:verificar": "node -e \"const c=require('./src/_data/cuentas.js')(); const p=require('./src/_data/presupuestos.js')(); console.log('Cuentas públicas: datos verificados.', c.portada.descripcion, 'Presupuestos:', p.lista.map(x => x.anio).join(', '))\""
     },
     "keywords": [],
     "author": "",

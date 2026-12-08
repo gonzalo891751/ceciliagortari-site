@@ -1,0 +1,1053 @@
+{
+ "anio": 2027,
+ "estado": "proyecto",
+ "titulo": "Proyecto de Presupuesto 2027",
+ "expediente": "Expte. 8502 (Honorable Senado)",
+ "presentado": "2026-10",
+ "universo": "Administración Central y organismos descentralizados no autofinanciados (consolidado de las planillas)",
+ "unidad": "millones de pesos",
+ "revisado": "2026-12-07",
+ "comparado_con": {
+  "anio": 2026,
+  "norma": "Ley 6745 (Presupuesto 2026)",
+  "nota": "Las cifras 2026 son las de las planillas del Expte. 19656, cuyo total coincide con el art. 1.º de la Ley 6745 ($3.298.327,5 millones)."
+ },
+ "documentos": [
+  {
+   "id": "planillas-2027",
+   "titulo": "Planillas del Proyecto de Presupuesto 2027 (Expte. 8502)",
+   "archivo": "/assets/docs/presupuesto-2027/planillas-proyecto-presupuesto-2027.pdf",
+   "origen": "Copia del expediente legislativo",
+   "paginas": 375,
+   "bytes": 2670174
+  },
+  {
+   "id": "mensaje-2027",
+   "titulo": "Mensaje de elevación del Poder Ejecutivo",
+   "archivo": "/assets/docs/presupuesto-2027/mensaje-elevacion-presupuesto-2027.pdf",
+   "origen": "Copia del expediente legislativo",
+   "paginas": 9,
+   "bytes": 145726
+  },
+  {
+   "id": "ley-6745",
+   "titulo": "Ley 6745 · Presupuesto 2026",
+   "url": "https://hcdcorrientes.gov.ar/wp-content/uploads/2025/12/Ley-6745-.pdf",
+   "origen": "hcdcorrientes.gov.ar",
+   "paginas": 11,
+   "bytes": 136152
+  },
+  {
+   "id": "planillas-2026",
+   "titulo": "Planillas del Presupuesto 2026 (Expte. 19656)",
+   "url": "https://www.hcdcorrientes.gov.ar/boletin/Expte%2019656%20Planillas.pdf",
+   "origen": "hcdcorrientes.gov.ar",
+   "paginas": 344,
+   "bytes": 3611980
+  }
+ ],
+ "inflacion": {
+  "pauta_dic": 18.0,
+  "pauta_fuente": "Mensaje de elevación 2027, pág. 1: IPC 18 % a diciembre de 2027, PBI +4 %, dólar $1.847,60.",
+  "escenarios": [
+   {
+    "id": "oficial",
+    "nombre": "Pauta oficial",
+    "promedio": 21.1,
+    "texto": "18 % de diciembre a diciembre, que en promedio anual equivale a 21,1 %."
+   },
+   {
+    "id": "ritmo",
+    "nombre": "Ritmo actual",
+    "promedio": 26.0,
+    "texto": "Si los precios siguen subiendo 1,9 % por mes, cerca del ritmo de los últimos meses de 2026 (1,9 % en septiembre y 2,2 % en octubre): 26 % en promedio anual."
+   }
+  ],
+  "historial": [
+   {
+    "anio": 2024,
+    "pauta": 69.5,
+    "real": 117.8,
+    "fuente_pauta": "Mensaje del Presupuesto 2024"
+   },
+   {
+    "anio": 2025,
+    "pauta": 18.3,
+    "real": 31.5,
+    "fuente_pauta": "Proyecto de Presupuesto Nacional 2025"
+   },
+   {
+    "anio": 2026,
+    "pauta": 10.1,
+    "real": 33.1,
+    "real_nota": "interanual a octubre de 2026",
+    "fuente_pauta": "Presupuesto Nacional 2026"
+   },
+   {
+    "anio": 2027,
+    "pauta": 18.0,
+    "real": null,
+    "fuente_pauta": "Mensaje del Presupuesto 2027"
+   }
+  ],
+  "historial_fuente": "Inflación real: INDEC, IPC nacional, diciembre a diciembre (2026: variación interanual a octubre)."
+ },
+ "aif": {
+  "pagina_2027": 13,
+  "pagina_2026": 13,
+  "2026": {
+   "ingresos_corrientes": 2966276.2,
+   "gastos_corrientes": 2732632.7,
+   "ingresos_capital": 123122.1,
+   "gastos_capital": 546515.1,
+   "ingresos_totales": 3089398.3,
+   "gastos_totales": 3279147.8,
+   "intereses": 7237.1,
+   "resultado_financiero": -189749.4,
+   "fuentes_financieras": 208929.2,
+   "aplicaciones_financieras": 19179.8,
+   "credito_total": 3298327.5
+  },
+  "2027": {
+   "ingresos_corrientes": 4095975.9,
+   "gastos_corrientes": 3717349.1,
+   "ingresos_capital": 171785.5,
+   "gastos_capital": 1138064.8,
+   "ingresos_totales": 4267761.4,
+   "gastos_totales": 4855413.9,
+   "intereses": 14010.2,
+   "resultado_financiero": -587652.6,
+   "fuentes_financieras": 600000.0,
+   "aplicaciones_financieras": 12347.4,
+   "credito_total": 4867761.4
+  }
+ },
+ "jurisdicciones": [
+  {
+   "codigo": 1,
+   "nombre": "Ministerio de Seguridad",
+   "corto": "Seguridad",
+   "tipo": "administracion_central",
+   "p2026": 414762.6,
+   "p2027": 572579.2,
+   "pagina_2026": 28,
+   "pagina_2027": 31
+  },
+  {
+   "codigo": 2,
+   "nombre": "Ministerio de Hacienda y Finanzas",
+   "corto": "Hacienda y Finanzas",
+   "tipo": "administracion_central",
+   "p2026": 1076533.1,
+   "p2027": 1896630.8,
+   "pagina_2026": 42,
+   "pagina_2027": 43
+  },
+  {
+   "codigo": 3,
+   "nombre": "Ministerio de Educación",
+   "corto": "Educación",
+   "tipo": "administracion_central",
+   "p2026": 962278.8,
+   "p2027": 1270540.3,
+   "pagina_2026": 55,
+   "pagina_2027": 55
+  },
+  {
+   "codigo": 4,
+   "nombre": "Ministerio de Salud Pública",
+   "corto": "Salud Pública",
+   "tipo": "administracion_central",
+   "p2026": 342205.7,
+   "p2027": 481171.9,
+   "pagina_2026": 68,
+   "pagina_2027": 83
+  },
+  {
+   "codigo": 5,
+   "nombre": "Ministerio de Producción",
+   "corto": "Producción",
+   "tipo": "administracion_central",
+   "p2026": 13354.8,
+   "p2027": 14876.6,
+   "pagina_2026": 78,
+   "pagina_2027": 93
+  },
+  {
+   "codigo": 6,
+   "nombre": "Ministerio de Obras y Servicios Públicos",
+   "corto": "Obras y Servicios Públicos",
+   "tipo": "administracion_central",
+   "p2026": 50000.0,
+   "p2027": 48615.1,
+   "pagina_2026": 88,
+   "pagina_2027": 102
+  },
+  {
+   "codigo": 7,
+   "nombre": "Ministerio Secretaría General",
+   "corto": "Secretaría General",
+   "tipo": "administracion_central",
+   "p2026": 31027.5,
+   "p2027": 30627.2,
+   "pagina_2026": 97,
+   "pagina_2027": 111
+  },
+  {
+   "codigo": 8,
+   "nombre": "Tribunal de Cuentas",
+   "corto": "Tribunal de Cuentas",
+   "tipo": "administracion_central",
+   "p2026": 8767.4,
+   "p2027": 12167.6,
+   "pagina_2026": 104,
+   "pagina_2027": 118
+  },
+  {
+   "codigo": 9,
+   "nombre": "Poder Judicial",
+   "corto": "Poder Judicial",
+   "tipo": "administracion_central",
+   "p2026": 194163.4,
+   "p2027": 259666.6,
+   "pagina_2026": 116,
+   "pagina_2027": 129
+  },
+  {
+   "codigo": 10,
+   "nombre": "Poder Legislativo",
+   "corto": "Poder Legislativo",
+   "tipo": "administracion_central",
+   "p2026": 62079.4,
+   "p2027": 83124.3,
+   "pagina_2026": 124,
+   "pagina_2027": 137
+  },
+  {
+   "codigo": 11,
+   "nombre": "Fiscalía de Estado",
+   "corto": "Fiscalía de Estado",
+   "tipo": "administracion_central",
+   "p2026": 4061.0,
+   "p2027": 5813.3,
+   "pagina_2026": 135,
+   "pagina_2027": 150
+  },
+  {
+   "codigo": 12,
+   "nombre": "Ministerio de Ciencia y Tecnología",
+   "corto": "Ciencia y Tecnología",
+   "tipo": "administracion_central",
+   "p2026": 679.3,
+   "p2027": 868.2,
+   "pagina_2026": 143,
+   "pagina_2027": 158
+  },
+  {
+   "codigo": 13,
+   "nombre": "Ministerio de Coordinación y Planificación",
+   "corto": "Coordinación y Planificación",
+   "tipo": "administracion_central",
+   "p2026": 4360.1,
+   "p2027": 12882.5,
+   "pagina_2026": 152,
+   "pagina_2027": 168
+  },
+  {
+   "codigo": 14,
+   "nombre": "Ministerio de Desarrollo Social",
+   "corto": "Desarrollo Social",
+   "tipo": "administracion_central",
+   "p2026": 49443.8,
+   "p2027": 58738.6,
+   "pagina_2026": 164,
+   "pagina_2027": 182
+  },
+  {
+   "codigo": 16,
+   "nombre": "Ministerio de Justicia y Derechos Humanos",
+   "corto": "Justicia y DD. HH.",
+   "tipo": "administracion_central",
+   "p2026": 19258.8,
+   "p2027": 24122.2,
+   "pagina_2026": 171,
+   "pagina_2027": 190
+  },
+  {
+   "codigo": 17,
+   "nombre": "Secretaría de Energía",
+   "corto": "Energía",
+   "tipo": "administracion_central",
+   "p2026": 13383.3,
+   "p2027": 15484.6,
+   "pagina_2026": 178,
+   "pagina_2027": 198
+  },
+  {
+   "codigo": 18,
+   "nombre": "Ministerio de Industria, Trabajo y Comercio",
+   "corto": "Industria, Trabajo y Comercio",
+   "tipo": "administracion_central",
+   "p2026": 9523.4,
+   "p2027": 13357.3,
+   "pagina_2026": 189,
+   "pagina_2027": 209
+  },
+  {
+   "codigo": 19,
+   "nombre": "Ministerio de Turismo",
+   "corto": "Turismo",
+   "tipo": "administracion_central",
+   "p2026": 10785.0,
+   "p2027": 16000.0,
+   "pagina_2026": 197,
+   "pagina_2027": 219
+  },
+  {
+   "codigo": 21,
+   "nombre": "Instituto de Lotería y Casinos",
+   "corto": "Lotería y Casinos",
+   "tipo": "organismo",
+   "p2026": 175448.8,
+   "p2027": 248808.4,
+   "pagina_2026": 284,
+   "pagina_2027": 312
+  },
+  {
+   "codigo": 23,
+   "nombre": "Instituto de Cardiología de Corrientes",
+   "corto": "Instituto de Cardiología",
+   "tipo": "organismo",
+   "p2026": 30225.7,
+   "p2027": 38629.6,
+   "pagina_2026": 209,
+   "pagina_2027": 232
+  },
+  {
+   "codigo": 24,
+   "nombre": "Instituto Provincial del Tabaco",
+   "corto": "Instituto del Tabaco",
+   "tipo": "organismo",
+   "p2026": 11659.4,
+   "p2027": 20318.8,
+   "pagina_2026": 217,
+   "pagina_2027": 240
+  },
+  {
+   "codigo": 25,
+   "nombre": "Instituto Correntino del Agua y del Ambiente",
+   "corto": "ICAA",
+   "tipo": "organismo",
+   "p2026": 3306.4,
+   "p2027": 4212.7,
+   "pagina_2026": 227,
+   "pagina_2027": 249
+  },
+  {
+   "codigo": 26,
+   "nombre": "Instituto de Cultura de Corrientes",
+   "corto": "Instituto de Cultura",
+   "tipo": "organismo",
+   "p2026": 6922.5,
+   "p2027": 8743.7,
+   "pagina_2026": 234,
+   "pagina_2027": 259
+  },
+  {
+   "codigo": 27,
+   "nombre": "Instituto de Vivienda de Corrientes",
+   "corto": "INVICO",
+   "tipo": "organismo",
+   "p2026": 64091.0,
+   "p2027": 100776.5,
+   "pagina_2026": 299,
+   "pagina_2027": 329
+  },
+  {
+   "codigo": 28,
+   "nombre": "Dirección Provincial de Vialidad",
+   "corto": "Vialidad",
+   "tipo": "organismo",
+   "p2026": 39554.7,
+   "p2027": 53158.1,
+   "pagina_2026": 243,
+   "pagina_2027": 268
+  },
+  {
+   "codigo": 29,
+   "nombre": "Administración de Obras Sanitarias de Corrientes",
+   "corto": "Obras Sanitarias",
+   "tipo": "organismo",
+   "p2026": 4309.6,
+   "p2027": 5167.4,
+   "pagina_2026": 306,
+   "pagina_2027": 337
+  },
+  {
+   "codigo": 30,
+   "nombre": "Instituto de Desarrollo Rural de Corrientes",
+   "corto": "IDERCOR",
+   "tipo": "organismo",
+   "p2026": 1100.9,
+   "p2027": 1549.2,
+   "pagina_2026": 256,
+   "pagina_2027": 282
+  },
+  {
+   "codigo": 31,
+   "nombre": "Centro de Oncología «Anna Rocca de Bonatti»",
+   "corto": "Centro de Oncología",
+   "tipo": "organismo",
+   "p2026": 1933.0,
+   "p2027": 2388.6,
+   "pagina_2026": 264,
+   "pagina_2027": 290
+  },
+  {
+   "codigo": 32,
+   "nombre": "Ente Provincial Regulador Eléctrico",
+   "corto": "ENRE provincial",
+   "tipo": "organismo",
+   "p2026": 13513.0,
+   "p2027": 18866.0,
+   "pagina_2026": 329,
+   "pagina_2027": 360
+  },
+  {
+   "codigo": 33,
+   "nombre": "Agencia Correntina de Bienes del Estado",
+   "corto": "Bienes del Estado",
+   "tipo": "organismo",
+   "p2026": 320.5,
+   "p2027": 454.2,
+   "pagina_2026": 273,
+   "pagina_2027": 299
+  },
+  {
+   "codigo": 41,
+   "nombre": "Instituto de Previsión Social",
+   "corto": "IPS (jubilaciones)",
+   "tipo": "organismo",
+   "p2026": 723055.0,
+   "p2027": 1026600.3,
+   "pagina_2026": 314,
+   "pagina_2027": 345
+  },
+  {
+   "codigo": 42,
+   "nombre": "Instituto de Obra Social de Corrientes",
+   "corto": "IOSCOR",
+   "tipo": "organismo",
+   "p2026": 217695.4,
+   "p2027": 297254.8,
+   "pagina_2026": 321,
+   "pagina_2027": 352
+  },
+  {
+   "codigo": 51,
+   "nombre": "Dirección Provincial de Energía de Corrientes",
+   "corto": "DPEC",
+   "tipo": "organismo",
+   "p2026": 454891.2,
+   "p2027": 652399.3,
+   "pagina_2026": 338,
+   "pagina_2027": 369
+  }
+ ],
+ "hacienda": {
+  "codigo": 2,
+  "nota": "El Ministerio de Hacienda concentra partidas que no son gastos propios del ministerio: la coparticipación a los municipios, una reserva sin destino y obras sin listado.",
+  "componentes": [
+   {
+    "id": "copa",
+    "nombre": "Coparticipación a municipios",
+    "p2026": 400078.6,
+    "p2027": 550798.3,
+    "pagina_2026": 40,
+    "pagina_2027": 42
+   },
+   {
+    "id": "reserva",
+    "nombre": "Reserva sin asignar (crédito adicional)",
+    "p2026": 200000.0,
+    "p2027": 386417.4,
+    "pagina_2026": 41,
+    "pagina_2027": 42
+   },
+   {
+    "id": "infra",
+    "nombre": "Obras de infraestructura social sin listado",
+    "p2026": 135000.0,
+    "p2027": 255000.0,
+    "pagina_2026": 38,
+    "pagina_2027": 41
+   },
+   {
+    "id": "obras_prestamo",
+    "nombre": "Cinco obras atadas a préstamos",
+    "p2026": 0.0,
+    "p2027": 214664.9,
+    "pagina_2026": null,
+    "pagina_2027": 38
+   },
+   {
+    "id": "transf",
+    "nombre": "Transferencias sin programa",
+    "p2026": 132122.4,
+    "p2027": 186718.3,
+    "pagina_2026": 41,
+    "pagina_2027": 42
+   }
+  ]
+ },
+ "funciones": [
+  {
+   "codigo": 100,
+   "nombre": "Administración gubernamental",
+   "finalidad": 100,
+   "nivel": "finalidad",
+   "p2026": 1278983.9,
+   "p2027": 2041511.8
+  },
+  {
+   "codigo": 101,
+   "nombre": "Legislativa",
+   "finalidad": 100,
+   "nivel": "funcion",
+   "p2026": 62079.4,
+   "p2027": 83124.3
+  },
+  {
+   "codigo": 102,
+   "nombre": "Judicial",
+   "finalidad": 100,
+   "nivel": "funcion",
+   "p2026": 194163.4,
+   "p2027": 259666.6
+  },
+  {
+   "codigo": 103,
+   "nombre": "Conducción superior",
+   "finalidad": 100,
+   "nivel": "funcion",
+   "p2026": 35945.1,
+   "p2027": 47928.6
+  },
+  {
+   "codigo": 104,
+   "nombre": "Administración fiscal",
+   "finalidad": 100,
+   "nivel": "funcion",
+   "p2026": 379049.3,
+   "p2027": 45100.2
+  },
+  {
+   "codigo": 105,
+   "nombre": "Control fiscal",
+   "finalidad": 100,
+   "nivel": "funcion",
+   "p2026": 40610.2,
+   "p2027": 14007.7
+  },
+  {
+   "codigo": 106,
+   "nombre": "Culto",
+   "finalidad": 100,
+   "nivel": "funcion",
+   "p2026": 800.0,
+   "p2027": 200.0
+  },
+  {
+   "codigo": 107,
+   "nombre": "Apoyo a los gobiernos locales",
+   "finalidad": 100,
+   "nivel": "funcion",
+   "p2026": 61198.9,
+   "p2027": 1050473.1
+  },
+  {
+   "codigo": 108,
+   "nombre": "Administración gubernamental sin discriminar",
+   "finalidad": 100,
+   "nivel": "funcion",
+   "p2026": 505137.7,
+   "p2027": 541011.3
+  },
+  {
+   "codigo": 200,
+   "nombre": "Seguridad",
+   "finalidad": 200,
+   "nivel": "finalidad",
+   "p2026": 414862.6,
+   "p2027": 572579.2
+  },
+  {
+   "codigo": 201,
+   "nombre": "Policía",
+   "finalidad": 200,
+   "nivel": "funcion",
+   "p2026": 331925.6,
+   "p2027": 452058.3
+  },
+  {
+   "codigo": 202,
+   "nombre": "Reclusión y corrección",
+   "finalidad": 200,
+   "nivel": "funcion",
+   "p2026": 77260.0,
+   "p2027": 107947.9
+  },
+  {
+   "codigo": 203,
+   "nombre": "Seguridad sin discriminar",
+   "finalidad": 200,
+   "nivel": "funcion",
+   "p2026": 5676.9,
+   "p2027": 12573.1
+  },
+  {
+   "codigo": 300,
+   "nombre": "Servicios sociales",
+   "finalidad": 300,
+   "nivel": "finalidad",
+   "p2026": 1478584.4,
+   "p2027": 2078244.5
+  },
+  {
+   "codigo": 301,
+   "nombre": "Salud",
+   "finalidad": 300,
+   "nivel": "funcion",
+   "p2026": 418453.7,
+   "p2027": 601190.1
+  },
+  {
+   "codigo": 302,
+   "nombre": "Promoción y asistencia social",
+   "finalidad": 300,
+   "nivel": "funcion",
+   "p2026": 46589.6,
+   "p2027": 46365.0
+  },
+  {
+   "codigo": 303,
+   "nombre": "Seguridad social",
+   "finalidad": 300,
+   "nivel": "funcion",
+   "p2026": 1000.0,
+   "p2027": 0.0
+  },
+  {
+   "codigo": 304,
+   "nombre": "Educación",
+   "finalidad": 300,
+   "nivel": "funcion",
+   "p2026": 982336.3,
+   "p2027": 1342436.6
+  },
+  {
+   "codigo": 305,
+   "nombre": "Ciencia y técnica",
+   "finalidad": 300,
+   "nivel": "funcion",
+   "p2026": 1151.9,
+   "p2027": 898.2
+  },
+  {
+   "codigo": 306,
+   "nombre": "Vivienda y urbanismo",
+   "finalidad": 300,
+   "nivel": "funcion",
+   "p2026": 2715.0,
+   "p2027": 2208.9
+  },
+  {
+   "codigo": 307,
+   "nombre": "Agua potable y alcantarillado",
+   "finalidad": 300,
+   "nivel": "funcion",
+   "p2026": 2087.6,
+   "p2027": 600.0
+  },
+  {
+   "codigo": 308,
+   "nombre": "Otros servicios urbanos",
+   "finalidad": 300,
+   "nivel": "funcion",
+   "p2026": 15594.0,
+   "p2027": 65388.8
+  },
+  {
+   "codigo": 309,
+   "nombre": "Servicios sociales sin discriminar",
+   "finalidad": 300,
+   "nivel": "funcion",
+   "p2026": 1423.5,
+   "p2027": 10213.2
+  },
+  {
+   "codigo": 310,
+   "nombre": "Cultura",
+   "finalidad": 300,
+   "nivel": "funcion",
+   "p2026": 7232.8,
+   "p2027": 8943.7
+  },
+  {
+   "codigo": 400,
+   "nombre": "Servicios económicos",
+   "finalidad": 400,
+   "nivel": "finalidad",
+   "p2026": 99469.8,
+   "p2027": 146769.0
+  },
+  {
+   "codigo": 401,
+   "nombre": "Energía, combustibles y minería",
+   "finalidad": 400,
+   "nivel": "funcion",
+   "p2026": 6585.1,
+   "p2027": 13343.3
+  },
+  {
+   "codigo": 403,
+   "nombre": "Transporte",
+   "finalidad": 400,
+   "nivel": "funcion",
+   "p2026": 39654.7,
+   "p2027": 53188.1
+  },
+  {
+   "codigo": 404,
+   "nombre": "Ecología y medio ambiente",
+   "finalidad": 400,
+   "nivel": "funcion",
+   "p2026": 162.3,
+   "p2027": 285.6
+  },
+  {
+   "codigo": 405,
+   "nombre": "Agricultura y ganadería",
+   "finalidad": 400,
+   "nivel": "funcion",
+   "p2026": 28479.3,
+   "p2027": 39663.3
+  },
+  {
+   "codigo": 406,
+   "nombre": "Industria",
+   "finalidad": 400,
+   "nivel": "funcion",
+   "p2026": 6473.5,
+   "p2027": 18042.4
+  },
+  {
+   "codigo": 407,
+   "nombre": "Comercio, almacenaje y servicios",
+   "finalidad": 400,
+   "nivel": "funcion",
+   "p2026": 14800.5,
+   "p2027": 16592.3
+  },
+  {
+   "codigo": 409,
+   "nombre": "Servicios económicos sin discriminar",
+   "finalidad": 400,
+   "nivel": "funcion",
+   "p2026": 2534.4,
+   "p2027": 4645.6
+  },
+  {
+   "codigo": 410,
+   "nombre": "Forestales",
+   "finalidad": 400,
+   "nivel": "funcion",
+   "p2026": 779.9,
+   "p2027": 1008.5
+  },
+  {
+   "codigo": 500,
+   "nombre": "Deuda pública",
+   "finalidad": 500,
+   "nivel": "finalidad",
+   "p2026": 26426.9,
+   "p2027": 28656.9
+  },
+  {
+   "codigo": 501,
+   "nombre": "Intereses y gastos de la deuda",
+   "finalidad": 500,
+   "nivel": "funcion",
+   "p2026": 26426.9,
+   "p2027": 28656.9
+  }
+ ],
+ "funciones_paginas": {
+  "2026": "págs. 10-11",
+  "2027": "págs. 10-11"
+ },
+ "reclasificaciones": [
+  "En 2027 la coparticipación a los municipios pasa a la función «Apoyo a los gobiernos locales» (107). En 2026 estaba en otras funciones de Administración gubernamental, sobre todo «Administración fiscal» (104). Por eso esas dos funciones se comparan juntas dentro de su finalidad."
+ ],
+ "partidas": [
+  {
+   "id": "eventos",
+   "nombre": "Eventos «Corrientes Celebra»",
+   "jurisdiccion": "Desarrollo Social",
+   "p2026": 433.6,
+   "p2027": 1072.5,
+   "pagina_2026": 157,
+   "pagina_2027": 175
+  },
+  {
+   "id": "emergencias",
+   "nombre": "Asistencia en emergencias y contingencias",
+   "jurisdiccion": "Desarrollo Social",
+   "p2026": 1704.1,
+   "p2027": 4704.1,
+   "pagina_2026": 157,
+   "pagina_2027": 175
+  },
+  {
+   "id": "familias",
+   "nombre": "Acompañamiento integral a personas y familias",
+   "jurisdiccion": "Desarrollo Social",
+   "p2026": 2713.5,
+   "p2027": 5713.5,
+   "pagina_2026": 157,
+   "pagina_2027": 175
+  },
+  {
+   "id": "frescos",
+   "nombre": "Productos frescos (Programa Alimentario)",
+   "jurisdiccion": "Desarrollo Social",
+   "p2026": 4000.0,
+   "p2027": 4800.0,
+   "pagina_2026": 161,
+   "pagina_2027": 180
+  },
+  {
+   "id": "comedores",
+   "nombre": "Comedores escolares (asistencia alimentaria escolar)",
+   "jurisdiccion": "Educación",
+   "p2026": 36176.1,
+   "p2027": 38619.3,
+   "pagina_2026": 51,
+   "pagina_2027": 52
+  },
+  {
+   "id": "programa_alimentario",
+   "nombre": "Programa Alimentario Provincial (total)",
+   "jurisdiccion": "Desarrollo Social",
+   "p2026": 9022.6,
+   "p2027": 8725.4,
+   "pagina_2026": 161,
+   "pagina_2027": 179
+  },
+  {
+   "id": "sapucay",
+   "nombre": "Tarjeta alimentaria Sapucay",
+   "jurisdiccion": "Desarrollo Social",
+   "p2026": 1816.4,
+   "p2027": 1668.0,
+   "pagina_2026": 162,
+   "pagina_2027": 180
+  },
+  {
+   "id": "fortificados",
+   "nombre": "Alimentos fortificados",
+   "jurisdiccion": "Desarrollo Social",
+   "p2026": 2777.5,
+   "p2027": 2005.4,
+   "pagina_2026": 161,
+   "pagina_2027": 179
+  },
+  {
+   "id": "celiacos",
+   "nombre": "Apoyo nutricional a personas celíacas",
+   "jurisdiccion": "Desarrollo Social",
+   "p2026": 428.7,
+   "p2027": 252.0,
+   "pagina_2026": 161,
+   "pagina_2027": 179
+  }
+ ],
+ "nuevas": [
+  {
+   "nombre": "Complejo La Unidad",
+   "jurisdiccion": "Coordinación y Planificación",
+   "p2027": 1848.3,
+   "pagina_2027": 163
+  },
+  {
+   "nombre": "Corsódromo «Nolo Alías»",
+   "jurisdiccion": "Coordinación y Planificación",
+   "p2027": 1050.0,
+   "pagina_2027": 163
+  }
+ ],
+ "sin_partida": [
+  {
+   "nombre": "Reconstrucción y repavimentación de la Ruta Provincial 126",
+   "p2026": 9903.7,
+   "pagina_2026": 40,
+   "nota": "Vialidad la nombra en la descripción de sus obras 2027, sin monto propio (pág. 263)."
+  },
+  {
+   "nombre": "Obras ENOHSA: red de agua y cloacas",
+   "p2026": 2087.6,
+   "pagina_2026": 84,
+   "nota": "En 2027 aparece otra partida, «Obras hídricas y cloacales», por $600 millones (pág. 99)."
+  },
+  {
+   "nombre": "Remodelación del paseo costero",
+   "p2026": 1720.0,
+   "pagina_2026": 87
+  },
+  {
+   "nombre": "Pavimentación en el interior de la provincia",
+   "p2026": 1500.0,
+   "pagina_2026": 40
+  },
+  {
+   "nombre": "Complejo religioso y cultural Gauchito Gil",
+   "p2026": 500.0,
+   "pagina_2026": 84
+  }
+ ],
+ "sin_partida_nota": "Tenían partida propia en el Presupuesto 2026 y no aparecen con partida propia en el proyecto 2027.",
+ "obras_prestamo": [
+  {
+   "nombre": "Línea de alta tensión Saladas–Curuzú Laurel",
+   "p2027": 73904.0,
+   "financiamiento": "AFD (Agencia Francesa de Desarrollo)",
+   "estado": "En evaluación"
+  },
+  {
+   "nombre": "Nuevo corredor de la Ruta Provincial 27",
+   "p2027": 41571.0,
+   "financiamiento": "BID",
+   "estado": "Licitación anunciada"
+  },
+  {
+   "nombre": "Ruta Provincial 68: obras básicas y pavimento",
+   "p2027": 41571.0,
+   "financiamiento": "BID",
+   "estado": "Licitación anunciada"
+  },
+  {
+   "nombre": "Acceso al nuevo puerto El Sombrero",
+   "p2027": 32478.0,
+   "financiamiento": "AFD y privados",
+   "estado": "En gestión"
+  },
+  {
+   "nombre": "Puerto Lavalle: terminal multipropósito",
+   "p2027": 25140.9,
+   "financiamiento": "BCIE (hasta US$ 34 millones)",
+   "estado": "Préstamo aprobado"
+  }
+ ],
+ "obras_prestamo_pagina": 38,
+ "obras_prestamo_estado_fuente": "Estado de cada financiamiento según anuncios oficiales y organismos de crédito relevados hasta noviembre de 2026.",
+ "infraestructura_global": [
+  {
+   "nombre": "Infraestructura sanitaria",
+   "p2027": 75000.0
+  },
+  {
+   "nombre": "Infraestructura educativa",
+   "p2027": 70000.0
+  },
+  {
+   "nombre": "Desarrollo municipal",
+   "p2027": 50000.0
+  },
+  {
+   "nombre": "Desarrollo provincial",
+   "p2027": 50000.0
+  },
+  {
+   "nombre": "Infraestructura deportiva",
+   "p2027": 10000.0
+  }
+ ],
+ "infraestructura_global_pagina": 41,
+ "endeudamiento": {
+  "solicitado": 600000.0,
+  "pagina": 13,
+  "nota": "Fuentes financieras del esquema ahorro-inversión-financiamiento: es el financiamiento con préstamos que el proyecto prevé para cubrir el déficit.",
+  "historial": [
+   {
+    "anio": 2024,
+    "previsto": 53235.1,
+    "obtenido": 722.9,
+    "obtenido_corte": "año completo"
+   },
+   {
+    "anio": 2025,
+    "previsto": 108200.6,
+    "obtenido": 586.3,
+    "obtenido_corte": "año completo"
+   },
+   {
+    "anio": 2026,
+    "previsto": 208929.2,
+    "obtenido": 0.0,
+    "obtenido_corte": "enero a septiembre"
+   }
+  ],
+  "historial_fuente": "Previsto: fuentes financieras de cada presupuesto (planillas 2024 y 2025; Ley 6745 para 2026). Obtenido: «Obtención de préstamos» en la cuenta ahorro-inversión-financiamiento consolidada de la Contaduría General.",
+  "destino": [
+   {
+    "id": "obras",
+    "nombre": "Obras (bienes de uso)",
+    "monto": 213582.6,
+    "pagina": 5
+   },
+   {
+    "id": "reserva",
+    "nombre": "Reserva sin destino (crédito adicional)",
+    "monto": 86417.4,
+    "pagina": 5
+   },
+   {
+    "id": "tesoro",
+    "nombre": "Ingresa al Tesoro provincial, sin obra asignada",
+    "monto": 300000.0,
+    "pagina": 4
+   }
+  ],
+  "destino_fuente": "Recursos por fuente de financiamiento (pág. 4: «Obtención de préstamos del Gobierno Nacional», $300.000 M en dos fuentes) y gastos por partida y fuente (pág. 5: la fuente «Financiamiento interno» paga $213.583 M de bienes de uso y $86.417 M del crédito adicional)."
+ },
+ "ampliaciones": {
+  "titulo": "Cuánto se amplió el presupuesto aprobado durante el año",
+  "nota": "Crédito vigente al cierre contra crédito original aprobado por la Legislatura. Cuentas de Inversión, cuadro «Total General».",
+  "anios": [
+   {
+    "anio": 2023,
+    "original": 505917.4,
+    "vigente": 710410.3,
+    "ejecutado": 659304.9,
+    "pagina": 26,
+    "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/Cuenta%20de%20Inversi%C3%B3n%202023.pdf"
+   },
+   {
+    "anio": 2024,
+    "original": 1208026.9,
+    "vigente": 1957510.0,
+    "ejecutado": 1851167.1,
+    "pagina": 27,
+    "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/Cuenta%20Inversion%202024.pdf"
+   },
+   {
+    "anio": 2025,
+    "original": 2423544.9,
+    "vigente": 2966571.8,
+    "ejecutado": 2790854.0,
+    "pagina": 27,
+    "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/doc_portal_1787232342376.pdf"
+   }
+  ]
+ }
+}

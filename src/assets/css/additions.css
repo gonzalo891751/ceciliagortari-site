@@ -3198,33 +3198,53 @@ html {
     .navbar.navbar--scrolled .navbar__inner { padding-top: 8px; padding-bottom: 8px; }
 }
 
-@media (max-width: 1279px) {
-    .navbar__link-extra { display: none; }
-}
-
-.navbar__cta--proyectos { display: none; }
+/* ==========================================================================
+   MENÚ: los dos accesos principales del sitio (dic. 2026)
+   «Proyectos legislativos» (degradé de la marca) y «Cuentas públicas»
+   (verde) van juntos a la derecha.
+   ========================================================================== */
+.navbar__destacados { display: none; }
 
 @media (min-width: 1024px) {
-    .navbar__cta--proyectos {
+    .navbar__destacados {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+
+    .navbar__cta--proyectos,
+    .navbar__cta--cuentas {
         position: relative;
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        flex-shrink: 0;
         overflow: hidden;
-        padding: 10px 20px 10px 16px;
+        padding: 10px 18px 10px 14px;
         border-radius: 999px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+        text-decoration: none;
+        transition: background-position 0.6s ease, transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease, padding 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .navbar__cta--proyectos {
         background: linear-gradient(120deg, #9F57A7 0%, #1C5CFF 55%, #9F57A7 100%);
         background-size: 200% 100%;
         color: #FFFFFF;
-        font-size: 0.95rem;
-        font-weight: 700;
-        white-space: nowrap;
         box-shadow: 0 10px 24px -12px rgba(28, 92, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-        transition: background-position 0.6s ease, transform 0.2s ease, box-shadow 0.2s ease, padding 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .navbar__cta--proyectos::after {
+    .navbar__cta--cuentas {
+        background: linear-gradient(125deg, #0C8E5A 0%, #0A7C4F 50%, #075F3D 100%);
+        color: #FFFFFF;
+        box-shadow: 0 10px 24px -12px rgba(12, 142, 90, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .navbar__cta--proyectos::after,
+    .navbar__cta--cuentas::after {
         content: '';
         position: absolute;
         inset: 0;
@@ -3234,6 +3254,11 @@ html {
         pointer-events: none;
     }
 
+    /* Los destellos se turnan: primero un botón y después el otro */
+    .navbar__cta--cuentas::after {
+        animation-delay: 4.5s;
+    }
+
     .navbar__cta--proyectos:hover {
         color: #FFFFFF;
         background-position: 100% 0;
@@ -3241,12 +3266,41 @@ html {
         box-shadow: 0 14px 30px -12px rgba(28, 92, 255, 1), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
 
-    .navbar__cta--proyectos:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 2px; }
+    .navbar__cta--cuentas:hover {
+        color: #FFFFFF;
+        filter: brightness(1.1);
+        transform: translateY(-1px);
+        box-shadow: 0 14px 30px -12px rgba(12, 142, 90, 1), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .navbar__cta--proyectos:focus-visible,
+    .navbar__cta--cuentas:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 2px; }
+
     .navbar__cta--proyectos[aria-current="page"] {
         box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 10px 24px -12px rgba(28, 92, 255, 0.9);
     }
 
-    .navbar.navbar--scrolled .navbar__cta--proyectos { padding: 9px 18px 9px 14px; }
+    .navbar__cta--cuentas[aria-current="page"] {
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 10px 24px -12px rgba(12, 142, 90, 0.95);
+    }
+
+    .navbar.navbar--scrolled .navbar__cta--proyectos,
+    .navbar.navbar--scrolled .navbar__cta--cuentas { padding: 9px 16px 9px 12px; }
+
+    /* «Escuela de Emprendedores» se acorta a «Escuela» en la barra; el nombre completo sigue en el menú del celular */
+    .navbar__link-extra { display: none; }
+}
+
+/* En escritorio angosto los botones dicen «Proyectos» y «Cuentas»; el nombre completo queda para lectores de pantalla */
+@media (min-width: 1024px) and (max-width: 1239px) {
+    .navbar__cta-largo {
+        position: absolute;
+        width: 1px; height: 1px;
+        margin: -1px; padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
 }
 
 @keyframes navbar-brillo {
@@ -3254,21 +3308,90 @@ html {
     100% { transform: translateX(120%); }
 }
 
-.navbar__mobile-menu a.navbar__mobile-destacado {
-    margin: 2px 0 10px;
-    border-radius: 12px;
-    background: linear-gradient(120deg, #9F57A7, #1C5CFF);
-    color: #FFFFFF;
-    font-weight: 700;
+/* Menú del celular: en pantallas bajas el panel se desplaza solo (la página queda bloqueada mientras está abierto) */
+@media (max-width: 1023px) {
+    .navbar__mobile {
+        max-height: calc(100vh - 82px);
+        max-height: calc(100dvh - 82px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+    }
 }
 
-.navbar__mobile-menu a.navbar__mobile-destacado:hover { color: #FFFFFF; filter: brightness(1.08); }
+/* Menú del celular: dos barras destacadas arriba de todo (ícono, nombre, aclaración y flecha) */
+.navbar__mobile-menu li.navbar__mobile-destacados {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 2px 0 14px;
+    border-bottom: 0;
+}
+
+.navbar__mobile-menu a.navbar__mobile-tile {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 18px;
+    grid-template-areas: "icono titulo flecha" "icono nota flecha";
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 1px;
+    min-height: 64px;
+    padding: 11px 16px 11px 12px;
+    border-radius: 16px;
+    overflow: hidden;
+    text-decoration: none;
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.navbar__mobile-tile-icono {
+    grid-area: icono;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+}
+
+.navbar__mobile-tile-titulo { grid-area: titulo; align-self: end; font-size: 1.02rem; line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; }
+.navbar__mobile-tile-nota { grid-area: nota; align-self: start; font-size: 0.78rem; line-height: 1.3; font-weight: 500; }
+.navbar__mobile-tile-flecha { grid-area: flecha; }
+
+.navbar__mobile-menu a.navbar__mobile-tile--proyectos {
+    background: linear-gradient(135deg, #9F57A7 0%, #1C5CFF 100%);
+    color: #FFFFFF;
+    box-shadow: 0 12px 26px -14px rgba(28, 92, 255, 0.9);
+}
+.navbar__mobile-tile--proyectos .navbar__mobile-tile-icono { background: rgba(255, 255, 255, 0.2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.navbar__mobile-tile--proyectos .navbar__mobile-tile-nota { color: rgba(255, 255, 255, 0.88); }
+
+.navbar__mobile-menu a.navbar__mobile-tile--cuentas {
+    background: linear-gradient(135deg, #0C8E5A 0%, #0A7C4F 50%, #075F3D 100%);
+    color: #FFFFFF;
+    box-shadow: 0 12px 26px -14px rgba(12, 142, 90, 0.95);
+}
+.navbar__mobile-tile--cuentas .navbar__mobile-tile-icono { background: rgba(255, 255, 255, 0.2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.navbar__mobile-tile--cuentas .navbar__mobile-tile-nota { color: rgba(255, 255, 255, 0.88); }
+
+.navbar__mobile-menu a.navbar__mobile-tile--proyectos:hover { color: #FFFFFF; background: linear-gradient(135deg, #9F57A7 0%, #1C5CFF 100%); filter: brightness(1.08); }
+.navbar__mobile-menu a.navbar__mobile-tile--cuentas:hover { color: #FFFFFF; background: linear-gradient(135deg, #0C8E5A 0%, #0A7C4F 50%, #075F3D 100%); filter: brightness(1.08); }
+.navbar__mobile-menu a.navbar__mobile-tile:active { transform: scale(0.98); }
+.navbar__mobile-menu a.navbar__mobile-tile:focus-visible { outline: 3px solid #1C5CFF; outline-offset: 2px; }
+
+@media (max-width: 359px) {
+    .navbar__mobile-menu a.navbar__mobile-tile { padding: 10px 12px 10px 10px; column-gap: 10px; }
+    .navbar__mobile-tile-titulo { font-size: 0.96rem; }
+}
 
 @media (prefers-reduced-motion: reduce) {
     .navbar .navbar__inner,
     .navbar .navbar__logo--v2,
-    .navbar__cta--proyectos { transition: none; }
-    .navbar__cta--proyectos::after { animation: none; display: none; }
+    .navbar__cta--proyectos,
+    .navbar__cta--cuentas,
+    .navbar__mobile-menu a.navbar__mobile-tile { transition: none; }
+    .navbar__cta--proyectos::after,
+    .navbar__cta--cuentas::after { animation: none; display: none; }
 }
 
 /* Pie: logo recortado (logo-cecilia-nav) para que se lea a buen tamaño */
@@ -3283,25 +3406,8 @@ html {
 }
 
 /* ==========================================================================
-   MENÚ: «Cuentas de Corrientes» y estado activo en el menú móvil (dic. 2026)
+   MENÚ DEL CELULAR: estado activo (dic. 2026)
    ========================================================================== */
-@media (min-width: 1280px) and (max-width: 1365px) {
-    /* Para que entre «Cuentas de Corrientes», «Escuela de Emprendedores» se acorta a «Escuela» */
-    .navbar__link-extra { display: none; }
-}
-
-@media (min-width: 1024px) and (max-width: 1179px) {
-    /* En escritorio angosto el menú muestra «Cuentas»; el nombre completo queda en el enlace accesible */
-    .navbar__link-cuentas {
-        position: absolute;
-        width: 1px; height: 1px;
-        margin: -1px; padding: 0;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-    }
-}
-
 .navbar__mobile-menu a[aria-current="page"] {
     position: relative;
     color: #7A3F82;
@@ -3310,8 +3416,15 @@ html {
     box-shadow: inset 4px 0 0 #9F57A7;
 }
 
-.navbar__mobile-menu a.navbar__mobile-destacado[aria-current="page"] {
+/* Las tarjetas destacadas conservan su color y marcan la página actual con un borde */
+.navbar__mobile-menu a.navbar__mobile-tile--proyectos[aria-current="page"] {
     color: #FFFFFF;
-    background: linear-gradient(120deg, #9F57A7, #1C5CFF);
-    box-shadow: 0 0 0 2px #FFFFFF inset;
+    background: linear-gradient(135deg, #9F57A7 0%, #1C5CFF 100%);
+    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.9), 0 12px 26px -14px rgba(28, 92, 255, 0.9);
+}
+
+.navbar__mobile-menu a.navbar__mobile-tile--cuentas[aria-current="page"] {
+    color: #FFFFFF;
+    background: linear-gradient(135deg, #0C8E5A 0%, #0A7C4F 50%, #075F3D 100%);
+    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.9), 0 12px 26px -14px rgba(12, 142, 90, 0.95);
 }

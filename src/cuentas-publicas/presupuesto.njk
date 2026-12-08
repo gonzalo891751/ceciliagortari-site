@@ -1,0 +1,334 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: presupuestos.lista
+  size: 1
+  alias: pr
+permalink: "/cuentas-publicas/presupuesto-{{ pr.anio }}/"
+extraCSS: "/assets/css/cp.css?v=202612081800"
+bodyClass: "cp-page pr-page"
+eleventyComputed:
+  ogImage: "https://ceciliagortari.com.ar/assets/img/og-presupuesto-{{ pr.anio }}.jpg"
+  title: "Presupuesto {{ pr.anio }} de Corrientes, explicado | Cecilia Gortari"
+  description: "Presupuesto {{ pr.anio }} de Corrientes: {{ pr.resumen.totalTxt }}. Distribución por ministerio, gasto por finalidad y función, partidas que más aumentan y disminuyen, gastos de capital y endeudamiento, comparado con {{ pr.base }}."
+---
+{%- set Rs = pr.resumen -%}
+{%- set Ec = pr.encabezado -%}
+{%- set OD = pr.origenDestino -%}
+{%- set Pp = pr.prestamos -%}
+
+    <header class="cp-hero pr-hero" id="resumen">
+        <div class="container">
+            <a class="pr-volver" href="/cuentas-publicas/">← Cuentas públicas de Corrientes</a>
+            <h1 class="cp-hero__titulo">Presupuesto {{ pr.anio }}</h1>
+
+            <div class="pr-cabecera">
+                <div class="pr-total">
+                    <p class="pr-total__lbl">Presupuesto total</p>
+                    <p class="pr-total__cifra">{{ Rs.totalTxt }}</p>
+                    <p class="pr-total__extra">{{ Rs.varTotalTxt.nom }} en pesos corrientes frente a {{ pr.base }} ({{ Rs.total0Txt }})</p>
+                </div>
+                <a class="pr-autoriza" href="#prestamos">
+                    <span class="pr-autoriza__lbl">Autorización de préstamos</span>
+                    <span class="pr-autoriza__cifra">{{ Pp.solicitadoTxt }}</span>
+                    <span class="pr-autoriza__extra">{{ Ec.prestamosVeces }} veces lo autorizado para {{ pr.base }}</span>
+                </a>
+                <div class="pr-financia">
+                    <p class="pr-financia__tit">Gastos previstos: {{ Ec.gastosTxt }}</p>
+                    <div class="pr-financia__barra" role="img" aria-label="De los gastos previstos, {{ Ec.ingPctTxt }} se cubre con ingresos ({{ Ec.ingresosTxt }}) y {{ Ec.defPctTxt }} es déficit ({{ Ec.deficitTxt }}).">
+                        <span class="pr-financia__ing" style="width: {{ Ec.ingPct }}%"><b>{{ Ec.ingPctTxt }}</b></span>
+                        <span class="pr-financia__def" style="width: {{ Ec.defPct }}%"><b>{{ Ec.defPctTxt }}</b></span>
+                    </div>
+                    <dl class="pr-financia__ley">
+                        <div class="pr-financia__ley-ing"><dt>Ingresos previstos</dt><dd>{{ Ec.ingresosTxt }}</dd></div>
+                        <div class="pr-financia__ley-def"><dt>Déficit previsto</dt><dd>{{ Ec.deficitTxt }}</dd><small>{{ Rs.deficitPct }} de los ingresos · en {{ pr.base }}: {{ Rs.deficit0Pct }}</small></div>
+                    </dl>
+                </div>
+            </div>
+
+            <nav class="cp-indice" aria-label="En esta página">
+                <a href="#fondos">Origen y destino</a>
+                <a href="#ministerios">Por ministerio</a>
+                <a href="#areas">Finalidad y función</a>
+                <a href="#prioridades">Prioridades</a>
+                <a href="#obras">Gastos de capital</a>
+                <a href="#prestamos">Endeudamiento</a>
+                <a href="#fuentes">Documentos</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="pr-deflactor" data-pr-deflactor>
+        <div class="container pr-deflactor__in">
+            <span class="pr-deflactor__lbl">Inflación para ajustar:</span>
+            <div class="cp-seg" role="group" aria-label="Inflación para ajustar las comparaciones">
+                {%- for e in pr.escenarios %}
+                <button type="button" class="cp-seg__btn" data-pr-esc="{{ e.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ e.nombre }}: {{ e.promedio | replace('.', ',') }} %</button>
+                {%- endfor %}
+            </div>
+        </div>
+    </div>
+
+    <main id="contenido" class="cp-main">
+
+    <!-- 01. ORIGEN Y DESTINO ------------------------------------------------------------- -->
+    <section class="cp-sec cp-sec--claro" id="fondos" aria-labelledby="pr-fondos-titulo">
+        <div class="container">
+            <header class="cp-sec__cabeza">
+                <p class="cp-sec__num" aria-hidden="true">01</p>
+                <h2 class="cp-sec__titulo" id="pr-fondos-titulo">Origen y destino de los fondos</h2>
+                <p class="cp-sec__lead">A la izquierda, de dónde sale cada peso; a la derecha, en qué se usa. Las dos columnas suman lo mismo: {{ OD.totalTxt }}.</p>
+            </header>
+            <div class="pr-od" role="img" aria-label="Recursos: {% for x in OD.recursos %}{{ x.nombre }} {{ x.txt }}{% if not loop.last %}, {% endif %}{% endfor %}. Usos: {% for x in OD.usos %}{{ x.nombre }} {{ x.txt }}{% if not loop.last %}, {% endif %}{% endfor %}. Ahorro corriente {{ OD.ahorro.txt }}; déficit {{ OD.deficit.txt }}, cubierto con préstamos.">
+                <div class="pr-od__col">
+                    <p class="pr-od__tit">Recursos</p>
+                    <div class="pr-od__pila">
+                        {%- for x in OD.recursos %}
+                        <span class="pr-od__seg pr-od__seg--{{ x.id }}" style="height: {{ x.h }}%">{% if x.adentro %}<b>{{ x.nombre }}</b><span>{{ x.txt }}</span>{% endif %}</span>
+                        {%- endfor %}
+                    </div>
+                </div>
+                <div class="pr-od__medio" aria-hidden="true">
+                    <span class="pr-od__llave pr-od__llave--ahorro" style="bottom: {{ OD.ahorro.desde }}%; height: calc({{ OD.ahorro.hasta }}% - {{ OD.ahorro.desde }}%)"><em>Ahorro corriente<b>{{ OD.ahorro.txt }}</b></em></span>
+                    <span class="pr-od__llave pr-od__llave--deficit" style="bottom: {{ OD.deficit.desde }}%; height: calc({{ OD.deficit.hasta }}% - {{ OD.deficit.desde }}%)"><em>Déficit<b>{{ OD.deficit.txt }}</b></em></span>
+                </div>
+                <div class="pr-od__col">
+                    <p class="pr-od__tit">Usos</p>
+                    <div class="pr-od__pila">
+                        {%- for x in OD.usos %}
+                        <span class="pr-od__seg pr-od__seg--{{ x.id }}" style="height: {{ x.h }}%">{% if x.adentro %}<b>{{ x.nombre }}</b><span>{{ x.txt }}</span>{% endif %}</span>
+                        {%- endfor %}
+                    </div>
+                </div>
+            </div>
+            <div class="pr-od__leyendas">
+                <ul class="pr-od__ley" aria-label="Recursos">
+                    {%- for x in OD.recursos %}<li><i class="pr-od__seg--{{ x.id }}"></i><span><b>{{ x.nombre }}</b> {{ x.txt }}<small>{{ x.ayuda }}</small></span></li>{%- endfor %}
+                </ul>
+                <ul class="pr-od__ley" aria-label="Usos">
+                    {%- for x in OD.usos %}<li><i class="pr-od__seg--{{ x.id }}"></i><span><b>{{ x.nombre }}</b> {{ x.txt }}<small>{{ x.ayuda }}</small></span></li>{%- endfor %}
+                </ul>
+            </div>
+            <p class="cp-nota">Esquema ahorro–inversión–financiamiento del proyecto, pág. {{ pr.d.aif.pagina_2027 }} de las planillas. Administración Central y organismos descentralizados no autofinanciados.</p>
+        </div>
+    </section>
+
+    <!-- 02. DISTRIBUCIÓN POR MINISTERIO ---------------------------------------------------- -->
+    <section class="cp-sec" id="ministerios" aria-labelledby="pr-min-titulo">
+        <div class="container">
+            <header class="cp-sec__cabeza">
+                <p class="cp-sec__num" aria-hidden="true">02</p>
+                <p class="cp-eyebrow">{{ pr.base }} y {{ pr.anio }}</p>
+                <h2 class="cp-sec__titulo" id="pr-min-titulo">Distribución por ministerio</h2>
+                <p class="cp-sec__lead">Participación de cada ministerio y poder del Estado en el presupuesto de la Administración Central ({{ pr.totAc0Txt }} en {{ pr.base }}; {{ pr.totAc1Txt }} en {{ pr.anio }}). Tocá una porción para compararla.</p>
+            </header>
+            <div class="pr-tortas-caja" data-pr-tortas="min">{{ pr.inicial.tortas | safe }}</div>
+
+            <div class="pr-bloque" data-pr-ranking>
+                <div class="pr-controles">
+                    <div class="cp-seg" role="group" aria-label="Medida">
+                        <button type="button" class="cp-seg__btn" data-pr-vista="peso" aria-pressed="true">Participación</button>
+                        <button type="button" class="cp-seg__btn" data-pr-vista="real" aria-pressed="false">Variación real</button>
+                        <button type="button" class="cp-seg__btn" data-pr-vista="pesos" aria-pressed="false">Monto</button>
+                    </div>
+                    <button type="button" class="cp-chips__btn" data-pr-hacienda aria-pressed="false">Abrir Hacienda</button>
+                </div>
+                <p class="pr-vista-ayuda" data-pr-ayuda>Participación en el total de cada año. En verde, los que ganan peso; en rojo, los que pierden.</p>
+                <div data-pr-ranking-cuerpo>{{ pr.inicial.ranking | safe }}</div>
+            </div>
+
+            <details class="cp-desplegable">
+                <summary>Organismos y empresas del Estado ({{ pr.organismos | length }})</summary>
+                <div class="cp-desplegable__cuerpo">
+                    <p class="cp-nota" style="margin-top:0">Tienen presupuesto propio, financiado en parte por la Administración Central; por eso no forman parte de la distribución anterior.</p>
+                    <ul class="pr-lista-org">
+                        {%- for o in pr.organismos %}
+                        <li><span>{{ o.largo }}</span><span>{{ cuentas.fmt.corto(o.p1, { abrev: true }) }} <small class="cp-tono--{{ 'pos' if o.nom >= 0 else 'neg' }}">{{ '+' if o.nom >= 0 }}{{ (o.nom * 100) | round(1) | replace('.', ',') }} %</small></span></li>
+                        {%- endfor %}
+                    </ul>
+                </div>
+            </details>
+
+            {%- set Am = pr.ampliaciones %}
+            <aside class="pr-aclaracion" aria-labelledby="pr-aclaracion-tit">
+                <p class="pr-aclaracion__tit" id="pr-aclaracion-tit">Aclaración</p>
+                <div class="pr-aclaracion__grid">
+                    <div>
+                        <p class="pr-aclaracion__dato">El Presupuesto {{ pr.base }} se armó suponiendo una inflación de <strong>{{ pr.inflacion.historial[2].pauta | replace('.', ',') }} %</strong>.</p>
+                        <p class="pr-aclaracion__sub">La inflación real fue de {{ pr.inflacion.historial[2].real | replace('.', ',') }} % ({{ pr.inflacion.historial[2].real_nota }}). Por eso, frente a lo presupuestado para {{ pr.base }}, casi todas las partidas muestran variaciones reales positivas.</p>
+                    </div>
+                    {% if Am %}
+                    <div>
+                        <p class="pr-aclaracion__dato">{{ Am.titulo }}</p>
+                        <ul class="pr-amp">
+                            {%- for x in Am.anios %}
+                            <li><span class="pr-amp__anio">{{ x.anio }}</span><span class="pr-amp__pista" aria-hidden="true"><i style="width: {{ x.w }}%"></i></span><a class="pr-amp__valor" href="{{ x.url }}" rel="noopener" target="_blank" title="Cuenta de Inversión {{ x.anio }}, pág. {{ x.pagina }}">{{ x.pctTxt }}</a></li>
+                            {%- endfor %}
+                        </ul>
+                        <p class="pr-aclaracion__sub">{{ Am.nota }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    <!-- 03. FINALIDAD Y FUNCIÓN ------------------------------------------------------------ -->
+    <section class="cp-sec cp-sec--claro" id="areas" aria-labelledby="pr-areas-titulo">
+        <div class="container">
+            <header class="cp-sec__cabeza">
+                <p class="cp-sec__num" aria-hidden="true">03</p>
+                <h2 class="cp-sec__titulo" id="pr-areas-titulo">Gasto por finalidad y función</h2>
+                <p class="cp-sec__lead">El mismo presupuesto ordenado según para qué se usa, sin importar qué ministerio lo gasta ({{ pr.resumen.total0Txt }} en {{ pr.base }}; {{ pr.resumen.totalTxt }} en {{ pr.anio }}). Tocá una porción para compararla.</p>
+            </header>
+            <div class="pr-tortas-caja" data-pr-tortas="fun">{{ pr.inicial.tortasFun | safe }}</div>
+            <div class="pr-bloque" data-pr-funciones>
+                <div class="pr-controles">
+                    <div class="cp-seg" role="group" aria-label="Medida">
+                        <button type="button" class="cp-seg__btn" data-pr-vista="peso" aria-pressed="true">Participación</button>
+                        <button type="button" class="cp-seg__btn" data-pr-vista="real" aria-pressed="false">Variación real</button>
+                        <button type="button" class="cp-seg__btn" data-pr-vista="pesos" aria-pressed="false">Monto</button>
+                    </div>
+                </div>
+                <p class="pr-vista-ayuda" data-pr-ayuda>Participación en el total de cada año. En verde, las que ganan peso; en rojo, las que pierden.</p>
+                <div data-pr-funciones-cuerpo>{{ pr.inicial.funciones | safe }}</div>
+            </div>
+            {% for r in pr.d.reclasificaciones %}<p class="cp-nota">* {{ r }}</p>{% endfor %}
+            <p class="cp-nota">Planillas del proyecto {{ pr.anio }} y del Presupuesto {{ pr.base }}, clasificación por finalidad y función ({{ pr.d.funciones_paginas['2027'] }}).</p>
+        </div>
+    </section>
+
+    <!-- 04. PRIORIDADES --------------------------------------------------------------------- -->
+    <section class="cp-sec" id="prioridades" aria-labelledby="pr-prio-titulo">
+        <div class="container">
+            <header class="cp-sec__cabeza">
+                <p class="cp-sec__num" aria-hidden="true">04</p>
+                <p class="cp-eyebrow">Partidas seleccionadas · ajustado por inflación</p>
+                <h2 class="cp-sec__titulo" id="pr-prio-titulo">Prioridades del presupuesto</h2>
+            </header>
+            <div class="pr-dos">
+                <section class="pr-col pr-col--sube"><h3 class="pr-col__tit">Las partidas que más aumentan</h3><p class="pr-col__sub">Ajustado por inflación</p><ul class="pr-items" data-pr-suben>{{ pr.inicial.suben | safe }}</ul></section>
+                <section class="pr-col pr-col--baja"><h3 class="pr-col__tit">Las partidas que más disminuyen</h3><p class="pr-col__sub">Ajustado por inflación</p><ul class="pr-items" data-pr-bajan>{{ pr.inicial.bajan | safe }}</ul></section>
+                <section class="pr-col pr-col--nueva"><h3 class="pr-col__tit">Obras nuevas para {{ pr.anio }}</h3><p class="pr-col__sub">Sin partida en el Presupuesto {{ pr.base }}</p>
+                    <ul class="pr-items">{% for n in pr.nuevas %}<li class="pr-item"><span class="pr-item__nombre">{{ n.nombre }}<small>{{ n.jurisdiccion }} · pág. {{ n.pagina_2027 }}</small></span><span class="pr-item__valor">{{ cuentas.fmt.corto(n.p2027, { abrev: true }) }}</span></li>{% endfor %}</ul>
+                </section>
+                <section class="pr-col pr-col--fuera"><h3 class="pr-col__tit">Obras que quedan sin partida en {{ pr.anio }}</h3><p class="pr-col__sub">Monto asignado en el Presupuesto {{ pr.base }}</p>
+                    <ul class="pr-items">{% for n in pr.sinPartida %}<li class="pr-item"><span class="pr-item__nombre">{{ n.nombre }}<small>Presupuesto {{ pr.base }}, pág. {{ n.pagina_2026 }}{% if n.nota %}. {{ n.nota }}{% endif %}</small></span><span class="pr-item__valor">{{ cuentas.fmt.corto(n.p2026, { abrev: true }) }}</span></li>{% endfor %}</ul>
+                </section>
+            </div>
+        </div>
+    </section>
+
+    <!-- 05. GASTOS DE CAPITAL ---------------------------------------------------------------- -->
+    <section class="cp-sec cp-sec--claro" id="obras" aria-labelledby="pr-obras-titulo">
+        <div class="container">
+            <header class="cp-sec__cabeza">
+                <p class="cp-sec__num" aria-hidden="true">05</p>
+                <h2 class="cp-sec__titulo" id="pr-obras-titulo">Gastos de capital</h2>
+                <p class="pr-subtitulo">Las obras que se proyectan</p>
+                <p class="cp-sec__lead">{{ Rs.capitalTxt }} para obras, equipamiento e inversión financiera: {{ '+' if Rs.varCapital.nom >= 0 }}{{ (Rs.varCapital.nom * 100) | round(0) }} % en pesos corrientes frente a {{ pr.base }}.</p>
+            </header>
+            <div class="pr-dos">
+                <section class="pr-col">
+                    <h3 class="pr-col__tit">Cinco obras atadas a préstamos · {{ pr.totObrasTxt }}</h3>
+                    <ol class="pr-obras">
+                        {%- for o in pr.obras %}
+                        <li class="pr-obra"><span class="pr-obra__nombre">{{ o.nombre }}</span><span class="pr-obra__valor">{{ o.txt }}</span><span class="pr-obra__barra" aria-hidden="true"><i style="width: {{ o.w }}%"></i></span><span class="pr-obra__estado"><b{% if o.estado == 'Préstamo aprobado' %} class="is-ok"{% endif %}>{{ o.estado }}</b>{{ o.financiamiento }}</span></li>
+                        {%- endfor %}
+                    </ol>
+                    <p class="cp-nota">Planillas del Ministerio de Hacienda, pág. {{ pr.d.obras_prestamo_pagina }}. {{ pr.d.obras_prestamo_estado_fuente }}</p>
+                </section>
+                <section class="pr-col">
+                    <h3 class="pr-col__tit">Partidas globales de infraestructura · {{ pr.totInfraTxt }}</h3>
+                    <p class="pr-col__sub">Montos asignados por rubro en el Ministerio de Hacienda, sin obras individualizadas.</p>
+                    <ol class="cp-barras-h pr-infra">
+                        {%- for o in pr.infra %}
+                        <li><span class="cp-barras-h__nombre">{{ o.nombre }}</span><span class="cp-barras-h__pista" aria-hidden="true"><i style="width: {{ o.w }}%"></i></span><span class="cp-barras-h__valor">{{ o.txt }}</span></li>
+                        {%- endfor %}
+                    </ol>
+                    <p class="cp-nota">Planillas del Ministerio de Hacienda, pág. {{ pr.d.infraestructura_global_pagina }}.</p>
+                </section>
+            </div>
+        </div>
+    </section>
+
+    <!-- 06. ENDEUDAMIENTO ------------------------------------------------------------------- -->
+    <section class="cp-sec cp-sec--oscuro pr-deuda" id="prestamos" aria-labelledby="pr-prest-titulo">
+        <div class="container">
+            <header class="cp-sec__cabeza">
+                <p class="cp-sec__num cp-sec__num--claro" aria-hidden="true">06</p>
+                <h2 class="cp-sec__titulo pr-deuda__titulo" id="pr-prest-titulo">Autorización de endeudamiento</h2>
+            </header>
+            <div class="pr-deuda__grid">
+                <div class="pr-deuda__monto">
+                    <p class="pr-deuda__cifra">{{ Pp.solicitadoTxt }}</p>
+                    <p class="pr-deuda__extra">{{ (Pp.solicitado / Rs.total * 100) | round(1) | replace('.', ',') }} % del presupuesto total · {{ Ec.prestamosVeces }} veces lo autorizado para {{ pr.base }} ({{ Rs.prestamos0Txt }})</p>
+                </div>
+                <div class="pr-deuda__destino">
+                    <p class="pr-deuda__sub">Destino de los préstamos</p>
+                    <div class="pr-deuda__barra" aria-hidden="true">
+                        <span class="pr-deuda__obras" style="flex-basis: {{ Pp.obrasPct | replace(' %', '') }}%">{{ Pp.obrasPct }}</span>
+                        <span class="pr-deuda__resto" style="flex-basis: {{ Pp.restoPct | replace(' %', '') }}%">{{ Pp.restoPct }}</span>
+                    </div>
+                    <dl class="pr-deuda__lista">
+                        <div class="pr-deuda__fila"><dt><i class="pr-deuda__obras"></i>Obras</dt><dd>{{ Pp.obrasTxt }}</dd></div>
+                        <div class="pr-deuda__fila"><dt><i class="pr-deuda__resto"></i>Sin obra asignada</dt><dd>{{ Pp.restoTxt }}</dd></div>
+                        {%- for x in Pp.destino %}{% if x.id != 'obras' %}
+                        <div class="pr-deuda__fila pr-deuda__fila--sub"><dt>{{ x.nombre }}</dt><dd>{{ x.txt }}</dd></div>
+                        {%- endif %}{% endfor %}
+                    </dl>
+                </div>
+            </div>
+            <p class="cp-nota pr-deuda__nota">{{ Pp.nota }} Total en la pág. {{ Pp.pagina }} de las planillas. Destino: {{ Pp.destino_fuente }}</p>
+        </div>
+    </section>
+
+    <!-- 07. INFLACIÓN ---------------------------------------------------------------------- -->
+    <section class="cp-sec cp-sec--claro" id="inflacion" aria-labelledby="pr-inf-titulo">
+        <div class="container">
+            <header class="cp-sec__cabeza">
+                <p class="cp-sec__num" aria-hidden="true">07</p>
+                <h2 class="cp-sec__titulo" id="pr-inf-titulo">Inflación prevista y real</h2>
+                <p class="cp-sec__lead">El proyecto supone {{ pr.inflacion.pauta_dic | replace('.', ',') }} % de inflación para {{ pr.anio }}. En los últimos años, la inflación real superó ampliamente la prevista en cada presupuesto.</p>
+            </header>
+            <ul class="pr-infl">
+                {%- for h in pr.inflacion.historial %}
+                <li><span class="pr-torta__anio">{{ h.anio }}</span><span class="pr-infl__barras">
+                    <span class="pr-infl__pauta"><i style="width: calc({{ h.wP }}% * .72)"></i>{{ h.pauta | replace('.', ',') }} % prevista</span>
+                    {% if h.real %}<span class="pr-infl__real"><i style="width: calc({{ h.wR }}% * .72)"></i>{{ h.real | replace('.', ',') }} % real{% if h.real_nota %} ({{ h.real_nota }}){% endif %}</span>{% else %}<span class="pr-infl__real">¿?</span>{% endif %}
+                </span></li>
+                {%- endfor %}
+            </ul>
+            <p class="cp-nota">{{ pr.inflacion.pauta_fuente }} {{ pr.inflacion.historial_fuente }}</p>
+        </div>
+    </section>
+
+    <!-- 08. DOCUMENTOS ---------------------------------------------------------------------- -->
+    <section class="cp-sec" id="fuentes" aria-labelledby="pr-fuentes-titulo">
+        <div class="container">
+            <header class="cp-sec__cabeza">
+                <p class="cp-sec__num" aria-hidden="true">08</p>
+                <h2 class="cp-sec__titulo" id="pr-fuentes-titulo">Documentos</h2>
+            </header>
+            <ul class="cp-bib__lista pr-docs">
+                {%- for doc in pr.documentos %}
+                <li class="cp-bib__fila"><span class="cp-bib__corte">{{ doc.titulo }}</span><span class="cp-bib__docs"><a class="cp-doc" href="{{ doc.archivo or doc.url }}" {% if doc.url %}rel="noopener" {% endif %}target="_blank"><span class="cp-doc__tipo">PDF</span>{{ doc.paginas }} págs.</a></span></li>
+                {%- endfor %}
+            </ul>
+            <details class="cp-desplegable cp-criterios">
+                <summary>Criterios de comparación con {{ pr.base }}</summary>
+                <div class="cp-desplegable__cuerpo cp-criterios__grid">
+                    <div><h3>Base de comparación</h3><p>El Presupuesto {{ pr.base }} aprobado ({{ pr.d.comparado_con.norma }}), porque es el mismo tipo de documento, con la misma clasificación. Lo efectivamente gastado en {{ pr.base }} se conocerá con la Cuenta de Inversión.</p></div>
+                    <div><h3>Ajuste por inflación</h3><p>Inflación promedio de {{ pr.anio }} frente al promedio de {{ pr.base }}, porque el gasto se realiza a lo largo de todo el año. {% for e in pr.escenarios %}«{{ e.nombre }}»: {{ e.texto }} {% endfor %}</p></div>
+                    <div><h3>Alcance</h3><p>{{ pr.d.universo }}. Los organismos autofinanciados (como el IPS, el IOSCOR o la DPEC) tienen presupuesto propio y se muestran aparte.</p></div>
+                    <div><h3>Datos</h3><p>Cada cifra figura con su página de origen en las planillas. Revisado el {{ pr.d.revisado | replace('-', '/') }}.</p></div>
+                </div>
+            </details>
+            <p class="cp-nota"><a href="/cuentas-publicas/">← Volver a Cuentas públicas de Corrientes</a></p>
+        </div>
+    </section>
+    </main>
+
+    <script type="application/json" id="pr-datos">{{ pr.clienteJson | safe }}</script>
+    <script defer src="/assets/js/cp-render.js?v=202612081800"></script>
+    <script defer src="/assets/js/presupuesto.js?v=202612091000"></script>
