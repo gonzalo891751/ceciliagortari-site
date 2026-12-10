@@ -37,7 +37,8 @@
   var SESIONES = {
     '2026-03-11': 1, '2026-03-18': 2, '2026-04-08': 3, '2026-04-15': 4, '2026-04-29': 5, '2026-05-06': 6,
     '2026-05-13': 7, '2026-05-27': 8, '2026-06-03': 9, '2026-06-17': 10, '2026-07-08': 11, '2026-08-05': 12,
-    '2026-08-19': 13, '2026-08-26': 14, '2026-09-16': 15, '2026-09-23': 16, '2026-10-14': 17, '2026-10-28': 18
+    '2026-08-19': 13, '2026-08-26': 14, '2026-09-16': 15, '2026-09-23': 16, '2026-10-14': 17, '2026-10-28': 18,
+    '2026-11-18': 19
   };
 
   /** "18.ª sesión" para la fecha de una sesión ordinaria registrada; '' si no corresponde a ninguna. */
@@ -188,7 +189,7 @@
 
   function totales(projects) {
     var t = { total: projects.length, conNumero: 0, autoria: 0, bloque: 0, acompanamos: 0, enComision: 0,
-      enComisionMas90: 0, enComisionMasAntiguo: '', esperaPorMes: {}, plazoVencido: 0, comisiones: 0, ultimaSesion: '', verificado: '' };
+      enComisionMas90: 0, enComisionMasAntiguo: '', esperaPorMes: {}, plazoVencido: 0, comisiones: 0, ultimaSesion: '' };
     var comisiones = {};
     projects.forEach(function (p) {
       if (p.numero_expediente) t.conNumero++;
@@ -210,7 +211,6 @@
       }
       (p.comisiones || []).forEach(function (c) { comisiones[c] = true; });
       if (p.fecha_presentacion > t.ultimaSesion) t.ultimaSesion = p.fecha_presentacion;
-      if (p.verificado_at > t.verificado) t.verificado = p.verificado_at;
     });
     t.comisiones = Object.keys(comisiones).length;
     t.caducidadMasAntiguo = t.enComisionMasAntiguo ? caducidad({ fecha_presentacion: t.enComisionMasAntiguo }) : null;

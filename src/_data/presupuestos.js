@@ -261,8 +261,13 @@ function armar(d, archivo) {
     jur, compHac, restoHac, organismos, funciones, destacadas, suben, bajan, torta, tortaFun,
   };
 
+  const sancion = d.sancion ? {
+    ...d.sancion,
+    fechaTexto: new Intl.DateTimeFormat('es-AR', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(d.sancion.fecha)),
+  } : null;
+
   return {
-    anio: A, base: B, d, escenarios, resumen, cascada, jur, compHac, restoHac, organismos, torta, funciones, destacadas,
+    anio: A, base: B, d, sancion, escenarios, resumen, cascada, jur, compHac, restoHac, organismos, torta, funciones, destacadas,
     suben, bajan, nuevas: d.nuevas, sinPartida: d.sin_partida, obras, totObrasTxt: R.corto(totObras), infra, totInfraTxt: R.corto(totInfra),
     prestamos, inflacion, encabezado, origenDestino, ampliaciones: amp, totAc0Txt: R.corto(totAc[B]), totAc1Txt: R.corto(totAc[A]),
     hacienda: { ...jur.find((j) => j.esHacienda), comp: compHac, resto: restoHac, nota: d.hacienda.nota },

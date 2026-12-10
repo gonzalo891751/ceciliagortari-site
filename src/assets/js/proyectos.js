@@ -297,7 +297,6 @@
     var meta = document.querySelector('[data-kpi-note="meta"]');
     if (meta && t.ultimaSesion) {
       meta.innerHTML = 'Última sesión registrada: ' + L.esc(L.fechaLarga(t.ultimaSesion)) +
-        (t.verificado ? ' · Estados verificados al ' + L.esc(L.fechaCorta(t.verificado)) : '') +
         ' · Fuente: <a href="https://hcdcorrientes.gov.ar/" target="_blank" rel="noopener">Cámara de Diputados de Corrientes</a>';
     }
   }

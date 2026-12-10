@@ -5,7 +5,7 @@ pagination:
   size: 1
   alias: pr
 permalink: "/cuentas-publicas/presupuesto-{{ pr.anio }}/"
-extraCSS: "/assets/css/cp.css?v=202612091200"
+extraCSS: "/assets/css/cp.css?v=20261210"
 bodyClass: "cp-page pr-page"
 eleventyComputed:
   ogImage: "https://ceciliagortari.com.ar/assets/img/og-presupuesto-{{ pr.anio }}.jpg"
@@ -21,6 +21,12 @@ eleventyComputed:
         <div class="container">
             <a class="pr-volver" href="/cuentas-publicas/">← Cuentas públicas de Corrientes</a>
             <h1 class="cp-hero__titulo">Presupuesto {{ pr.anio }}</h1>
+            {% if pr.sancion %}
+            <div class="pr-hero__estado">
+                <span>Sancionado por la Legislatura el <time datetime="{{ pr.sancion.fecha }}">{{ pr.sancion.fechaTexto }}</time> · <a href="{{ pr.sancion.url }}" rel="noopener" target="_blank">Ley {{ pr.sancion.ley }}</a></span>
+            </div>
+            <p class="pr-hero__lead">Las cifras de {{ pr.anio }} que se muestran en esta página provienen de las planillas del proyecto de presupuesto.</p>
+            {% endif %}
 
             <div class="pr-cabecera">
                 <div class="pr-total">
@@ -300,6 +306,12 @@ eleventyComputed:
                 <h2 class="cp-sec__titulo" id="pr-fuentes-titulo">Documentos</h2>
             </header>
             <ul class="cp-bib__lista pr-docs">
+                {% if pr.sancion %}
+                <li class="cp-bib__fila">
+                    <span class="cp-bib__corte">Ley {{ pr.sancion.ley }} · Expedientes {{ pr.sancion.expediente_senado }} (Senado) y {{ pr.sancion.expediente_diputados }} (Diputados)</span>
+                    <span class="cp-bib__docs"><a class="cp-doc" href="{{ pr.sancion.url }}" rel="noopener" target="_blank">Ver ficha oficial</a></span>
+                </li>
+                {% endif %}
                 {%- for doc in pr.documentos %}
                 <li class="cp-bib__fila"><span class="cp-bib__corte">{{ doc.titulo }}</span><span class="cp-bib__docs"><a class="cp-doc" href="{{ doc.archivo or doc.url }}" {% if doc.url %}rel="noopener" {% endif %}target="_blank"><span class="cp-doc__tipo">PDF</span>{{ doc.paginas }} págs.</a></span></li>
                 {%- endfor %}

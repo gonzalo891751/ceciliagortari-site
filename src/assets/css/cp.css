@@ -596,6 +596,7 @@ details[open] > summary.cp-rubro__fila .cp-rubro__nombre::before { transform: ro
    ========================================================================== */
 .pr-hero__estado { display: inline-flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
 .pr-hero__estado span { padding: .3rem .75rem; border-radius: 999px; background: rgba(255, 255, 255, .14); font-size: .8rem; font-weight: 600; }
+.pr-hero__estado a { color: inherit; text-decoration: underline; text-underline-offset: .16em; }
 .pr-hero__lead { max-width: 60ch; margin: 0 0 1.5rem; font-size: 1.05rem; line-height: 1.55; color: #E4E2F7; }
 .pr-volver { display: inline-flex; align-items: center; gap: .4rem; margin-bottom: 1rem; color: #CFE0FF; font-size: .88rem; font-weight: 600; text-decoration: none; }
 .pr-volver:hover { text-decoration: underline; }
