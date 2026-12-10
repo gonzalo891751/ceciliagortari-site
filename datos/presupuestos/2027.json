@@ -3,6 +3,13 @@
  "estado": "proyecto",
  "titulo": "Proyecto de Presupuesto 2027",
  "expediente": "Expte. 8502 (Honorable Senado)",
+ "sancion": {
+  "fecha": "2026-12-09",
+  "ley": "6771",
+  "expediente_senado": "8502",
+  "expediente_diputados": "20683",
+  "url": "https://hcdcorrientes.gov.ar/expedientes/20683/"
+ },
  "presentado": "2026-10",
  "universo": "Administración Central y organismos descentralizados no autofinanciados (consolidado de las planillas)",
  "unidad": "millones de pesos",
