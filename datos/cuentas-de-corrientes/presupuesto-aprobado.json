@@ -2,8 +2,200 @@
  "titulo": "Presupuesto aprobado por la Legislatura (crédito original), con el mismo universo del cuadro de ejecución de la Contaduría",
  "unidad": "millones de pesos corrientes",
  "verificado": "2026-12-10",
- "metodo": "El cuadro Ahorro–Inversión–Financiamiento de la Contaduría (Consolidado Administración Pública No Financiera) suma la Administración Central y los organismos descentralizados no autofinanciados (artículos 1 y 2 de cada ley de presupuesto), el Instituto de Vivienda (INVICO) y el Instituto de Previsión Social (IPS), que la ley aprueba por separado con un monto único de recursos y gastos. Para comparar la ejecución con lo aprobado se suman esos tres componentes. En 2025 la suma coincide con el cuadro de crédito original que publicó la Contaduría.",
+ "metodo": "El cuadro Ahorro–Inversión–Financiamiento de la Contaduría (Consolidado Administración Pública No Financiera) suma la Administración Central y los organismos descentralizados no autofinanciados (artículos 1 y 2 de cada ley de presupuesto), el Instituto de Vivienda (INVICO) y el Instituto de Previsión Social (IPS), que la ley aprueba por separado con un monto único de recursos y gastos. Para comparar la ejecución con lo aprobado se suman esos tres componentes. En 2018 y en 2025 la suma coincide con el cuadro de crédito original que publicó la Contaduría; para los otros años la Contaduría no publicó ese cuadro (o no está en línea).",
  "anios": [
+  {
+   "anio": 2018,
+   "ley": "6432",
+   "url": "https://senadoctes.gov.ar/normativas/leyes/6432.pdf",
+   "ac_odna": {
+    "articulos": "1 y 2",
+    "pagina": 1,
+    "recursos_corrientes": 37756.61181,
+    "recursos_capital": 3980.74761,
+    "erogaciones_corrientes": 37331.677138,
+    "erogaciones_capital": 9559.889505
+   },
+   "por_separado": [
+    {
+     "id": "invico",
+     "entidad": "Instituto de Vivienda de Corrientes (INVICO)",
+     "articulo": 24,
+     "pagina": 6,
+     "monto": 4531.360781
+    },
+    {
+     "id": "ips",
+     "entidad": "Instituto de Previsión Social (IPS)",
+     "articulo": 26,
+     "pagina": 6,
+     "monto": 10452.922419
+    }
+   ],
+   "control_contaduria": {
+    "titulo": "Cuenta Ahorro–Inversión–Financiamiento, crédito original 2018, consolidado APNF",
+    "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/A_I_F_CREDITO_ORIGINAL_2018.pdf",
+    "pagina": 2,
+    "ingresos_totales": 56721.64,
+    "gastos_totales": 61875.85
+   },
+   "nota_aporte_ips": false
+  },
+  {
+   "anio": 2019,
+   "ley": "6492",
+   "url": "https://senadoctes.gov.ar/normativas/leyes/6492.pdf",
+   "ac_odna": {
+    "articulos": "1 y 2",
+    "pagina": 1,
+    "recursos_corrientes": 57832.8537537,
+    "recursos_capital": 3195.38787101,
+    "erogaciones_corrientes": 54085.77062134,
+    "erogaciones_capital": 13522.39166837
+   },
+   "por_separado": [
+    {
+     "id": "invico",
+     "entidad": "Instituto de Vivienda de Corrientes (INVICO)",
+     "articulo": 24,
+     "pagina": 6,
+     "monto": 5365.936019
+    },
+    {
+     "id": "ips",
+     "entidad": "Instituto de Previsión Social (IPS)",
+     "articulo": 26,
+     "pagina": 6,
+     "monto": 14196.276416
+    }
+   ],
+   "control_contaduria": null,
+   "nota_aporte_ips": false
+  },
+  {
+   "anio": 2020,
+   "ley": "6525",
+   "url": "https://senadoctes.gov.ar/normativas/leyes/6525.pdf",
+   "ac_odna": {
+    "articulos": "1 y 2",
+    "pagina": 1,
+    "recursos_corrientes": 92663.67225,
+    "recursos_capital": 5605.652966,
+    "erogaciones_corrientes": 84045.043103,
+    "erogaciones_capital": 20148.657961
+   },
+   "por_separado": [
+    {
+     "id": "invico",
+     "entidad": "Instituto de Vivienda de Corrientes (INVICO)",
+     "articulo": 24,
+     "pagina": 7,
+     "monto": 5385.378075
+    },
+    {
+     "id": "ips",
+     "entidad": "Instituto de Previsión Social (IPS)",
+     "articulo": 26,
+     "pagina": 7,
+     "monto": 21212.167413
+    }
+   ],
+   "control_contaduria": null,
+   "nota_aporte_ips": false
+  },
+  {
+   "anio": 2022,
+   "ley": "6594",
+   "url": "https://senadoctes.gov.ar/normativas/leyes/6594.pdf",
+   "ac_odna": {
+    "articulos": "1 y 2",
+    "pagina": 1,
+    "recursos_corrientes": 201438.468262,
+    "recursos_capital": 11057.53247499,
+    "erogaciones_corrientes": 184917.86326385,
+    "erogaciones_capital": 44588.91505483
+   },
+   "por_separado": [
+    {
+     "id": "invico",
+     "entidad": "Instituto de Vivienda de Corrientes (INVICO)",
+     "articulo": 25,
+     "pagina": 11,
+     "monto": 6216.277465
+    },
+    {
+     "id": "ips",
+     "entidad": "Instituto de Previsión Social (IPS)",
+     "articulo": 27,
+     "pagina": 11,
+     "monto": 40172.571719
+    }
+   ],
+   "control_contaduria": null,
+   "nota_aporte_ips": false
+  },
+  {
+   "anio": 2023,
+   "ley": "6626",
+   "url": "https://senadoctes.gov.ar/normativas/leyes/6626.pdf",
+   "ac_odna": {
+    "articulos": "1 y 2",
+    "pagina": 1,
+    "recursos_corrientes": 458898.366656,
+    "recursos_capital": 23768.24590625,
+    "erogaciones_corrientes": 416291.73138166,
+    "erogaciones_capital": 83330.10242759
+   },
+   "por_separado": [
+    {
+     "id": "invico",
+     "entidad": "Instituto de Vivienda de Corrientes (INVICO)",
+     "articulo": 27,
+     "pagina": 8,
+     "monto": 8600.450594
+    },
+    {
+     "id": "ips",
+     "entidad": "Instituto de Previsión Social (IPS)",
+     "articulo": 29,
+     "pagina": 9,
+     "monto": 93227.60609
+    }
+   ],
+   "control_contaduria": null,
+   "nota_aporte_ips": false
+  },
+  {
+   "anio": 2024,
+   "ley": "6660",
+   "url": "https://senadoctes.gov.ar/normativas/leyes/6660.pdf",
+   "ac_odna": {
+    "articulos": "1 y 2",
+    "pagina": 1,
+    "recursos_corrientes": 1104239.561551,
+    "recursos_capital": 50552.226189,
+    "erogaciones_corrientes": 1056910.057534,
+    "erogaciones_capital": 147864.127096
+   },
+   "por_separado": [
+    {
+     "id": "invico",
+     "entidad": "Instituto de Vivienda de Corrientes (INVICO)",
+     "articulo": 26,
+     "pagina": 8,
+     "monto": 17600.0
+    },
+    {
+     "id": "ips",
+     "entidad": "Instituto de Previsión Social (IPS)",
+     "articulo": 28,
+     "pagina": 8,
+     "monto": 275121.875839
+    }
+   ],
+   "control_contaduria": null,
+   "nota_aporte_ips": false
+  },
   {
    "anio": 2025,
    "ley": "6708",
@@ -17,8 +209,20 @@
     "erogaciones_capital": 410337.685792
    },
    "por_separado": [
-    { "id": "invico", "entidad": "Instituto de Vivienda de Corrientes (INVICO)", "articulo": 26, "pagina": 9, "monto": 50578.3 },
-    { "id": "ips", "entidad": "Instituto de Previsión Social (IPS)", "articulo": 28, "pagina": 9, "monto": 516226.044007 }
+    {
+     "id": "invico",
+     "entidad": "Instituto de Vivienda de Corrientes (INVICO)",
+     "articulo": 26,
+     "pagina": 9,
+     "monto": 50578.3
+    },
+    {
+     "id": "ips",
+     "entidad": "Instituto de Previsión Social (IPS)",
+     "articulo": 28,
+     "pagina": 9,
+     "monto": 516226.044007
+    }
    ],
    "control_contaduria": {
     "titulo": "Cuenta Ahorro–Inversión–Financiamiento, crédito original 2025, consolidado APNF",
@@ -26,7 +230,8 @@
     "pagina": 2,
     "ingresos_totales": 2882148.6,
     "gastos_totales": 2977464.8
-   }
+   },
+   "nota_aporte_ips": true
   },
   {
    "anio": 2026,
@@ -41,10 +246,23 @@
     "erogaciones_capital": 546515.055313
    },
    "por_separado": [
-    { "id": "invico", "entidad": "Instituto de Vivienda de Corrientes (INVICO)", "articulo": 26, "pagina": 9, "monto": 64091.0 },
-    { "id": "ips", "entidad": "Instituto de Previsión Social (IPS)", "articulo": 28, "pagina": 10, "monto": 723054.974432 }
+    {
+     "id": "invico",
+     "entidad": "Instituto de Vivienda de Corrientes (INVICO)",
+     "articulo": 26,
+     "pagina": 9,
+     "monto": 64091.0
+    },
+    {
+     "id": "ips",
+     "entidad": "Instituto de Previsión Social (IPS)",
+     "articulo": 28,
+     "pagina": 10,
+     "monto": 723054.974432
+    }
    ],
-   "control_contaduria": null
+   "control_contaduria": null,
+   "nota_aporte_ips": true
   }
  ]
 }

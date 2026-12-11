@@ -553,6 +553,7 @@ function armarEjecucion(presupuestos, aifPorClave, ult, cifrasAif) {
         ing: num(P.ingresos), gas: num(P.gastos),
       },
       control: control(P), controlAnterior: control(P0),
+      notaIps: Boolean(P.nota_aporte_ips),
       antes,
       calculo: {
         VI: num(r.VI), VII: num(r.VII), IX: conSigno(r.IX), X: num(r.X), XI: num(r.XI), XIII: conSigno(r.XIII),
@@ -906,7 +907,11 @@ function construir() {
       url: x.p.url,
     };
   };
-  const muniAnios = aifOrden.filter((x) => x.cierre).map(muniCorte);
+  // Solo la racha de años seguidos que termina en el último cierre: un año sin cuadro (2021) no deja un hueco en la serie
+  const cierresAif = aifOrden.filter((x) => x.cierre);
+  let desdeMuni = cierresAif.length - 1;
+  while (desdeMuni > 0 && cierresAif[desdeMuni - 1].anio === cierresAif[desdeMuni].anio - 1) desdeMuni--;
+  const muniAnios = cierresAif.slice(Math.max(desdeMuni, 0)).map(muniCorte);
   const muniB = muniCorte(ult);
   const muniA = ult.cierre ? null : muniCorte(comp);
   if (!muniAnios.length) fallar('contaduria-aif: no hay ningún cierre anual para las transferencias a municipios');
