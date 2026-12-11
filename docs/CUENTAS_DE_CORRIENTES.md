@@ -67,6 +67,15 @@ Las planillas y los PDF no se copian al repositorio: se enlazan los originales o
 
    Si falta una fila o no suman su «Municipios», el build se frena con el nombre del archivo. Si la Contaduría cambia un rótulo, ajustar `municipiosAif()` en `src/_data/cuentas.js`. La serie empieza en el primer cierre anual cargado (hoy 2022): para sumar años anteriores alcanza con cargar sus cuadros de diciembre.
 
+## Ejecución contra el presupuesto (portada)
+
+Las barras de la portada muestran qué parte del presupuesto anual aprobado ya se cobró y se gastó, con una raya en la parte del año transcurrida. Los datos están en `datos/cuentas-de-corrientes/presupuesto-aprobado.json`.
+
+- **Por qué se suman tres cosas:** el cuadro AIF de la Contaduría (Consolidado APNF) incluye la Administración Central y los organismos no autofinanciados (arts. 1 y 2 de la ley de presupuesto), el **INVICO** y el **IPS**. La ley aprueba a estos dos aparte, con un monto único (en la Ley 6745, arts. 26 y 28). Si se compara la ejecución solo contra los arts. 1 y 2, el porcentaje sale inflado (con enero–septiembre 2026 daría 98 % de ingresos en lugar de 78,5 %).
+- **Control:** en 2025 la suma (Ley 6708, arts. 1, 2, 26 y 28) coincide con el [cuadro de crédito original](https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/A_I_F_CREDITO_ORIGINAL_2025.pdf) que publicó la Contaduría. Si un año tiene `control_contaduria`, el build frena cuando no coincide. También frena si los arts. 1 y 2 no coinciden con el esquema AIF de `datos/presupuestos/AAAA.json`.
+- **Año nuevo (por ejemplo, 2027):** con la ley sancionada, agregar un bloque en `anios` con los montos de los arts. 1 y 2 (recursos y erogaciones corrientes y de capital, sin fuentes ni aplicaciones financieras) y los artículos del INVICO y del IPS, en millones con todos los decimales de la ley. Si la Contaduría publica el «Cuenta Ahorro–Inversión–Financiamiento, crédito original» de ese año (Responsabilidad Fiscal), cargar sus filas VI y VII (columna 5) en `control_contaduria`. Si falta el año del último corte, la portada vuelve a la barra simple, sin porcentaje.
+- **Criterio:** se compara con el presupuesto original. El ampliado por decreto recién se conoce con la Cuenta de Inversión. No se usa «subejecución» ni «sobreejecución»: los meses no pesan igual (el aguinaldo cae en junio y en diciembre). Por eso la portada da la referencia del mismo corte del año anterior y cómo cerró ese año.
+
 ## Nueva Cuenta de Inversión
 
 1. Agregar en `documentos.json` el registro `cuenta-AAAA` (y `dictamen-AAAA` cuando el Tribunal de Cuentas publique su acordada), con `paginas_clave` para «Situación de la deuda provincial» y «Estado de la deuda flotante».
