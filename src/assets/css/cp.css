@@ -148,7 +148,6 @@
 .cp-resumen__top--pres { display: block; margin-bottom: 1.1rem; }
 .cp-resumen__top--pres .cp-resumen__periodo { font-size: clamp(1.15rem, 4.6vw, 1.6rem); line-height: 1.2; font-weight: 800; }
 .cp-resumen__sub { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .35rem 0 0; font-size: .92rem; color: var(--cp-muted); }
-.cp-anillos { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
 .cp-anillo { margin: 0; text-align: center; }
 .cp-anillo__graf { position: relative; width: min(calc(100% - 14px), 190px); aspect-ratio: 1; margin: 0 auto; }
 .cp-anillo__graf svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -174,10 +173,27 @@
 .cp-anillos__hoy span { flex: none; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid var(--cp-navy); }
 .cp-antes { margin: .7rem 0 0; font-size: .95rem; line-height: 1.45; color: var(--cp-ink); }
 .cp-antes strong { font-weight: 800; color: var(--cp-neg); }
-.cp-resumen__cuerpo .cp-saldo { margin-top: 1.1rem; }
+/* Tablero: en el celular, dos anillos arriba y el saldo abajo; en PC, tres paneles iguales en fila */
+.cp-tablero { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "ing gas" "hoy hoy" "saldo saldo" "antes antes"; column-gap: .75rem; }
+.cp-tablero .cp-anillo--ing { grid-area: ing; }
+.cp-tablero .cp-anillo--gas { grid-area: gas; }
+.cp-tablero .cp-anillos__hoy { grid-area: hoy; }
+.cp-tablero .cp-tablero__saldo { grid-area: saldo; margin-top: 1.1rem; }
+.cp-tablero .cp-antes { grid-area: antes; }
 @media (min-width: 720px) {
-  .cp-resumen__cuerpo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 3rem; align-items: center; }
-  .cp-resumen__cuerpo .cp-saldo { margin-top: 0; padding-top: 0; border-top: 0; }
+  .cp-tablero { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "ing gas saldo" "hoy hoy antes"; column-gap: 1rem; }
+  .cp-tablero .cp-anillo, .cp-tablero .cp-tablero__saldo { padding: 1.5rem 1.25rem 1.25rem; border-radius: 18px; background: var(--cp-soft); }
+  .cp-tablero .cp-tablero__saldo { margin: 0; border-top: 0; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .cp-tablero .cp-tablero__saldo .cp-saldo__valor { margin-top: .5rem; font-size: clamp(1.6rem, 2.4vw, 2.8rem); line-height: 1.05; }
+  .cp-tablero .cp-tablero__saldo .cp-saldo__nota { margin-top: .6rem; }
+  .cp-tablero__saldo .cp-saldo__valor span { display: block; }
+  .cp-tablero__saldo .cp-saldo__valor span + span { color: var(--cp-navy); }
+  .cp-tablero .cp-anillos__hoy { justify-content: center; }
+  .cp-tablero .cp-antes { margin-top: .85rem; text-align: center; }
+  .cp-anillo__graf { width: min(calc(100% - 20px), 220px); }
+  .cp-anillo__centro strong { font-size: clamp(2.2rem, 3.4vw, 3rem); }
+  .cp-anillo__pie { font-size: .9rem; }
+}
 }
 
 .cp-saldo { margin: 1rem 0 0; padding-top: .9rem; border-top: 1px solid var(--cp-line); }
