@@ -543,8 +543,6 @@ function armarEjecucion(presupuestos, aifPorClave, ult, cifrasAif) {
       excede: filas[1].v > 1 ? { pct: filas[1].excesoPct, monto: filas[1].excesoCorto } : null,
       resultado: {
         valor: c.resultado, clase: c.clase, palabra: c.palabra, minuscula: c.minuscula, corto: c.resultadoCorto, ratioTxt: render.pctSin(Math.abs(c.ratio)),
-        // La frase de apoyo solo si las filas VI y VII dicen lo mismo que el resultado publicado (fila XIII)
-        mismoSigno: Math.sign(r.VI - r.VII) === Math.sign(r.XIII),
       },
       previsto: { clase: sp.clase, palabra: sp.palabra, minuscula: sp.minuscula, corto: render.corto(Math.abs(P.resultado)) },
       ley: P.ley, url: P.url, articulos: P.ac_odna.articulos,
