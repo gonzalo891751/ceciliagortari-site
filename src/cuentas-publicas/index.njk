@@ -2,7 +2,7 @@
 layout: layouts/base.njk
 title: "Cuentas públicas de Corrientes | Cecilia Gortari"
 ogImage: "https://ceciliagortari.com.ar/assets/img/og-cuentas-publicas.jpg"
-extraCSS: "/assets/css/cp.css?v=202612110100"
+extraCSS: "/assets/css/cp.css?v=202612110130"
 bodyClass: "cp-page"
 eleventyComputed:
   description: "{{ cuentas.portada.descripcion }} Cómo cerró cada año desde 2017, en qué se gasta, la deuda y el Presupuesto 2027, con los documentos oficiales."
@@ -49,41 +49,36 @@ eleventyComputed:
 
                 {%- set E = P.ejecucion %}
                 {%- if E %}
-                <div class="cp-resumen__cuerpo">
-                    <div class="cp-resumen__graf">
-                        <div class="cp-anillos">
-                            {%- for f in E.filas %}
-                            <figure class="cp-anillo cp-anillo--{{ f.id }}">
-                                <div class="cp-anillo__graf">
-                                    <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-                                        <circle class="cp-anillo__pista" cx="60" cy="60" r="50" pathLength="100"></circle>
-                                        <circle class="cp-anillo__valor" cx="60" cy="60" r="50" pathLength="100" style="stroke-dasharray: {{ f.ancho }} 100"></circle>
-                                        {%- if f.vuelta %}
-                                        <circle class="cp-anillo__vuelta" cx="60" cy="60" r="50" pathLength="100" style="stroke-dasharray: {{ f.vuelta }} 100"></circle>
-                                        {%- endif %}
-                                        {%- if E.conHoy %}
-                                        <g class="cp-anillo__hoy" transform="rotate({{ E.avance * 360 }} 60 60)"><line x1="60" y1="3.5" x2="60" y2="16.5"></line><polygon points="55,-7 65,-7 60,1"></polygon></g>
-                                        {%- endif %}
-                                    </svg>
-                                    <p class="cp-anillo__centro"><span class="cp-anillo__nombre">{{ f.nombre }}</span><strong>{{ f.pctCorto }}</strong><span class="cp-anillo__verbo">{{ f.verbo }}</span></p>
-                                </div>
-                                <figcaption class="cp-anillo__pie">{{ f.deTxt }} {{ f.previsto }}</figcaption>
-                            </figure>
-                            {%- endfor %}
+                <div class="cp-tablero">
+                    {%- for f in E.filas %}
+                    <figure class="cp-anillo cp-anillo--{{ f.id }}">
+                        <div class="cp-anillo__graf">
+                            <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                                <circle class="cp-anillo__pista" cx="60" cy="60" r="50" pathLength="100"></circle>
+                                <circle class="cp-anillo__valor" cx="60" cy="60" r="50" pathLength="100" style="stroke-dasharray: {{ f.ancho }} 100"></circle>
+                                {%- if f.vuelta %}
+                                <circle class="cp-anillo__vuelta" cx="60" cy="60" r="50" pathLength="100" style="stroke-dasharray: {{ f.vuelta }} 100"></circle>
+                                {%- endif %}
+                                {%- if E.conHoy %}
+                                <g class="cp-anillo__hoy" transform="rotate({{ E.avance * 360 }} 60 60)"><line x1="60" y1="3.5" x2="60" y2="16.5"></line><polygon points="55,-7 65,-7 60,1"></polygon></g>
+                                {%- endif %}
+                            </svg>
+                            <p class="cp-anillo__centro"><span class="cp-anillo__nombre">{{ f.nombre }}</span><strong>{{ f.pctCorto }}</strong><span class="cp-anillo__verbo">{{ f.verbo }}</span></p>
                         </div>
-                        {%- if E.conHoy %}
-                        <p class="cp-anillos__hoy"><span aria-hidden="true" style="transform: rotate({{ E.avance * 360 }}deg)"></span>La marca es hoy: pasaron {{ E.meses }} de los 12 meses.</p>
-                        {%- endif %}
+                        <figcaption class="cp-anillo__pie">{{ f.deTxt }} {{ f.previsto }}</figcaption>
+                    </figure>
+                    {%- endfor %}
+                    {%- if E.conHoy %}
+                    <p class="cp-anillos__hoy"><span aria-hidden="true" style="transform: rotate({{ E.avance * 360 }}deg)"></span>La marca es hoy: pasaron {{ E.meses }} de los 12 meses.</p>
+                    {%- endif %}
+                    <div class="cp-saldo cp-tablero__saldo">
+                        <p class="cp-saldo__tit">Saldo del período</p>
+                        <p class="cp-saldo__valor cp-tono--{{ P.clase }}"><span>{{ P.palabra }}</span> <span>de {{ P.resultadoCorto }}</span></p>
+                        <p class="cp-saldo__nota">{{ 'Entró más de lo que se gastó.' if P.resultado > 0 else ('Se gastó más de lo que entró.' if P.resultado < 0 else 'Entró lo mismo que se gastó.') }}</p>
                     </div>
-                    <div class="cp-resumen__texto">
-                        <div class="cp-saldo">
-                            <p class="cp-saldo__tit">Saldo del período</p>
-                            <p class="cp-saldo__valor cp-tono--{{ P.clase }}">{{ P.palabra }} de {{ P.resultadoCorto }}</p>
-                        </div>
-                        {%- if E.cierre and E.cierre.excede %}
-                        <p class="cp-antes">En {{ E.cierre.anio }} se terminó gastando <strong>{{ E.cierre.excesoPct }} más</strong> de lo presupuestado: {{ E.cierre.excesoMonto }} de más.</p>
-                        {%- endif %}
-                    </div>
+                    {%- if E.cierre and E.cierre.excede %}
+                    <p class="cp-antes">En {{ E.cierre.anio }} se terminó gastando <strong>{{ E.cierre.excesoPct }} más</strong> de lo presupuestado: {{ E.cierre.excesoMonto }} de más.</p>
+                    {%- endif %}
                 </div>
                 {%- else %}
                 <dl class="cp-ig">
