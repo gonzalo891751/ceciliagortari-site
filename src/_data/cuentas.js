@@ -506,41 +506,33 @@ function armarEjecucion(presupuestos, ult, comp, cierre0) {
   const avance = (ult.trimestre * 3) / 12;
   const P0 = presupuestos.get(ult.anio - 1);
   const aparte = (B, id) => B.por_separado.find((x) => x.id === id);
-  const bill = (v) => num(v / 1e6, 2);
-  // Una fila del gráfico: lo ejecutado contra lo aprobado para todo el año
+  // Barra de progreso: la pista entera es el presupuesto del año (100 %)
   const fila = (id, x, B) => {
     const e = id === 'ing' ? x.r.VI : x.r.VII;
     const b = id === 'ing' ? B.ingresos : B.gastos;
-    const verbo = id === 'ing' ? 'Entraron' : 'Se gastaron';
-    const aprob = id === 'ing' ? 'previsto' : 'aprobado';
-    let detalle;
-    if (e > b) detalle = verbo + ' ' + render.corto(e) + ': ' + render.corto(e - b) + ' más que lo ' + aprob + '.';
-    else if (e >= 1e6 && b >= 1e6) detalle = verbo + ' $' + bill(e) + ' de los $' + bill(b) + ' billones ' + aprob + 's.';
-    else detalle = verbo + ' ' + render.corto(e) + ' de ' + render.corto(b) + ' ' + aprob + 's.';
-    return { id, nombre: id === 'ing' ? 'Ingresos' : 'Gastos', v: e / b, pctTxt: render.pctSin(e / b), detalle };
+    const v = e / b;
+    const deTxt = e >= 1e6 && b >= 1e6 ? `$${num(e / 1e6, 2)} de $${num(b / 1e6, 2)} billones` : `${render.corto(e)} de ${render.corto(b)}`;
+    return {
+      id, nombre: id === 'ing' ? 'Ingresos' : 'Gastos', verbo: id === 'ing' ? 'cobrado' : 'gastado', previsto: id === 'ing' ? 'previstos' : 'aprobados',
+      v, ancho: (Math.min(v, 1) * 100).toFixed(2), vuelta: v > 1 ? (Math.min(v - 1, 1) * 100).toFixed(2) : null,
+      pctCorto: render.pctSin(v, 0), pctTxt: render.pctSin(v), deTxt,
+    };
   };
-  const grupos = [{
-    titulo: ult.cierre ? ult.anio + ' · año completo' : ult.anio + ' · de enero a ' + ult.mes,
-    hoy: avance < 1,
-    filas: [fila('ing', ult, P), fila('gas', ult, P)],
-  }];
-  if (P0 && cierre0) grupos.push({ titulo: (ult.anio - 1) + ' · así cerró el año', pasado: true, filas: [fila('ing', cierre0, P0), fila('gas', cierre0, P0)] });
-  // Escala común: la caja del presupuesto (100 %) deja lugar para lo que se pasa
-  const maxV = Math.max(...grupos.flatMap((g) => g.filas.map((f) => f.v)));
-  const escala = Math.max(1.2, Math.ceil(maxV * 20) / 20 + 0.05);
-  const w = (x) => ((x / escala) * 100).toFixed(2);
-  for (const g of grupos) {
-    for (const f of g.filas) {
-      f.ancho = w(Math.min(f.v, 1));
-      f.exceso = f.v > 1 ? w(f.v - 1) : null;
-    }
-  }
+  const filas = [fila('ing', ult, P), fila('gas', ult, P)];
+  const [fIng, fGas] = filas;
   const antes = !ult.cierre && P0 && comp ? { ing: comp.r.VI / P0.ingresos, gas: comp.r.VII / P0.gastos } : null;
-  const [fIng, fGas] = grupos[0].filas;
+  // Cómo cerró el año anterior contra su propio presupuesto
+  const cierre = P0 && cierre0 ? (() => {
+    const g = cierre0.r.VII / P0.gastos;
+    return {
+      anio: ult.anio - 1, gas: g, gasTxt: render.pctSin(g), ingTxt: render.pctSin(cierre0.r.VI / P0.ingresos),
+      excede: g > 1, excesoPct: render.pctSin(g - 1, 0), excesoMonto: render.corto(cierre0.r.VII - P0.gastos),
+    };
+  })() : null;
   return {
     anio: ult.anio, ley: P.ley, url: P.url, articulos: P.ac_odna.articulos,
     avance, avanceTxt: render.pctSin(avance, 0), meses: ult.trimestre * 3,
-    tope: w(1), hoy: w(avance), grupos,
+    conHoy: avance < 1, hoy: (avance * 100).toFixed(2), filas, cierre,
     ing: fIng.v, gas: fGas.v, ingTxt: fIng.pctTxt, gasTxt: fGas.pctTxt,
     resultadoPrevisto: P.resultado, resultadoPrevistoCorto: render.corto(Math.abs(P.resultado)), previstoMin: signo(P.resultado).minuscula,
     componentes: {
