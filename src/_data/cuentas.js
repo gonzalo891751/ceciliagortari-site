@@ -389,7 +389,7 @@ function armarHistoria(ec, ipc) {
     { id: 'obra', nombre: 'Obra pública', lineas: [{ id: 'ird', nombre: 'Obra pública y equipamiento', clase: 'c5' }] },
     { id: 'jub', nombre: 'Jubilaciones', lineas: [{ id: 'prestaciones', nombre: 'Jubilaciones y pensiones', clase: 'c2' }] },
     { id: 'copa', nombre: 'Coparticipación', lineas: [{ id: 'copa', nombre: 'Coparticipación federal recibida', clase: 'c3' }] },
-    { id: 'propios', nombre: 'Impuestos provinciales', lineas: [{ id: 'trib_prov', nombre: 'Impuestos provinciales cobrados', clase: 'c4' }] },
+    { id: 'propios', nombre: 'Impuestos provinciales', lineas: [{ id: 'trib_prov', nombre: 'Impuestos provinciales recaudados', clase: 'c4' }] },
   ];
   const r2 = (a) => a.map((x) => Math.round(x * 100) / 100);
   Object.keys(datos).forEach((k) => { datos[k] = r2(datos[k]); });
@@ -500,54 +500,76 @@ function armarPresupuestos(pa) {
   return mapa;
 }
 
-function armarEjecucion(presupuestos, ult, comp, cierre0) {
-  const P = presupuestos.get(ult.anio);
-  if (!P) return null; // sin presupuesto cargado para el año del último corte: no se muestra
-  const avance = (ult.trimestre * 3) / 12;
-  const P0 = presupuestos.get(ult.anio - 1);
-  const aparte = (B, id) => B.por_separado.find((x) => x.id === id);
-  // Barra de progreso: la pista entera es el presupuesto del año (100 %)
-  const fila = (id, x, B) => {
-    const e = id === 'ing' ? x.r.VI : x.r.VII;
-    const b = id === 'ing' ? B.ingresos : B.gastos;
-    const v = e / b;
-    const deTxt = e >= 1e6 && b >= 1e6 ? `$${num(e / 1e6, 2)} de $${num(b / 1e6, 2)} billones` : `${render.corto(e)} de ${render.corto(b)}`;
+// Una vista por ejercicio: el último corte (parcial o no) y cada año cerrado que
+// tenga su presupuesto cargado. La portada las muestra con un selector de año.
+function armarEjecucion(presupuestos, aifPorClave, ult, cifrasAif) {
+  const vista = (x) => {
+    const P = presupuestos.get(x.anio);
+    if (!P) return null; // sin la ley de ese año no hay contra qué comparar
+    const aparte = (id) => P.por_separado.find((s) => s.id === id);
+    // Anillo: el círculo entero es el presupuesto del año (100 %); lo que lo supera da una segunda vuelta
+    const fila = (id) => {
+      const e = id === 'ing' ? x.r.VI : x.r.VII;
+      const b = id === 'ing' ? P.ingresos : P.gastos;
+      const v = e / b;
+      return {
+        id, nombre: id === 'ing' ? 'Ingresos' : 'Gastos',
+        verbo: id === 'ing' ? 'recaudado' : 'ejecutado',
+        etqPrev: id === 'ing' ? 'Previsto' : 'Aprobado',
+        v, ancho: (Math.min(v, 1) * 100).toFixed(2), vuelta: v > 1 ? (Math.min(v - 1, 1) * 100).toFixed(2) : null,
+        pctCorto: render.pctSin(v, 0), pctTxt: render.pctSin(v),
+        ejecCorto: render.corto(e), prevCorto: render.corto(b),
+        excesoPct: render.pctSin(v - 1, 0), excesoCorto: render.corto(Math.abs(e - b)),
+      };
+    };
+    const filas = [fila('ing'), fila('gas')];
+    const c = cifrasAif(x);
+    const r = x.r;
+    const sp = signo(P.resultado);
+    const avance = (x.trimestre * 3) / 12;
+    // La misma altura del año anterior, contra su propio presupuesto (solo en cortes parciales)
+    const P0 = presupuestos.get(x.anio - 1);
+    const x0 = aifPorClave.get(`${x.anio - 1}-t${x.trimestre}`);
+    const antes = !x.cierre && P0 && x0 ? { anio: x.anio - 1, ingTxt: render.pctSin(x0.r.VI / P0.ingresos), gasTxt: render.pctSin(x0.r.VII / P0.gastos) } : null;
+    if (antes) antes.iguales = antes.ingTxt === antes.gasTxt;
+    const control = (B) => (B && B.control_contaduria ? { anio: B.anio, ley: B.ley, url: B.url, doc: B.control_contaduria.url, pagina: B.control_contaduria.pagina } : null);
     return {
-      id, nombre: id === 'ing' ? 'Ingresos' : 'Gastos', verbo: id === 'ing' ? 'cobrado' : 'gastado', previsto: id === 'ing' ? 'previstos' : 'aprobados',
-      v, ancho: (Math.min(v, 1) * 100).toFixed(2), vuelta: v > 1 ? (Math.min(v - 1, 1) * 100).toFixed(2) : null,
-      pctCorto: render.pctSin(v, 0), pctTxt: render.pctSin(v), deTxt,
+      id: String(x.anio), anio: x.anio, parcial: !x.cierre,
+      periodo: x.cierre ? `Enero a diciembre de ${x.anio}` : `Enero a ${x.mes} de ${x.anio}`,
+      opcion: x.cierre ? `${x.anio} · año completo` : `${x.anio} · enero a ${x.mes}`,
+      corteTexto: x.texto, mes: x.mes, meses: x.trimestre * 3,
+      conMarca: avance < 1, giro: (avance * 360).toFixed(2),
+      filas, conVuelta: filas.some((f) => f.vuelta), ingTxt: filas[0].pctTxt, gasTxt: filas[1].pctTxt,
+      excede: filas[1].v > 1 ? { pct: filas[1].excesoPct, monto: filas[1].excesoCorto } : null,
+      resultado: {
+        valor: c.resultado, clase: c.clase, palabra: c.palabra, minuscula: c.minuscula, corto: c.resultadoCorto, ratioTxt: render.pctSin(Math.abs(c.ratio)),
+        // La frase de apoyo solo si las filas VI y VII dicen lo mismo que el resultado publicado (fila XIII)
+        mismoSigno: Math.sign(r.VI - r.VII) === Math.sign(r.XIII),
+      },
+      previsto: { clase: sp.clase, palabra: sp.palabra, minuscula: sp.minuscula, corto: render.corto(Math.abs(P.resultado)) },
+      ley: P.ley, url: P.url, articulos: P.ac_odna.articulos,
+      componentes: {
+        acIng: num(P.ac_odna.recursos_corrientes + P.ac_odna.recursos_capital), acGas: num(P.ac_odna.erogaciones_corrientes + P.ac_odna.erogaciones_capital),
+        invico: num(aparte('invico').monto), invicoArt: aparte('invico').articulo,
+        ips: num(aparte('ips').monto), ipsArt: aparte('ips').articulo,
+        ing: num(P.ingresos), gas: num(P.gastos),
+      },
+      control: control(P), controlAnterior: control(P0),
+      antes,
+      calculo: {
+        VI: num(r.VI), VII: num(r.VII), IX: conSigno(r.IX), X: num(r.X), XI: num(r.XI), XIII: conSigno(r.XIII),
+        IXcalc: conSigno(r.VI - r.VII), XIIIcalc: conSigno(r.IX + r.X - r.XI),
+        redondeoIX: !cerca(r.IX, Math.round((r.VI - r.VII) * 100) / 100, 0.005),
+        redondeoXIII: !cerca(r.XIII, Math.round((r.IX + r.X - r.XI) * 100) / 100, 0.005),
+        url: x.p.url, pagina: x.p.pagina_resultado, publicado: c.publicado,
+      },
     };
   };
-  const filas = [fila('ing', ult, P), fila('gas', ult, P)];
-  const [fIng, fGas] = filas;
-  const antes = !ult.cierre && P0 && comp ? { ing: comp.r.VI / P0.ingresos, gas: comp.r.VII / P0.gastos } : null;
-  // Cómo cerró el año anterior contra su propio presupuesto
-  const cierre = P0 && cierre0 ? (() => {
-    const g = cierre0.r.VII / P0.gastos;
-    return {
-      anio: ult.anio - 1, gas: g, gasTxt: render.pctSin(g), ingTxt: render.pctSin(cierre0.r.VI / P0.ingresos),
-      excede: g > 1, excesoPct: render.pctSin(g - 1, 0), excesoMonto: render.corto(cierre0.r.VII - P0.gastos),
-    };
-  })() : null;
-  return {
-    anio: ult.anio, ley: P.ley, url: P.url, articulos: P.ac_odna.articulos,
-    avance, avanceTxt: render.pctSin(avance, 0), meses: ult.trimestre * 3,
-    conHoy: avance < 1, hoy: (avance * 100).toFixed(2), filas, cierre,
-    ing: fIng.v, gas: fGas.v, ingTxt: fIng.pctTxt, gasTxt: fGas.pctTxt,
-    resultadoPrevisto: P.resultado, resultadoPrevistoCorto: render.corto(Math.abs(P.resultado)), previstoMin: signo(P.resultado).minuscula,
-    componentes: {
-      acIng: num(P.ac_odna.recursos_corrientes + P.ac_odna.recursos_capital), acGas: num(P.ac_odna.erogaciones_corrientes + P.ac_odna.erogaciones_capital),
-      invico: num(aparte(P, 'invico').monto), invicoArt: aparte(P, 'invico').articulo,
-      ips: num(aparte(P, 'ips').monto), ipsArt: aparte(P, 'ips').articulo,
-      ing: num(P.ingresos), gas: num(P.gastos),
-    },
-    anterior: P0 ? {
-      anio: ult.anio - 1, ley: P0.ley, url: P0.url, mes: ult.mes,
-      ingTxt: antes ? render.pctSin(antes.ing) : null, gasTxt: antes ? render.pctSin(antes.gas) : null,
-      iguales: antes ? render.pctSin(antes.ing) === render.pctSin(antes.gas) : false,
-      control: P0.control_contaduria ? { url: P0.control_contaduria.url, pagina: P0.control_contaduria.pagina } : null,
-    } : null,
-  };
+  const cerrados = [...aifPorClave.values()].filter((x) => x.cierre && x !== ult).sort((a, b) => b.anio - a.anio);
+  const primera = vista(ult);
+  if (!primera) return null; // sin presupuesto cargado para el año del último corte: la portada vuelve al formato simple
+  const vistas = [primera, ...cerrados.map(vista).filter(Boolean)];
+  return { anio: ult.anio, vistas, inicial: primera.id };
 }
 
 // --------------------------------------------------------------------------
@@ -635,7 +657,7 @@ function construir() {
     anchoIng: ((p0.ingresos / maxIG) * 100).toFixed(2),
     anchoGas: ((p0.gastos / maxIG) * 100).toFixed(2),
     ratioTxt: render.pctSin(Math.abs(p0.ratio)),
-    ejecucion: armarEjecucion(presupuestos, ult, comp, aifPorClave.get(`${ult.anio - 1}-t4`)),
+    ejecucion: armarEjecucion(presupuestos, aifPorClave, ult, cifrasAif),
     comparacion: p1,
     cierreAnterior: cierreAnt ? cifrasAif(cierreAnt) : null,
     calculo: {

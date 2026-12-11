@@ -2,7 +2,7 @@
 layout: layouts/base.njk
 title: "Cuentas públicas de Corrientes | Cecilia Gortari"
 ogImage: "https://ceciliagortari.com.ar/assets/img/og-cuentas-publicas.jpg"
-extraCSS: "/assets/css/cp.css?v=202612110130"
+extraCSS: "/assets/css/cp.css?v=202612110300"
 bodyClass: "cp-page"
 eleventyComputed:
   description: "{{ cuentas.portada.descripcion }} Cómo cerró cada año desde 2017, en qué se gasta, la deuda y el Presupuesto 2027, con los documentos oficiales."
@@ -27,7 +27,7 @@ eleventyComputed:
 {%- set Bb = c.biblioteca -%}
 
     <!-- ======================================================================
-         1. PORTADA: cuánto entró y cuánto se gastó en el último período
+         1. PORTADA: ejecución presupuestaria del último corte y de los años cerrados
          ====================================================================== -->
     <header class="cp-hero" id="resumen">
         <div class="container">
@@ -35,52 +35,100 @@ eleventyComputed:
             <h1 class="cp-hero__titulo">Cuentas públicas de Corrientes</h1>
 
             <section class="cp-resumen" aria-labelledby="cp-resumen-titulo">
-                {%- if P.ejecucion %}
+                {%- set E = P.ejecucion %}
+                {%- if E %}
                 <div class="cp-resumen__top cp-resumen__top--pres">
-                    <h2 class="cp-resumen__periodo" id="cp-resumen-titulo">¿Cómo va el presupuesto {{ P.ejecucion.anio }}?</h2>
-                    <p class="cp-resumen__sub">{{ P.titulo }}{% if P.parcial %} <span class="cp-chip cp-chip--parcial">Dato parcial</span>{% endif %}</p>
+                    <h2 class="cp-resumen__periodo" id="cp-resumen-titulo">Ejecución presupuestaria</h2>
+                    {%- if E.vistas | length > 1 %}
+                    <label class="cp-select cp-ejec__selector" data-cp-ejec-selector hidden><span>Año</span>
+                        <select data-cp-ejec-anio>
+                            {%- for V in E.vistas %}<option value="{{ V.id }}"{% if V.id == E.inicial %} selected{% endif %}>{{ V.anio }}</option>{%- endfor %}
+                        </select>
+                    </label>
+                    {%- endif %}
                 </div>
+                {%- for V in E.vistas %}
+                <div class="cp-ejec" data-cp-ejec="{{ V.id }}"{% if V.id != E.inicial %} hidden{% endif %}>
+                    <p class="cp-resumen__sub">{{ V.periodo }} {% if V.parcial %}<span class="cp-chip cp-chip--parcial">Dato parcial</span>{% else %}<span class="cp-chip cp-chip--cierre">Año completo</span>{% endif %}</p>
+                    <div class="cp-tablero">
+                        {%- for f in V.filas %}
+                        <figure class="cp-anillo cp-anillo--{{ f.id }}">
+                            <div class="cp-anillo__graf">
+                                <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                                    <circle class="cp-anillo__pista" cx="60" cy="60" r="50" pathLength="100"></circle>
+                                    <circle class="cp-anillo__valor" cx="60" cy="60" r="50" pathLength="100" style="stroke-dasharray: {{ f.ancho }} 100"></circle>
+                                    {%- if f.vuelta %}
+                                    <circle class="cp-anillo__vuelta" cx="60" cy="60" r="50" pathLength="100" style="stroke-dasharray: {{ f.vuelta }} 100"></circle>
+                                    {%- endif %}
+                                    {%- if V.conMarca %}
+                                    <g class="cp-anillo__marca" transform="rotate({{ V.giro }} 60 60)"><line x1="60" y1="3.5" x2="60" y2="16.5"></line><polygon points="55,-7 65,-7 60,1"></polygon></g>
+                                    {%- endif %}
+                                </svg>
+                                <p class="cp-anillo__centro"><span class="cp-anillo__nombre">{{ f.nombre }}</span><strong>{{ f.pctCorto }}</strong><span class="cp-anillo__verbo">{{ f.verbo }}</span></p>
+                            </div>
+                            <figcaption class="cp-anillo__pie">
+                                <span class="cp-anillo__monto">{{ f.ejecCorto }}</span>
+                                <span class="cp-anillo__base">{{ f.etqPrev }}: <b>{{ f.prevCorto }}</b></span>
+                            </figcaption>
+                        </figure>
+                        {%- endfor %}
+                        {%- if V.conMarca %}
+                        <p class="cp-anillos__ayuda"><span class="cp-anillos__marca" aria-hidden="true" style="transform: rotate({{ V.giro }}deg)"></span>Marca: avance del año a {{ V.mes }} ({{ V.meses }} de 12 meses).</p>
+                        {%- elif V.conVuelta %}
+                        <p class="cp-anillos__ayuda"><span class="cp-anillos__vuelta" aria-hidden="true"></span>El tramo oscuro es lo que superó el presupuesto.</p>
+                        {%- endif %}
+                        <div class="cp-saldo cp-tablero__saldo">
+                            <p class="cp-saldo__tit">Resultado financiero</p>
+                            <p class="cp-saldo__valor cp-tono--{{ V.resultado.clase }}"><span>{{ V.resultado.palabra }}</span> <span>de {{ V.resultado.corto }}</span></p>
+                            <p class="cp-saldo__nota">{% if V.parcial %}Para todo {{ V.anio }}, la ley prevé un {{ V.previsto.minuscula }} de <span class="cp-nw">{{ V.previsto.corto }}</span>.{% else %}La ley preveía un {{ V.previsto.minuscula }} de <span class="cp-nw">{{ V.previsto.corto }}</span>.{% endif %}</p>
+                        </div>
+                        {%- if V.excede %}
+                        <p class="cp-antes">El gasto superó en <strong class="cp-nw">{{ V.excede.pct }}</strong> al presupuesto que aprobó la Legislatura: <strong class="cp-nw">{{ V.excede.monto }} más</strong>.</p>
+                        {%- elif loop.first and E.vistas | length > 1 %}
+                        <p class="cp-antes cp-antes--ir"><button type="button" class="cp-ir" data-cp-ejec-ir="{{ E.vistas[1].id }}" hidden>Ver cómo se ejecutó {{ E.vistas[1].anio }} <span aria-hidden="true">→</span></button></p>
+                        {%- endif %}
+                    </div>
+
+                    <details class="cp-calculo">
+                        <summary>Cómo se calcula</summary>
+                        <div class="cp-calculo__cuerpo">
+                            <ol class="cp-puente">
+                                <li><span class="cp-puente__op" aria-hidden="true"></span><span class="cp-puente__txt">Ingresos totales <small>(fila VI)</small></span><span class="cp-puente__num">{{ V.calculo.VI }}</span></li>
+                                <li><span class="cp-puente__op">−</span><span class="cp-puente__txt">Gastos totales <small>(fila VII)</small></span><span class="cp-puente__num">{{ V.calculo.VII }}</span></li>
+                                <li class="cp-puente__sub"><span class="cp-puente__op">=</span><span class="cp-puente__txt">Resultado antes de los movimientos entre organismos <small>(fila IX){% if V.calculo.redondeoIX %} · la resta da {{ V.calculo.IXcalc }}: redondeo del cuadro{% endif %}</small></span><span class="cp-puente__num">{{ V.calculo.IX }}</span></li>
+                                <li><span class="cp-puente__op">+</span><span class="cp-puente__txt">Contribuciones figurativas <small>(fila X)</small></span><span class="cp-puente__num">{{ V.calculo.X }}</span></li>
+                                <li><span class="cp-puente__op">−</span><span class="cp-puente__txt">Gastos figurativos <small>(fila XI)</small></span><span class="cp-puente__num">{{ V.calculo.XI }}</span></li>
+                                <li class="cp-puente__total cp-tono--{{ V.resultado.clase }}"><span class="cp-puente__op">=</span><span class="cp-puente__txt">Resultado financiero publicado <small>(fila XIII){% if V.calculo.redondeoXIII %} · la cuenta da {{ V.calculo.XIIIcalc }}: redondeo de origen{% endif %}</small></span><span class="cp-puente__num">{{ V.calculo.XIII }}</span></li>
+                            </ol>
+                            <p>Las filas X y XI son transferencias entre organismos del propio Estado provincial: uno paga y otro recibe. El cuadro las suma para llegar al resultado publicado. Millones de pesos de cada año. Las cifras son lo efectivamente ejecutado{% if V.parcial %}; las proyecciones al cierre del año no forman parte del dato{% endif %}.</p>
+                            <p><a class="cp-link" href="{{ V.calculo.url }}#page={{ V.calculo.pagina }}" rel="noopener" target="_blank">Descargar el cuadro de la Contaduría (PDF, pág. {{ V.calculo.pagina }})</a></p>
+                            <h3 class="cp-calculo__sub">Contra el presupuesto</h3>
+                            <table class="cp-tabla cp-tabla--presu">
+                                <caption>Millones de pesos. Ley {{ V.ley }}, presupuesto {{ V.anio }}</caption>
+                                <thead><tr><th scope="col">Qué suma</th><th scope="col">Ingresos</th><th scope="col">Gastos</th></tr></thead>
+                                <tbody>
+                                    <tr><th scope="row">Administración Central y organismos no autofinanciados <small>(arts. {{ V.articulos }})</small></th><td>{{ V.componentes.acIng }}</td><td>{{ V.componentes.acGas }}</td></tr>
+                                    <tr><th scope="row">Instituto de Vivienda, INVICO <small>(art. {{ V.componentes.invicoArt }})</small></th><td>{{ V.componentes.invico }}</td><td>{{ V.componentes.invico }}</td></tr>
+                                    <tr><th scope="row">Instituto de Previsión Social, IPS <small>(art. {{ V.componentes.ipsArt }})</small></th><td>{{ V.componentes.ips }}</td><td>{{ V.componentes.ips }}</td></tr>
+                                    <tr class="cp-tabla__total"><th scope="row">Presupuesto aprobado</th><td>{{ V.componentes.ing }}</td><td>{{ V.componentes.gas }}</td></tr>
+                                    <tr><th scope="row">Ejecutado, {{ V.corteTexto }} <small>(filas VI y VII)</small></th><td>{{ V.calculo.VI }}</td><td>{{ V.calculo.VII }}</td></tr>
+                                    <tr class="cp-tabla__total"><th scope="row">Porcentaje</th><td>{{ V.ingTxt }}</td><td>{{ V.gasTxt }}</td></tr>
+                                </tbody>
+                            </table>
+                            <p>El cuadro de la Contaduría junta la Administración Central y los organismos no autofinanciados con el INVICO y el IPS, que la ley aprueba aparte, con un monto único de recursos y gastos. Por eso se suman los tres. {% if V.control %}Con este criterio, el total coincide con lo que la Contaduría publicó como <a href="{{ V.control.doc }}#page={{ V.control.pagina }}" rel="noopener" target="_blank">crédito original de {{ V.anio }}</a>. {% elif V.controlAnterior %}Con este mismo criterio, el presupuesto {{ V.controlAnterior.anio }} (<a href="{{ V.controlAnterior.url }}" rel="noopener" target="_blank">Ley {{ V.controlAnterior.ley }}</a>) coincide con lo que la Contaduría publicó como <a href="{{ V.controlAnterior.doc }}#page={{ V.controlAnterior.pagina }}" rel="noopener" target="_blank">crédito original de ese año</a>. {% endif %}Gastos: corrientes y de capital, sin el pago de deuda. El aporte de la Administración Central al IPS figura en el presupuesto como transferencia; en la ejecución, una parte se registra como movimiento financiero y no entra en las filas VI y VII, lo que baja ambos porcentajes cerca de un punto.</p>
+                            <p>Se compara con el presupuesto que aprobó la Legislatura. Durante el año el Poder Ejecutivo lo puede ampliar por decreto, y ese presupuesto ampliado se conoce recién con la Cuenta de Inversión.{% if V.parcial %} Los meses no pesan igual: la segunda cuota del aguinaldo, por ejemplo, se paga en diciembre.{% endif %}</p>
+                            <p>{% if V.antes %}A esta misma altura de {{ V.antes.anio }} iba {% if V.antes.iguales %}{{ V.antes.ingTxt }} en ingresos y en gastos{% else %}{{ V.antes.ingTxt }} en ingresos y {{ V.antes.gasTxt }} en gastos{% endif %}. {% endif %}El {{ V.resultado.minuscula }} del período equivale al {{ V.resultado.ratioTxt }} de los ingresos.</p>
+                        </div>
+                    </details>
+
+                    <p class="cp-resumen__fuente">Fuentes: Contaduría General de la Provincia{% if V.calculo.publicado %} (cuadro publicado el {{ V.calculo.publicado }}){% endif %} y <a href="{{ V.url }}" rel="noopener" target="_blank">Ley {{ V.ley }}</a> de Presupuesto {{ V.anio }}. Actualizado el <time datetime="{{ c.revisado.iso }}">{{ c.revisado.texto }}</time>.</p>
+                </div>
+                {%- endfor %}
                 {%- else %}
                 <div class="cp-resumen__top">
                     <h2 class="cp-resumen__periodo" id="cp-resumen-titulo">{{ P.titulo }}</h2>
                     {% if P.parcial %}<span class="cp-chip cp-chip--parcial">Dato parcial</span>{% endif %}
                 </div>
-                {%- endif %}
-
-                {%- set E = P.ejecucion %}
-                {%- if E %}
-                <div class="cp-tablero">
-                    {%- for f in E.filas %}
-                    <figure class="cp-anillo cp-anillo--{{ f.id }}">
-                        <div class="cp-anillo__graf">
-                            <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-                                <circle class="cp-anillo__pista" cx="60" cy="60" r="50" pathLength="100"></circle>
-                                <circle class="cp-anillo__valor" cx="60" cy="60" r="50" pathLength="100" style="stroke-dasharray: {{ f.ancho }} 100"></circle>
-                                {%- if f.vuelta %}
-                                <circle class="cp-anillo__vuelta" cx="60" cy="60" r="50" pathLength="100" style="stroke-dasharray: {{ f.vuelta }} 100"></circle>
-                                {%- endif %}
-                                {%- if E.conHoy %}
-                                <g class="cp-anillo__hoy" transform="rotate({{ E.avance * 360 }} 60 60)"><line x1="60" y1="3.5" x2="60" y2="16.5"></line><polygon points="55,-7 65,-7 60,1"></polygon></g>
-                                {%- endif %}
-                            </svg>
-                            <p class="cp-anillo__centro"><span class="cp-anillo__nombre">{{ f.nombre }}</span><strong>{{ f.pctCorto }}</strong><span class="cp-anillo__verbo">{{ f.verbo }}</span></p>
-                        </div>
-                        <figcaption class="cp-anillo__pie">{{ f.deTxt }} {{ f.previsto }}</figcaption>
-                    </figure>
-                    {%- endfor %}
-                    {%- if E.conHoy %}
-                    <p class="cp-anillos__hoy"><span aria-hidden="true" style="transform: rotate({{ E.avance * 360 }}deg)"></span>La marca es hoy: pasaron {{ E.meses }} de los 12 meses.</p>
-                    {%- endif %}
-                    <div class="cp-saldo cp-tablero__saldo">
-                        <p class="cp-saldo__tit">Saldo del período</p>
-                        <p class="cp-saldo__valor cp-tono--{{ P.clase }}"><span>{{ P.palabra }}</span> <span>de {{ P.resultadoCorto }}</span></p>
-                        <p class="cp-saldo__nota">{{ 'Entró más de lo que se gastó.' if P.resultado > 0 else ('Se gastó más de lo que entró.' if P.resultado < 0 else 'Entró lo mismo que se gastó.') }}</p>
-                    </div>
-                    {%- if E.cierre and E.cierre.excede %}
-                    <p class="cp-antes">En {{ E.cierre.anio }} se terminó gastando <strong>{{ E.cierre.excesoPct }} más</strong> de lo presupuestado: {{ E.cierre.excesoMonto }} de más.</p>
-                    {%- endif %}
-                </div>
-                {%- else %}
                 <dl class="cp-ig">
                     <div class="cp-ig__col cp-ig__col--ing">
                         <dt>Ingresos</dt>
@@ -100,11 +148,10 @@ eleventyComputed:
                     </div>
                 </dl>
                 <div class="cp-saldo">
-                    <p class="cp-saldo__tit">Saldo del período</p>
+                    <p class="cp-saldo__tit">Resultado financiero</p>
                     <p class="cp-saldo__valor cp-tono--{{ P.clase }}">{{ P.palabra }} de {{ P.resultadoCorto }}</p>
                     <p class="cp-saldo__nota">{{ P.ratioTxt }} de los ingresos.</p>
                 </div>
-                {%- endif %}
 
                 <details class="cp-calculo">
                     <summary>Cómo se calcula</summary>
@@ -117,30 +164,13 @@ eleventyComputed:
                             <li><span class="cp-puente__op">−</span><span class="cp-puente__txt">Gastos figurativos <small>(fila XI)</small></span><span class="cp-puente__num">{{ P.calculo.XI }}</span></li>
                             <li class="cp-puente__total cp-tono--{{ P.clase }}"><span class="cp-puente__op">=</span><span class="cp-puente__txt">Resultado financiero publicado <small>(fila XIII){% if P.calculo.redondeoXIII %} · la cuenta da {{ P.calculo.XIIIcalc }}: redondeo de origen{% endif %}</small></span><span class="cp-puente__num">{{ P.calculo.XIII }}</span></li>
                         </ol>
-                        <p>Las filas X y XI son transferencias entre organismos del propio Estado provincial: uno paga y otro cobra. El cuadro las suma para llegar al resultado publicado. Millones de pesos de cada año. Las cifras son lo efectivamente ejecutado; las proyecciones al cierre del año no forman parte del dato.</p>
+                        <p>Las filas X y XI son transferencias entre organismos del propio Estado provincial: uno paga y otro recibe. El cuadro las suma para llegar al resultado publicado. Millones de pesos de cada año. Las cifras son lo efectivamente ejecutado; las proyecciones al cierre del año no forman parte del dato.</p>
                         <p><a class="cp-link" href="{{ P.calculo.url }}#page={{ P.calculo.pagina }}" rel="noopener" target="_blank">Descargar el cuadro de la Contaduría (PDF, pág. {{ P.calculo.pagina }})</a></p>
-                        {%- if E %}
-                        <h3 class="cp-calculo__sub">Contra el presupuesto</h3>
-                        <table class="cp-tabla cp-tabla--presu">
-                            <caption>Millones de pesos. Ley {{ E.ley }}, presupuesto {{ E.anio }}</caption>
-                            <thead><tr><th scope="col">Qué suma</th><th scope="col">Ingresos</th><th scope="col">Gastos</th></tr></thead>
-                            <tbody>
-                                <tr><th scope="row">Administración Central y organismos no autofinanciados <small>(arts. {{ E.articulos }})</small></th><td>{{ E.componentes.acIng }}</td><td>{{ E.componentes.acGas }}</td></tr>
-                                <tr><th scope="row">Instituto de Vivienda, INVICO <small>(art. {{ E.componentes.invicoArt }})</small></th><td>{{ E.componentes.invico }}</td><td>{{ E.componentes.invico }}</td></tr>
-                                <tr><th scope="row">Instituto de Previsión Social, IPS <small>(art. {{ E.componentes.ipsArt }})</small></th><td>{{ E.componentes.ips }}</td><td>{{ E.componentes.ips }}</td></tr>
-                                <tr class="cp-tabla__total"><th scope="row">Presupuesto aprobado</th><td>{{ E.componentes.ing }}</td><td>{{ E.componentes.gas }}</td></tr>
-                                <tr><th scope="row">Ejecutado, {{ P.corte.texto }} <small>(filas VI y VII)</small></th><td>{{ P.calculo.VI }}</td><td>{{ P.calculo.VII }}</td></tr>
-                                <tr class="cp-tabla__total"><th scope="row">Porcentaje</th><td>{{ E.ingTxt }}</td><td>{{ E.gasTxt }}</td></tr>
-                            </tbody>
-                        </table>
-                        <p>El cuadro de la Contaduría junta la Administración Central y los organismos no autofinanciados con el INVICO y el IPS, que la ley aprueba aparte, con un monto único de recursos y gastos. Por eso se suman los tres. {% if E.anterior and E.anterior.control %}Con este mismo criterio, el presupuesto {{ E.anterior.anio }} (<a href="{{ E.anterior.url }}" rel="noopener" target="_blank">Ley {{ E.anterior.ley }}</a>) coincide con lo que la Contaduría publicó como <a href="{{ E.anterior.control.url }}#page={{ E.anterior.control.pagina }}" rel="noopener" target="_blank">crédito original de ese año</a>. {% endif %}Gastos: corrientes y de capital, sin el pago de deuda. El aporte de la Administración Central al IPS figura en el presupuesto como transferencia; en la ejecución, una parte se registra como movimiento financiero y no entra en las filas VI y VII, lo que baja ambos porcentajes cerca de un punto.</p>
-                        <p>Se compara con el presupuesto que aprobó la Legislatura. Durante el año el Poder Ejecutivo lo puede ampliar por decreto, y ese presupuesto ampliado se conoce recién con la Cuenta de Inversión. Los meses no pesan igual: la segunda cuota del aguinaldo, por ejemplo, se paga en diciembre.</p>
-                        <p>{% if E.anterior and E.anterior.ingTxt %}A esta misma altura de {{ E.anterior.anio }} iba {% if E.anterior.iguales %}{{ E.anterior.ingTxt }} en ingresos y en gastos{% else %}{{ E.anterior.ingTxt }} en ingresos y {{ E.anterior.gasTxt }} en gastos{% endif %}. {% endif %}{% if E.cierre %}Ese año cerró en {{ E.cierre.ingTxt }} en ingresos y {{ E.cierre.gasTxt }} en gastos. {% endif %}El {{ P.minuscula }} del período equivale al {{ P.ratioTxt }} de los ingresos.{% if P.parcial %} Para todo {{ E.anio }}, la ley prevé un {{ E.previstoMin }} de {{ E.resultadoPrevistoCorto }}.{% endif %}</p>
-                        {%- endif %}
                     </div>
                 </details>
 
-                <p class="cp-resumen__fuente">Fuentes: Contaduría General de la Provincia{% if P.publicado %} (cuadro publicado el {{ P.publicado }}){% endif %}{% if E %} y <a href="{{ E.url }}" rel="noopener" target="_blank">Ley {{ E.ley }}</a> de Presupuesto{% endif %}. Actualizado el <time datetime="{{ c.revisado.iso }}">{{ c.revisado.texto }}</time>.</p>
+                <p class="cp-resumen__fuente">Fuente: Contaduría General de la Provincia{% if P.publicado %} (cuadro publicado el {{ P.publicado }}){% endif %}. Actualizado el <time datetime="{{ c.revisado.iso }}">{{ c.revisado.texto }}</time>.</p>
+                {%- endif %}
             </section>
 
             {%- set PR = presupuestos.ultimo %}
@@ -271,7 +301,7 @@ eleventyComputed:
                 <p class="cp-sec__num" aria-hidden="true">03</p>
                 <p class="cp-eyebrow">{{ c.serie[0].anio }} a hoy</p>
                 <h2 class="cp-sec__titulo" id="cp-anios-titulo">Resultado de cada año</h2>
-                <p class="cp-sec__lead">Verde: entró más de lo que se gastó (superávit). Rojo: se gastó más de lo que entró (déficit). Tocá un año para ver el detalle.</p>
+                <p class="cp-sec__lead">Verde: superávit, los ingresos superaron a los gastos. Rojo: déficit, los gastos superaron a los ingresos. Tocá un año para ver el detalle.</p>
             </header>
 
             <div class="cp-explorador" data-cp-explorador data-escala="ratio">
@@ -634,7 +664,7 @@ eleventyComputed:
                 </section>
                 <section class="cp-bib__col" aria-labelledby="cp-bib-ej">
                     <h3 class="cp-bib__tit" id="cp-bib-ej">Ejecución durante el año</h3>
-                    <p class="cp-bib__ayuda">Informes trimestrales con lo gastado y lo cobrado hasta cada fecha. <span class="cp-doc__tag cp-doc__tag--prov">Provincia</span> PDF de la Contaduría de Corrientes. <span class="cp-doc__tag cp-doc__tag--nac">Nación</span> planilla de la Secretaría de Hacienda.</p>
+                    <p class="cp-bib__ayuda">Informes trimestrales con lo recaudado y lo gastado hasta cada fecha. <span class="cp-doc__tag cp-doc__tag--prov">Provincia</span> PDF de la Contaduría de Corrientes. <span class="cp-doc__tag cp-doc__tag--nac">Nación</span> planilla de la Secretaría de Hacienda.</p>
                     {%- for y in Bb.ejecuciones %}
                     <details class="cp-bib__anio-ej"{% if y.abierto %} open{% endif %}>
                         <summary>{{ y.anio }}</summary>
@@ -668,4 +698,4 @@ eleventyComputed:
 
     <script type="application/json" id="cp-datos">{{ c.clienteJson | safe }}</script>
     <script defer src="/assets/js/cp-render.js?v=202612091200"></script>
-    <script defer src="/assets/js/cp.js?v=202612091200"></script>
+    <script defer src="/assets/js/cp.js?v=202612110300"></script>

@@ -267,3 +267,27 @@
     });
   }
 }());
+
+// ---- Ejecución presupuestaria: selector de año en la portada ---------------
+// Funciona aunque falte el resto de la página; sin JS se ve solo el último año.
+(function () {
+  'use strict';
+  var sel = document.querySelector('[data-cp-ejec-anio]');
+  if (!sel) return;
+  var vistas = Array.prototype.slice.call(document.querySelectorAll('[data-cp-ejec]'));
+  function mostrar(id) {
+    vistas.forEach(function (v) { v.hidden = v.getAttribute('data-cp-ejec') !== id; });
+    sel.value = id;
+  }
+  var cont = sel.closest('[data-cp-ejec-selector]');
+  if (cont) cont.hidden = false;
+  sel.addEventListener('change', function () { mostrar(sel.value); });
+  Array.prototype.slice.call(document.querySelectorAll('[data-cp-ejec-ir]')).forEach(function (b) {
+    b.hidden = false;
+    b.addEventListener('click', function () {
+      mostrar(b.getAttribute('data-cp-ejec-ir'));
+      sel.focus();
+    });
+  });
+  mostrar(sel.value); // respeta el año que el navegador restaura al volver atrás
+})();
