@@ -144,9 +144,50 @@
 .cp-ig__col--gas .cp-ig__barra i { background: var(--cp-neg-bar); }
 @keyframes cp-crece { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-.cp-saldo { margin: 1rem 0 0; font-size: .98rem; color: var(--cp-muted); }
-.cp-saldo strong { font-weight: 700; }
-.cp-saldo span { white-space: nowrap; }
+/* Ejecución contra el presupuesto: la caja gris es el presupuesto aprobado (100 %); lo que se pasa sale rayado */
+.cp-pres { margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--cp-line); }
+.cp-pres__tit { margin: 0; font-size: 1.12rem; line-height: 1.25; font-weight: 800; color: var(--cp-navy); }
+.cp-pres__bajada { margin: .3rem 0 0; font-size: .88rem; line-height: 1.45; color: var(--cp-muted); }
+.cp-pres__graf { margin-top: .9rem; }
+.cp-pres__grupo + .cp-pres__grupo { margin-top: 1.25rem; }
+.cp-pres__grupo-tit { margin: 0 0 .2rem; font-size: .84rem; font-weight: 800; color: var(--cp-navy); }
+.cp-pres__eje { position: relative; height: 1.15rem; margin: 0 0 .3rem; font-size: .74rem; font-weight: 700; }
+.cp-pres__eje span { position: absolute; bottom: 0; white-space: nowrap; }
+.cp-pres__eje--hoy { color: var(--cp-warn); }
+.cp-pres__eje--hoy span { left: var(--hoy); transform: translateX(-50%); }
+.cp-pres__eje--tope { color: var(--cp-navy); }
+.cp-pres__eje--tope span { right: calc(100% - var(--tope)); transform: translateX(1px); padding-right: .4rem; }
+.cp-pres__pista { position: relative; display: block; height: 14px; }
+.cp-pres__pista::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--tope); border-radius: 7px 0 0 7px; background: rgba(17, 16, 59, .09); }
+.cp-pres__pista::after { content: ''; position: absolute; z-index: 2; left: var(--tope); top: -5px; bottom: -5px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--cp-navy); }
+.cp-pres__barra, .cp-pres__exceso { position: absolute; top: 0; bottom: 0; transform-origin: left; animation: cp-crece .9s var(--cp-ease) both; }
+.cp-pres__barra { left: 0; border-radius: 7px; }
+.cp-pres__barra--llena { border-radius: 7px 0 0 7px; }
+.cp-pres__exceso { left: var(--tope); border-radius: 0 7px 7px 0; animation-delay: .5s; }
+.cp-pres__fila--ing .cp-pres__barra { background: var(--cp-pos-bar); }
+.cp-pres__fila--gas .cp-pres__barra { background: var(--cp-neg-bar); }
+.cp-pres__fila--ing .cp-pres__exceso { background: repeating-linear-gradient(135deg, var(--cp-pos-bar) 0 4px, #9ED9BA 4px 8px); }
+.cp-pres__fila--gas .cp-pres__exceso { background: repeating-linear-gradient(135deg, var(--cp-neg-bar) 0 4px, #F2AEB9 4px 8px); }
+.cp-pres__hoy { position: absolute; z-index: 3; left: var(--hoy); top: -6px; bottom: -6px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--cp-warn); box-shadow: 0 0 0 1.5px #fff; }
+.cp-pres__fila + .cp-pres__fila { margin-top: .8rem; }
+.cp-pres__fila-top { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; margin: .45rem 0 0; }
+.cp-pres__nombre { font-size: .92rem; font-weight: 800; }
+.cp-pres__fila--ing .cp-pres__nombre { color: var(--cp-pos); }
+.cp-pres__fila--gas .cp-pres__nombre { color: var(--cp-neg); }
+.cp-pres__pct { font-size: 1.2rem; line-height: 1; font-weight: 800; color: var(--cp-navy); font-variant-numeric: tabular-nums; }
+.cp-pres__det { margin: .15rem 0 0; font-size: .82rem; line-height: 1.4; color: var(--cp-muted); }
+.cp-pres__nota { margin: 1rem 0 0; font-size: .86rem; line-height: 1.5; color: var(--cp-ink); }
+.cp-pres__nota a { color: var(--cp-blue); }
+
+.cp-saldo { margin: 1rem 0 0; padding-top: .9rem; border-top: 1px solid var(--cp-line); }
+.cp-resumen__abajo--dos { display: grid; align-items: start; }
+@media (min-width: 720px) {
+  .cp-resumen__abajo--dos { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); column-gap: 2.5rem; }
+}
+.cp-saldo p { margin: 0; }
+.cp-saldo__tit { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--cp-muted); }
+.cp-saldo .cp-saldo__valor { margin-top: .2rem; font-size: clamp(1.35rem, 5.6vw, 2rem); line-height: 1.12; font-weight: 800; letter-spacing: -.015em; }
+.cp-saldo .cp-saldo__nota { margin-top: .3rem; font-size: .9rem; line-height: 1.45; color: var(--cp-muted); }
 
 .cp-calculo { margin-top: 1rem; border-top: 1px solid var(--cp-line); padding-top: .6rem; }
 .cp-calculo summary, .cp-desplegable summary {
@@ -168,6 +209,12 @@
 .cp-puente__sub { background: var(--cp-soft); }
 .cp-puente__total { font-weight: 800; border-bottom: 0 !important; }
 .cp-resumen__fuente { margin: .8rem 0 0; font-size: .74rem; line-height: 1.5; color: var(--cp-muted); }
+.cp-resumen__fuente a { color: inherit; }
+.cp-calculo__sub { margin: 1.3rem 0 .5rem; font-size: .98rem; font-weight: 800; color: var(--cp-navy); }
+.cp-tabla--presu { margin-bottom: .8rem; color: var(--cp-ink); }
+.cp-tabla--presu tbody th { font-weight: 600; font-size: .82rem; line-height: 1.3; }
+.cp-tabla--presu th small { display: block; font-weight: 400; color: var(--cp-muted); }
+.cp-tabla__total th, .cp-tabla__total td { font-weight: 800; color: var(--cp-navy); background: var(--cp-soft); }
 
 .cp-presu-cta {
   position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 1rem; margin-top: 1.25rem; padding: 1.4rem 1.3rem;

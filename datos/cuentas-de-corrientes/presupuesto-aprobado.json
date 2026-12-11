@@ -1,0 +1,50 @@
+{
+ "titulo": "Presupuesto aprobado por la Legislatura (crédito original), con el mismo universo del cuadro de ejecución de la Contaduría",
+ "unidad": "millones de pesos corrientes",
+ "verificado": "2026-12-10",
+ "metodo": "El cuadro Ahorro–Inversión–Financiamiento de la Contaduría (Consolidado Administración Pública No Financiera) suma la Administración Central y los organismos descentralizados no autofinanciados (artículos 1 y 2 de cada ley de presupuesto), el Instituto de Vivienda (INVICO) y el Instituto de Previsión Social (IPS), que la ley aprueba por separado con un monto único de recursos y gastos. Para comparar la ejecución con lo aprobado se suman esos tres componentes. En 2025 la suma coincide con el cuadro de crédito original que publicó la Contaduría.",
+ "anios": [
+  {
+   "anio": 2025,
+   "ley": "6708",
+   "url": "https://hcdcorrientes.gov.ar/wp-content/uploads/2024/12/Ley-6708.pdf",
+   "ac_odna": {
+    "articulos": "1 y 2",
+    "pagina": 1,
+    "recursos_corrientes": 2217622.635088,
+    "recursos_capital": 97721.66723,
+    "erogaciones_corrientes": 2000322.832372,
+    "erogaciones_capital": 410337.685792
+   },
+   "por_separado": [
+    { "id": "invico", "entidad": "Instituto de Vivienda de Corrientes (INVICO)", "articulo": 26, "pagina": 9, "monto": 50578.3 },
+    { "id": "ips", "entidad": "Instituto de Previsión Social (IPS)", "articulo": 28, "pagina": 9, "monto": 516226.044007 }
+   ],
+   "control_contaduria": {
+    "titulo": "Cuenta Ahorro–Inversión–Financiamiento, crédito original 2025, consolidado APNF",
+    "url": "https://nportal.cgpc.gob.ar/documentos/apiweb/filecontroller/buscardocumento/A_I_F_CREDITO_ORIGINAL_2025.pdf",
+    "pagina": 2,
+    "ingresos_totales": 2882148.6,
+    "gastos_totales": 2977464.8
+   }
+  },
+  {
+   "anio": 2026,
+   "ley": "6745",
+   "url": "https://hcdcorrientes.gov.ar/wp-content/uploads/2025/12/Ley-6745-.pdf",
+   "ac_odna": {
+    "articulos": "1 y 2",
+    "pagina": 1,
+    "recursos_corrientes": 2966276.172637,
+    "recursos_capital": 123122.105151,
+    "erogaciones_corrientes": 2732632.662558,
+    "erogaciones_capital": 546515.055313
+   },
+   "por_separado": [
+    { "id": "invico", "entidad": "Instituto de Vivienda de Corrientes (INVICO)", "articulo": 26, "pagina": 9, "monto": 64091.0 },
+    { "id": "ips", "entidad": "Instituto de Previsión Social (IPS)", "articulo": 28, "pagina": 10, "monto": 723054.974432 }
+   ],
+   "control_contaduria": null
+  }
+ ]
+}

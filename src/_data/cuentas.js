@@ -473,6 +473,92 @@ function armarObra(historia, apnfPorClave, ipc, filaObra, ult, comp) {
 }
 
 // --------------------------------------------------------------------------
+// Ejecución contra el presupuesto aprobado (crédito original)
+// --------------------------------------------------------------------------
+// El cuadro de la Contaduría (Consolidado APNF) suma la Administración Central y
+// los organismos no autofinanciados (arts. 1 y 2 de la ley), el INVICO y el IPS,
+// que la ley aprueba por separado. Se arma el presupuesto con ese mismo universo y,
+// si la Contaduría publicó su cuadro de crédito original, se exige que coincidan.
+function armarPresupuestos(pa) {
+  const mapa = new Map();
+  for (const y of pa.anios) {
+    const a = y.ac_odna;
+    for (const k of ['recursos_corrientes', 'recursos_capital', 'erogaciones_corrientes', 'erogaciones_capital']) {
+      if (typeof a[k] !== 'number' || !(a[k] >= 0)) fallar(`presupuesto-aprobado.json: ${y.anio} no tiene ac_odna.${k}`);
+    }
+    const ids = y.por_separado.map((x) => x.id);
+    if (!ids.includes('invico') || !ids.includes('ips')) fallar(`presupuesto-aprobado.json: ${y.anio} tiene que sumar el INVICO y el IPS (el cuadro de la Contaduría los incluye)`);
+    const aparte = y.por_separado.reduce((s, x) => s + x.monto, 0);
+    const ingresos = a.recursos_corrientes + a.recursos_capital + aparte;
+    const gastos = a.erogaciones_corrientes + a.erogaciones_capital + aparte;
+    const c = y.control_contaduria;
+    if (c && (!cerca(ingresos, c.ingresos_totales, 0.5) || !cerca(gastos, c.gastos_totales, 0.5))) {
+      fallar(`presupuesto-aprobado.json: ${y.anio} no coincide con el crédito original de la Contaduría (ingresos ${ingresos.toFixed(2)} vs ${c.ingresos_totales}; gastos ${gastos.toFixed(2)} vs ${c.gastos_totales})`);
+    }
+    mapa.set(y.anio, { ...y, ingresos, gastos, resultado: ingresos - gastos });
+  }
+  return mapa;
+}
+
+function armarEjecucion(presupuestos, ult, comp, cierre0) {
+  const P = presupuestos.get(ult.anio);
+  if (!P) return null; // sin presupuesto cargado para el año del último corte: no se muestra
+  const avance = (ult.trimestre * 3) / 12;
+  const P0 = presupuestos.get(ult.anio - 1);
+  const aparte = (B, id) => B.por_separado.find((x) => x.id === id);
+  const bill = (v) => num(v / 1e6, 2);
+  // Una fila del gráfico: lo ejecutado contra lo aprobado para todo el año
+  const fila = (id, x, B) => {
+    const e = id === 'ing' ? x.r.VI : x.r.VII;
+    const b = id === 'ing' ? B.ingresos : B.gastos;
+    const verbo = id === 'ing' ? 'Entraron' : 'Se gastaron';
+    const aprob = id === 'ing' ? 'previsto' : 'aprobado';
+    let detalle;
+    if (e > b) detalle = verbo + ' ' + render.corto(e) + ': ' + render.corto(e - b) + ' más que lo ' + aprob + '.';
+    else if (e >= 1e6 && b >= 1e6) detalle = verbo + ' $' + bill(e) + ' de los $' + bill(b) + ' billones ' + aprob + 's.';
+    else detalle = verbo + ' ' + render.corto(e) + ' de ' + render.corto(b) + ' ' + aprob + 's.';
+    return { id, nombre: id === 'ing' ? 'Ingresos' : 'Gastos', v: e / b, pctTxt: render.pctSin(e / b), detalle };
+  };
+  const grupos = [{
+    titulo: ult.cierre ? ult.anio + ' · año completo' : ult.anio + ' · de enero a ' + ult.mes,
+    hoy: avance < 1,
+    filas: [fila('ing', ult, P), fila('gas', ult, P)],
+  }];
+  if (P0 && cierre0) grupos.push({ titulo: (ult.anio - 1) + ' · así cerró el año', pasado: true, filas: [fila('ing', cierre0, P0), fila('gas', cierre0, P0)] });
+  // Escala común: la caja del presupuesto (100 %) deja lugar para lo que se pasa
+  const maxV = Math.max(...grupos.flatMap((g) => g.filas.map((f) => f.v)));
+  const escala = Math.max(1.2, Math.ceil(maxV * 20) / 20 + 0.05);
+  const w = (x) => ((x / escala) * 100).toFixed(2);
+  for (const g of grupos) {
+    for (const f of g.filas) {
+      f.ancho = w(Math.min(f.v, 1));
+      f.exceso = f.v > 1 ? w(f.v - 1) : null;
+    }
+  }
+  const antes = !ult.cierre && P0 && comp ? { ing: comp.r.VI / P0.ingresos, gas: comp.r.VII / P0.gastos } : null;
+  const [fIng, fGas] = grupos[0].filas;
+  return {
+    anio: ult.anio, ley: P.ley, url: P.url, articulos: P.ac_odna.articulos,
+    avance, avanceTxt: render.pctSin(avance, 0), meses: ult.trimestre * 3,
+    tope: w(1), hoy: w(avance), grupos,
+    ing: fIng.v, gas: fGas.v, ingTxt: fIng.pctTxt, gasTxt: fGas.pctTxt,
+    resultadoPrevisto: P.resultado, resultadoPrevistoCorto: render.corto(Math.abs(P.resultado)), previstoMin: signo(P.resultado).minuscula,
+    componentes: {
+      acIng: num(P.ac_odna.recursos_corrientes + P.ac_odna.recursos_capital), acGas: num(P.ac_odna.erogaciones_corrientes + P.ac_odna.erogaciones_capital),
+      invico: num(aparte(P, 'invico').monto), invicoArt: aparte(P, 'invico').articulo,
+      ips: num(aparte(P, 'ips').monto), ipsArt: aparte(P, 'ips').articulo,
+      ing: num(P.ingresos), gas: num(P.gastos),
+    },
+    anterior: P0 ? {
+      anio: ult.anio - 1, ley: P0.ley, url: P0.url, mes: ult.mes,
+      ingTxt: antes ? render.pctSin(antes.ing) : null, gasTxt: antes ? render.pctSin(antes.gas) : null,
+      iguales: antes ? render.pctSin(antes.ing) === render.pctSin(antes.gas) : false,
+      control: P0.control_contaduria ? { url: P0.control_contaduria.url, pagina: P0.control_contaduria.pagina } : null,
+    } : null,
+  };
+}
+
+// --------------------------------------------------------------------------
 // Modelo
 // --------------------------------------------------------------------------
 function construir() {
@@ -483,6 +569,19 @@ function construir() {
   const inst = leer('institucional.json');
   const catalogo = leer('documentos.json');
   const ipc = armarIpc(leer('ipc-indec.json'));
+  const presupuestoAprobado = leer('presupuesto-aprobado.json');
+  const presupuestos = armarPresupuestos(presupuestoAprobado);
+  // Los artículos 1 y 2 tienen que coincidir con el esquema AIF cargado en la página del presupuesto
+  const dirPres = path.join(DIR, '..', 'presupuestos');
+  for (const f of fs.existsSync(dirPres) ? fs.readdirSync(dirPres).filter((x) => /^\d{4}\.json$/.test(x)) : []) {
+    const d = JSON.parse(fs.readFileSync(path.join(dirPres, f), 'utf8'));
+    const y = d.comparado_con && d.comparado_con.anio;
+    const a = d.aif && d.aif[y];
+    const P = presupuestos.get(y);
+    if (!a || !P) continue;
+    const pares = [['ingresos_corrientes', 'recursos_corrientes'], ['ingresos_capital', 'recursos_capital'], ['gastos_corrientes', 'erogaciones_corrientes'], ['gastos_capital', 'erogaciones_capital']];
+    for (const [k1, k2] of pares) if (!cerca(a[k1], P.ac_odna[k2], 0.2)) fallar(`presupuesto-aprobado.json: ${y} ${k2} (${P.ac_odna[k2]}) no coincide con presupuestos/${f} aif.${y}.${k1} (${a[k1]})`);
+  }
   const ec = { ...leer('serie-mecon/clasificacion-economica.json'), _archivo: 'serie-mecon/clasificacion-economica.json' };
   const ff = { ...leer('serie-mecon/finalidad-funcion.json'), _archivo: 'serie-mecon/finalidad-funcion.json' };
 
@@ -544,6 +643,7 @@ function construir() {
     anchoIng: ((p0.ingresos / maxIG) * 100).toFixed(2),
     anchoGas: ((p0.gastos / maxIG) * 100).toFixed(2),
     ratioTxt: render.pctSin(Math.abs(p0.ratio)),
+    ejecucion: armarEjecucion(presupuestos, ult, comp, aifPorClave.get(`${ult.anio - 1}-t4`)),
     comparacion: p1,
     cierreAnterior: cierreAnt ? cifrasAif(cierreAnt) : null,
     calculo: {
@@ -848,6 +948,7 @@ function construir() {
       nota: 'Cifras tomadas de los originales oficiales. Cada período indica su fuente, su archivo y la celda o página de origen.',
       nacion_apnf: apnf.map(({ archivo, ...x }) => x),
       contaduria_aif: aif.map(({ archivo, ...x }) => x),
+      presupuesto_aprobado: presupuestoAprobado,
       serie_mecon_clasificacion_economica: (({ _archivo, ...x }) => x)(ec),
       serie_mecon_finalidad_funcion: (({ _archivo, ...x }) => x)(ff),
       ipc_indec: leer('ipc-indec.json'),

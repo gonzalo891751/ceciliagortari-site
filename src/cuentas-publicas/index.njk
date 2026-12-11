@@ -2,7 +2,7 @@
 layout: layouts/base.njk
 title: "Cuentas públicas de Corrientes | Cecilia Gortari"
 ogImage: "https://ceciliagortari.com.ar/assets/img/og-cuentas-publicas.jpg"
-extraCSS: "/assets/css/cp.css?v=202612091200"
+extraCSS: "/assets/css/cp.css?v=202612102330"
 bodyClass: "cp-page"
 eleventyComputed:
   description: "{{ cuentas.portada.descripcion }} Cómo cerró cada año desde 2017, en qué se gasta, la deuda y el Presupuesto 2027, con los documentos oficiales."
@@ -40,26 +40,64 @@ eleventyComputed:
                     {% if P.parcial %}<span class="cp-chip cp-chip--parcial">Dato parcial</span>{% endif %}
                 </div>
 
+                {%- set E = P.ejecucion %}
                 <dl class="cp-ig">
                     <div class="cp-ig__col cp-ig__col--ing">
-                        <dt>Ingresos totales</dt>
+                        <dt>Ingresos</dt>
                         <dd>
                             <span class="cp-ig__cifra"><data value="{{ P.ingresos }}">{{ P.ingresosCorto }}</data></span>
                             <span class="cp-ig__exacto">${{ P.ingresosTxt }} millones</span>
+                            {%- if not E %}
                             <span class="cp-ig__barra" aria-hidden="true"><i style="width: {{ P.anchoIng }}%"></i></span>
+                            {%- endif %}
                         </dd>
                     </div>
                     <div class="cp-ig__col cp-ig__col--gas">
-                        <dt>Gastos totales</dt>
+                        <dt>Gastos</dt>
                         <dd>
                             <span class="cp-ig__cifra"><data value="{{ P.gastos }}">{{ P.gastosCorto }}</data></span>
                             <span class="cp-ig__exacto">${{ P.gastosTxt }} millones</span>
+                            {%- if not E %}
                             <span class="cp-ig__barra" aria-hidden="true"><i style="width: {{ P.anchoGas }}%"></i></span>
+                            {%- endif %}
                         </dd>
                     </div>
                 </dl>
 
-                <p class="cp-saldo">Saldo del período: <strong class="cp-tono--{{ P.clase }}">{{ P.minuscula }} de {{ P.resultadoCorto }}</strong> <span>({{ P.ratioTxt }} de los ingresos)</span></p>
+                <div class="cp-resumen__abajo{% if E %} cp-resumen__abajo--dos{% endif %}">
+                <div class="cp-saldo">
+                    <p class="cp-saldo__tit">Saldo del período</p>
+                    <p class="cp-saldo__valor cp-tono--{{ P.clase }}">{{ P.palabra }} de {{ P.resultadoCorto }}</p>
+                    <p class="cp-saldo__nota">Es el {{ P.ratioTxt }} de lo que entró.{% if E and P.parcial %} Para todo {{ E.anio }}, el presupuesto prevé un {{ E.previstoMin }} de {{ E.resultadoPrevistoCorto }}.{% endif %}</p>
+                </div>
+
+                {%- if E %}
+                <section class="cp-pres" aria-labelledby="cp-pres-tit">
+                    <h3 class="cp-pres__tit" id="cp-pres-tit">¿Cómo viene contra el presupuesto?</h3>
+                    <p class="cp-pres__bajada">La caja gris es lo que aprobó la Legislatura para todo el año.{% if E.avance < 1 %} La raya marca cuánto del año ya pasó: {{ E.meses }} de 12 meses.{% endif %}</p>
+                    <div class="cp-pres__graf" style="--tope: {{ E.tope }}%; --hoy: {{ E.hoy }}%">
+                        {%- for g in E.grupos %}
+                        <div class="cp-pres__grupo{% if g.pasado %} cp-pres__grupo--pasado{% endif %}">
+                            <p class="cp-pres__grupo-tit">{{ g.titulo }}</p>
+                            {%- if g.hoy %}
+                            <p class="cp-pres__eje cp-pres__eje--hoy" aria-hidden="true"><span>Hoy: {{ E.avanceTxt }} del año</span></p>
+                            {%- elif loop.last %}
+                            <p class="cp-pres__eje cp-pres__eje--tope" aria-hidden="true"><span>Presupuesto aprobado</span></p>
+                            {%- endif %}
+                            {%- for f in g.filas %}
+                            <div class="cp-pres__fila cp-pres__fila--{{ f.id }}">
+                                <span class="cp-pres__pista" aria-hidden="true"><i class="cp-pres__barra{% if f.exceso %} cp-pres__barra--llena{% endif %}" style="width: {{ f.ancho }}%"></i>{% if f.exceso %}<i class="cp-pres__exceso" style="width: {{ f.exceso }}%"></i>{% endif %}{% if g.hoy %}<b class="cp-pres__hoy"></b>{% endif %}</span>
+                                <p class="cp-pres__fila-top"><span class="cp-pres__nombre">{{ f.nombre }}</span><strong class="cp-pres__pct">{{ f.pctTxt }}</strong></p>
+                                <p class="cp-pres__det">{{ f.detalle }}</p>
+                            </div>
+                            {%- endfor %}
+                        </div>
+                        {%- endfor %}
+                    </div>
+                    <p class="cp-pres__nota">{% if E.anterior and E.anterior.ingTxt %}A esta misma altura de {{ E.anterior.anio }} iba {% if E.anterior.iguales %}{{ E.anterior.ingTxt }} en ingresos y en gastos{% else %}{{ E.anterior.ingTxt }} en ingresos y {{ E.anterior.gasTxt }} en gastos{% endif %}. {% endif %}Durante el año, el Poder Ejecutivo amplía el presupuesto por decreto. Presupuesto {{ E.anio }}: <a href="{{ E.url }}" rel="noopener" target="_blank">Ley {{ E.ley }}</a>.</p>
+                </section>
+                {%- endif %}
+                </div>
 
                 <details class="cp-calculo">
                     <summary>Cómo se calcula</summary>
@@ -74,10 +112,27 @@ eleventyComputed:
                         </ol>
                         <p>Las filas X y XI son transferencias entre organismos del propio Estado provincial: uno paga y otro cobra. El cuadro las suma para llegar al resultado publicado. Millones de pesos de cada año. Las cifras son lo efectivamente ejecutado; las proyecciones al cierre del año no forman parte del dato.</p>
                         <p><a class="cp-link" href="{{ P.calculo.url }}#page={{ P.calculo.pagina }}" rel="noopener" target="_blank">Descargar el cuadro de la Contaduría (PDF, pág. {{ P.calculo.pagina }})</a></p>
+                        {%- if E %}
+                        <h3 class="cp-calculo__sub">Contra el presupuesto</h3>
+                        <table class="cp-tabla cp-tabla--presu">
+                            <caption>Millones de pesos. Ley {{ E.ley }}, presupuesto {{ E.anio }}</caption>
+                            <thead><tr><th scope="col">Qué suma</th><th scope="col">Ingresos</th><th scope="col">Gastos</th></tr></thead>
+                            <tbody>
+                                <tr><th scope="row">Administración Central y organismos no autofinanciados <small>(arts. {{ E.articulos }})</small></th><td>{{ E.componentes.acIng }}</td><td>{{ E.componentes.acGas }}</td></tr>
+                                <tr><th scope="row">Instituto de Vivienda, INVICO <small>(art. {{ E.componentes.invicoArt }})</small></th><td>{{ E.componentes.invico }}</td><td>{{ E.componentes.invico }}</td></tr>
+                                <tr><th scope="row">Instituto de Previsión Social, IPS <small>(art. {{ E.componentes.ipsArt }})</small></th><td>{{ E.componentes.ips }}</td><td>{{ E.componentes.ips }}</td></tr>
+                                <tr class="cp-tabla__total"><th scope="row">Presupuesto aprobado</th><td>{{ E.componentes.ing }}</td><td>{{ E.componentes.gas }}</td></tr>
+                                <tr><th scope="row">Ejecutado, {{ P.corte.texto }} <small>(filas VI y VII)</small></th><td>{{ P.calculo.VI }}</td><td>{{ P.calculo.VII }}</td></tr>
+                                <tr class="cp-tabla__total"><th scope="row">Porcentaje</th><td>{{ E.ingTxt }}</td><td>{{ E.gasTxt }}</td></tr>
+                            </tbody>
+                        </table>
+                        <p>El cuadro de la Contaduría junta la Administración Central y los organismos no autofinanciados con el INVICO y el IPS, que la ley aprueba aparte, con un monto único de recursos y gastos. Por eso se suman los tres. {% if E.anterior and E.anterior.control %}Con este mismo criterio, el presupuesto {{ E.anterior.anio }} (<a href="{{ E.anterior.url }}" rel="noopener" target="_blank">Ley {{ E.anterior.ley }}</a>) coincide con lo que la Contaduría publicó como <a href="{{ E.anterior.control.url }}#page={{ E.anterior.control.pagina }}" rel="noopener" target="_blank">crédito original de ese año</a>. {% endif %}Gastos: corrientes y de capital, sin el pago de deuda. El aporte de la Administración Central al IPS figura en el presupuesto como transferencia; en la ejecución, una parte se registra como movimiento financiero y no entra en las filas VI y VII, lo que baja ambos porcentajes cerca de un punto.</p>
+                        <p>Se compara con el presupuesto que aprobó la Legislatura. Durante el año el Poder Ejecutivo lo puede ampliar por decreto, y ese presupuesto ampliado se conoce recién con la Cuenta de Inversión. Los meses no pesan igual: la segunda cuota del aguinaldo, por ejemplo, se paga en diciembre.</p>
+                        {%- endif %}
                     </div>
                 </details>
 
-                <p class="cp-resumen__fuente">Fuente: Contaduría General de la Provincia, cuadro Ahorro–Inversión–Financiamiento consolidado{% if P.publicado %}, publicado el {{ P.publicado }}{% endif %}. Página actualizada el <time datetime="{{ c.revisado.iso }}">{{ c.revisado.texto }}</time>.</p>
+                <p class="cp-resumen__fuente">Fuente: Contaduría General de la Provincia, cuadro Ahorro–Inversión–Financiamiento consolidado{% if P.publicado %}, publicado el {{ P.publicado }}{% endif %}{% if E %}; presupuesto: <a href="{{ E.url }}" rel="noopener" target="_blank">Ley {{ E.ley }}</a>, arts. {{ E.articulos }}, {{ E.componentes.invicoArt }} y {{ E.componentes.ipsArt }}{% endif %}. Página actualizada el <time datetime="{{ c.revisado.iso }}">{{ c.revisado.texto }}</time>.</p>
             </section>
 
             {%- set PR = presupuestos.ultimo %}
